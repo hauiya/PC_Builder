@@ -63,14 +63,20 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
             .FirstOrDefaultAsync(l => l.MaLK == maLK, ct);
     }
 
+    /// <summary>Giá trần lớn hơn mức này coi như "không giới hạn" (cột tiền là DECIMAL(18,0)).</summary>
+    private const decimal GiaKhongGioiHan = 999_999_999_999_999m;
+
     public async Task<IReadOnlyList<LinhKien>> LayUngVienAsync(string maNhom, decimal giaToiDa, CancellationToken ct = default)
     {
         await using var db = await Factory.CreateDbContextAsync(ct);
-        return await db.LinhKiens.AsNoTracking()
+        var q = db.LinhKiens.AsNoTracking()
             .Include(l => ((TanNhiet)l).TanNhietSockets)
-            .Where(l => l.MaNhom == maNhom && !l.DaAn && l.SoLuongTon > 0 && l.GiaBan <= giaToiDa)
-            .OrderBy(l => l.GiaBan)
-            .ToListAsync(ct);
+            .Where(l => l.MaNhom == maNhom && !l.DaAn && l.SoLuongTon > 0);
+
+        // decimal.MaxValue không vừa tham số SQL DECIMAL(18,0) → bỏ điều kiện giá thay vì truyền xuống CSDL
+        if (giaToiDa < GiaKhongGioiHan) q = q.Where(l => l.GiaBan <= giaToiDa);
+
+        return await q.OrderBy(l => l.GiaBan).ToListAsync(ct);
     }
 
     public async Task<string> SinhMaMoiAsync(string maNhom, CancellationToken ct = default)
