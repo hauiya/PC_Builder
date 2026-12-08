@@ -488,3 +488,7 @@ $RECYCLE.BIN/
 appsettings.Local.json
 # File sao lưu CSDL
 *.bak
+
+# Backup is also a source-code namespace in the infrastructure project.
+!src/PCManagement.Infrastructure/Backup/
+!src/PCManagement.Infrastructure/Backup/**
