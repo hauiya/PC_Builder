@@ -5,6 +5,13 @@ C# · WPF .NET 8 · MVVM (CommunityToolkit.Mvvm) · SQL Server · EF Core 8 · x
 
 Thiết kế đầy đủ (kiến trúc, database, phân công, quy tắc code, lộ trình): [docs/Thiet-ke-kien-truc.md](docs/Thiet-ke-kien-truc.md)
 
+## ⬇️ Tải bản chạy thử (không cần SQL Server, không cần cài .NET)
+
+**[PCAdvisor_Demo_1.0.0_win-x64.zip](https://github.com/hauiya/HeThongQuanLy_LinhKienPC/releases/download/v1.0.0-demo/PCAdvisor_Demo_1.0.0_win-x64.zip)** (khoảng 77 MB) · [trang Release](https://github.com/hauiya/HeThongQuanLy_LinhKienPC/releases/latest)
+
+Giải nén, mở `PCAdvisor_Demo.exe`, đăng nhập `admin` / `admin123`. Dữ liệu lưu ở file XML trong thư mục `DuLieu` cạnh exe. Nếu Windows báo "Windows protected your PC", bấm *More info → Run anyway*.
+Muốn tự đóng gói lại bản này: `.\scripts\DongGoiDemo.ps1` (mã nguồn ở `demo/PCAdvisor.Demo`).
+
 ## Trạng thái
 
 | Giai đoạn | Nội dung | Trạng thái |
