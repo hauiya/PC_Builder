@@ -1,0 +1,208 @@
+<UserControl x:Class="PCManagement.WPF.Features.Dashboard.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Dashboard"
+             xmlns:dto="clr-namespace:PCManagement.Application.Settings.Dtos;assembly=PCManagement.Application"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
+             d:DesignWidth="1200" d:DesignHeight="760">
+    <UserControl.Resources>
+        <Style x:Key="TheSo" TargetType="Border" BasedOn="{StaticResource The}">
+            <Setter Property="Margin" Value="0,0,14,14"/>
+        </Style>
+        <Style x:Key="NutLoiTat" TargetType="Button" BasedOn="{StaticResource NutPhu}">
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,16">
+                <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Command="{Binding TaiLaiCommand}" AutomationProperties.Name="Tải lại">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/>
+                        <TextBlock Text="Tải lại"/>
+                    </StackPanel>
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="{Binding LoiChao}" Style="{StaticResource TieuDeMuc}" FontSize="18"/>
+                    <TextBlock Text="Số liệu nhanh của cửa hàng" Style="{StaticResource ChuPhu}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Border Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16"
+                    Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
+                <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Thẻ số liệu -->
+            <UniformGrid Columns="5" Margin="0,0,-14,0">
+                <Border Style="{StaticResource TheSo}">
+                    <StackPanel>
+                        <TextBlock Text="Linh kiện đang bán" Style="{StaticResource ChuPhu}"/>
+                        <TextBlock Text="{Binding TongQuan.SoLinhKien, FallbackValue='–'}" Style="{StaticResource SoLon}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TheSo}">
+                    <StackPanel>
+                        <TextBlock Text="Hết hàng" Style="{StaticResource ChuPhu}"/>
+                        <TextBlock Text="{Binding TongQuan.SoLinhKienHetHang, FallbackValue='–'}" Style="{StaticResource SoLon}"
+                                   Foreground="{StaticResource BrushCanhBao}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TheSo}">
+                    <StackPanel>
+                        <TextBlock Text="Báo giá tuần này" Style="{StaticResource ChuPhu}"/>
+                        <TextBlock Text="{Binding TongQuan.SoBaoGiaTuanNay, FallbackValue='–'}" Style="{StaticResource SoLon}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TheSo}">
+                    <StackPanel>
+                        <TextBlock Text="Đã chốt tháng này" Style="{StaticResource ChuPhu}"/>
+                        <TextBlock Text="{Binding TongQuan.DoanhSoChotThangNay, Converter={StaticResource TienTe}, FallbackValue='–'}"
+                                   FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource BrushHop}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TheSo}">
+                    <StackPanel>
+                        <TextBlock Text="Lượt đổi giá (7 ngày)" Style="{StaticResource ChuPhu}"/>
+                        <TextBlock Text="{Binding TongQuan.SoLanDoiGia7Ngay, FallbackValue='–'}" Style="{StaticResource SoLon}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid Margin="0,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <!-- Cần chú ý -->
+                    <Border Style="{StaticResource The}" Margin="0,0,14,14">
+                        <StackPanel>
+                            <TextBlock Text="Cần chú ý" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding KhongCoViec, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="{StaticResource BrushHop}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Mọi thứ đều ổn." Style="{StaticResource ChuPhu}"/>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding ViecCanChuYs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ViecCanChuY}">
+                                        <Border x:Name="dong" Background="#F4F6FA" CornerRadius="6" Padding="12,9" Margin="0,0,0,6" Cursor="Hand">
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.XuLyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            </Border.InputBindings>
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="12"
+                                                           Foreground="{StaticResource BrushChuPhu}"/>
+                                                <TextBlock x:Name="icon" DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}"
+                                                           Foreground="{StaticResource BrushChinh}" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding NoiDung}" TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding MucDo}" Value="Loi">
+                                                <Setter TargetName="dong" Property="Background" Value="#FDECEC"/>
+                                                <Setter TargetName="icon" Property="Text" Value="&#xE72E;"/>
+                                                <Setter TargetName="icon" Property="Foreground" Value="{StaticResource BrushLoi}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding MucDo}" Value="CanhBao">
+                                                <Setter TargetName="dong" Property="Background" Value="#FFF6DC"/>
+                                                <Setter TargetName="icon" Property="Text" Value="&#xE7BA;"/>
+                                                <Setter TargetName="icon" Property="Foreground" Value="#8A6200"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Báo giá gần đây -->
+                    <Border Style="{StaticResource The}" Margin="0,0,14,14">
+                        <StackPanel>
+                            <TextBlock Text="Báo giá gần đây" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
+                            <TextBlock Text="Chưa có báo giá nào." Style="{StaticResource ChuPhu}">
+                                <TextBlock.Visibility>
+                                    <Binding Path="TongQuan.BaoGiaGanDay.Count" FallbackValue="Visible">
+                                        <Binding.Converter>
+                                            <vm:SoKhongThanhHienConverter/>
+                                        </Binding.Converter>
+                                    </Binding>
+                                </TextBlock.Visibility>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding TongQuan.BaoGiaGanDay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type dto:BaoGiaGanDayDto}">
+                                        <Border BorderBrush="{StaticResource BrushVien}" BorderThickness="0,0,0,1" Padding="4,8" Cursor="Hand" Background="Transparent">
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.MoBaoGiaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            </Border.InputBindings>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="160"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="140"/>
+                                                    <ColumnDefinition Width="130"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding SoBaoGia}" FontWeight="SemiBold"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding TenKhachHang}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding TongTien, Converter={StaticResource TienTe}}" HorizontalAlignment="Right" Margin="0,0,16,0"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding TrangThai}" Style="{StaticResource ChuPhu}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Lối tắt -->
+                <Border Grid.Column="1" Style="{StaticResource The}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Bắt đầu nhanh" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,10"/>
+                        <Button Style="{StaticResource NutLoiTat}" Command="{Binding TuVanCommand}" AutomationProperties.Name="Tư vấn cho khách">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" Foreground="{StaticResource BrushChinh}" Margin="0,0,12,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="Tư vấn cho khách" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Ngân sách + nhu cầu → 3 cấu hình" Style="{StaticResource ChuPhu}" FontSize="12"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource NutLoiTat}" Command="{Binding BaoGiaMoiCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" Foreground="{StaticResource BrushChinh}" Margin="0,0,12,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="Báo giá mới" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Lập báo giá thủ công" Style="{StaticResource ChuPhu}" FontSize="12"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource NutLoiTat}" Command="{Binding NhapBangGiaCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B5;" Style="{StaticResource Icon}" Foreground="{StaticResource BrushChinh}" Margin="0,0,12,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="Nhập bảng giá NPP" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Cập nhật giá từ file Excel / CSV" Style="{StaticResource ChuPhu}" FontSize="12"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Style="{StaticResource ChuPhu}" FontSize="12" Margin="0,6,0,0">
+                            <Run Text="Hồ sơ nhu cầu đang dùng:"/> <Run Text="{Binding TongQuan.SoHoSoNhuCau, Mode=OneWay}" FontWeight="SemiBold"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource ChuPhu}" FontSize="12">
+                            <Run Text="Sao lưu gần nhất:"/> <Run Text="{Binding TongQuan.LanSaoLuuCuoi, StringFormat='dd/MM/yyyy HH:mm', TargetNullValue='chưa có', Mode=OneWay}" FontWeight="SemiBold"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

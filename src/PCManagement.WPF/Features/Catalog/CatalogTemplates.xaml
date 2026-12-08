@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:PCManagement.WPF.Features.Catalog.ViewModels"
+                    xmlns:v="clr-namespace:PCManagement.WPF.Features.Catalog.Views">
+    <!-- Chủ module Catalog: khai báo ViewModel → View của module mình tại đây. -->
+    <DataTemplate DataType="{x:Type vm:LinhKienListViewModel}"><v:LinhKienListView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LinhKienDetailViewModel}"><v:LinhKienDetailView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LinhKienEditViewModel}"><v:LinhKienEditView/></DataTemplate>
+</ResourceDictionary>

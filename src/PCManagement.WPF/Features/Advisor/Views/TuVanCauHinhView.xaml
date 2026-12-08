@@ -1,0 +1,236 @@
+<UserControl x:Class="PCManagement.WPF.Features.Advisor.Views.TuVanCauHinhView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Advisor.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
+             xmlns:m="clr-namespace:PCManagement.Application.Compatibility.Models;assembly=PCManagement.Application"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:TuVanCauHinhViewModel}"
+             d:DesignWidth="1300" d:DesignHeight="800">
+    <Grid>
+        <DockPanel>
+            <!-- ===== Thanh nhập yêu cầu ===== -->
+            <Border DockPanel.Dock="Top" Style="{StaticResource The}" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Left" Width="200" Margin="0,0,12,0">
+                            <TextBlock Text="Ngân sách của khách (₫)" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NganSach, UpdateSourceTrigger=PropertyChanged}" FontSize="16" FontWeight="SemiBold"
+                                     AutomationProperties.Name="Ngân sách"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Left" Width="240" Margin="0,0,12,0">
+                            <TextBlock Text="Nhu cầu sử dụng" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding HoSos}" SelectedItem="{Binding HoSoDangChon}" DisplayMemberPath="TenHoSo"
+                                      AutomationProperties.Name="Nhu cầu sử dụng"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button Style="{StaticResource NutPhu}" Command="{Binding MoGhepThuCongCommand}" Margin="0,0,8,0"
+                                    AutomationProperties.Name="Ghép cấu hình thủ công">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Ghép thủ công"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource NutChinh}" Command="{Binding DeXuatCommand}" IsDefault="True"
+                                    AutomationProperties.Name="Đề xuất 2 phương án">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Đề xuất 2 phương án"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Top" Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1"
+                    CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                    Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
+                <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
+            </Border>
+            <Border DockPanel.Dock="Top" Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1"
+                    CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                    Visibility="{Binding ThongBaoKhongDeXuat, Converter={StaticResource NullToVisibility}}">
+                <TextBlock Text="{Binding ThongBaoKhongDeXuat}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
+            </Border>
+            <!-- Ngân sách thấp (mục 3.4) -->
+            <Border DockPanel.Dock="Top" Background="#FFF6DC" BorderBrush="{StaticResource BrushCanhBao}" BorderThickness="1"
+                    CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                    Visibility="{Binding CanhBaoNganSach, Converter={StaticResource NullToVisibility}}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="20"
+                               Foreground="#8A6200" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                    <TextBlock Text="{Binding CanhBaoNganSach}" Foreground="#6B4C00" TextWrapping="Wrap" FontSize="14"/>
+                </DockPanel>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource ChuPhu}" Margin="0,0,0,8"
+                       Text="Nhập ngân sách, chọn nhu cầu rồi bấm Đề xuất 2 phương án. Linh kiện in đậm nền xanh là chỗ khác so với cột Khuyến nghị."
+                       Visibility="{Binding CoKetQua, Converter={StaticResource InvertBoolToVisibility}}"/>
+
+            <!-- ===== 2 cột phương án: Khuyến nghị / Nâng cấp ===== -->
+            <ItemsControl ItemsSource="{Binding Cots}" Visibility="{Binding CoKetQua, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:CotCauHinhViewModel}">
+                        <Border x:Name="the" Style="{StaticResource The}" Margin="0,0,12,0" Padding="16">
+                            <DockPanel>
+                                <!-- Đầu cột -->
+                                <StackPanel DockPanel.Dock="Top">
+                                    <TextBlock Text="{Binding Ten}" Style="{StaticResource TieuDeMuc}" FontSize="18"/>
+                                    <TextBlock Text="{Binding MucTieu}" Style="{StaticResource ChuPhu}" FontSize="12"/>
+                                    <TextBlock Text="{Binding TongTien, Converter={StaticResource TienTe}}" FontSize="26" FontWeight="SemiBold"
+                                               Foreground="{StaticResource BrushChinh}" Margin="0,8,0,0"
+                                               Visibility="{Binding CoDuLieu, Converter={StaticResource BoolToVisibility}}"/>
+                                    <TextBlock Text="{Binding ChenhLech}" Style="{StaticResource ChuPhu}"
+                                               Visibility="{Binding ChenhLech, Converter={StaticResource NullToVisibility}}"/>
+                                    <!-- Vượt ngân sách: số tiền khách cần thêm -->
+                                    <TextBlock Text="{Binding CanThem}" Foreground="#B45309" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Visibility="{Binding CanThem, Converter={StaticResource NullToVisibility}}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,8"
+                                                Visibility="{Binding CoDuLieu, Converter={StaticResource BoolToVisibility}}">
+                                        <c:BieuTuongTuongThich MucDo="{Binding TrangThai}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding TenTrangThai}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Nút cuối cột -->
+                                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                                            Visibility="{Binding CoDuLieu, Converter={StaticResource BoolToVisibility}}">
+                                    <Button Style="{StaticResource NutPhu}" Content="Mở trong Ghép thủ công"
+                                            Command="{Binding DataContext.MoGhepThuCongCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Style="{StaticResource NutChinh}" Content="Tạo báo giá" Margin="0,8,0,0"
+                                            AutomationProperties.Name="{Binding Ten, StringFormat='Tạo báo giá {0}'}"
+                                            Command="{Binding DataContext.TaoBaoGiaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </StackPanel>
+
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0">
+                                <StackPanel>
+                                <Grid>
+                                    <!-- Cột trống (ngân sách thấp) -->
+                                    <TextBlock Text="{Binding ThongBaoTrong}" Style="{StaticResource ChuPhu}" TextWrapping="Wrap"
+                                               VerticalAlignment="Top" Margin="0,16,0,0"
+                                               Visibility="{Binding ThongBaoTrong, Converter={StaticResource NullToVisibility}}"/>
+                                    <!-- Các linh kiện -->
+                                    <ItemsControl ItemsSource="{Binding Dongs}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:DongCauHinhViewModel}">
+                                                <Border x:Name="dong" BorderBrush="{StaticResource BrushVien}" BorderThickness="0,1,0,0"
+                                                        Padding="4,5" CornerRadius="4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="26"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <c:BieuTuongTuongThich MucDo="{Binding MucDo}" LyDo="{Binding LyDo}" Width="18" Height="18"
+                                                                               VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                                        <StackPanel Grid.Column="1" Margin="0,0,6,0">
+                                                            <TextBlock Text="{Binding TenNhom}" FontSize="11" Foreground="{StaticResource BrushChuPhu}"/>
+                                                            <TextBlock x:Name="ten" Text="{Binding TenLK}" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding ThanhTien, Converter={StaticResource TienTe}}" FontSize="12"
+                                                                       Foreground="{StaticResource BrushChuPhu}"/>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="2" Style="{StaticResource NutPhu}" Content="Đổi" Padding="10,4"
+                                                                VerticalAlignment="Center" AutomationProperties.Name="Đổi linh kiện"
+                                                                Command="{Binding DataContext.DoiLinhKienCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}"/>
+                                                    </Grid>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding KhacKhuyenNghi}" Value="True">
+                                                        <Setter TargetName="dong" Property="Background" Value="#E8F0FB"/>
+                                                        <Setter TargetName="ten" Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding CoLinhKien}" Value="False">
+                                                        <Setter TargetName="ten" Property="Foreground" Value="{StaticResource BrushChuPhu}"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                                <!-- Cảnh báo / lỗi của cột -->
+                                <ItemsControl ItemsSource="{Binding KetQuas}" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type m:KetQuaKiemTra}">
+                                            <DockPanel Margin="0,2">
+                                                <c:BieuTuongTuongThich DockPanel.Dock="Left" MucDo="{Binding MucDo}" Width="16" Height="16"
+                                                                       VerticalAlignment="Top" Margin="0,1,6,0"/>
+                                                <TextBlock Text="{Binding LyDo}" TextWrapping="Wrap" FontSize="12"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding LaKhuyenNghi}" Value="True">
+                                <Setter TargetName="the" Property="BorderBrush" Value="{StaticResource BrushChinh}"/>
+                                <Setter TargetName="the" Property="BorderThickness" Value="2"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+
+        <!-- ===== Bảng đổi linh kiện (lớp phủ) ===== -->
+        <Grid Background="#80101828" Visibility="{Binding HienBangDoi, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource The}" Width="820" MaxHeight="640" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xE711;" Command="{Binding DongBangDoiCommand}"
+                                AutomationProperties.Name="Đóng"/>
+                        <StackPanel>
+                            <TextBlock Text="{Binding TieuDeBangDoi}" Style="{StaticResource TieuDeMuc}"/>
+                            <TextBlock Text="Biểu tượng cho biết linh kiện có tương thích với phần còn lại của cấu hình không (di chuột xem lý do)."
+                                       Style="{StaticResource ChuPhu}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding ThayThes}">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding LaHienTai}" Value="True">
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Background" Value="#E8F0FB"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:LuaChonThayTheViewModel}">
+                                        <c:BieuTuongTuongThich MucDo="{Binding MucDo}" LyDo="{Binding LyDo}" Width="18" Height="18"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Linh kiện" Binding="{Binding LinhKien.TenLK}" Width="Auto"/>
+                            <DataGridTextColumn Header="Giá" Binding="{Binding LinhKien.GiaBan, Converter={StaticResource TienTe}}" Width="Auto"/>
+                            <DataGridTextColumn Header="Tổng cấu hình" Binding="{Binding ChenhLech}" Width="Auto"/>
+                            <DataGridTemplateColumn Header="" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type vm:LuaChonThayTheViewModel}">
+                                        <Button Style="{StaticResource NutPhu}" Content="Chọn" Padding="10,3"
+                                                Command="{Binding DataContext.ChonThayTheCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" AutomationProperties.Name="Chọn linh kiện này"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

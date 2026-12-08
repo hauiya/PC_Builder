@@ -1,0 +1,26 @@
+<Application x:Class="PCManagement.WPF.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <!-- ★ LEAD. Không dùng StartupUri: MainWindow được mở từ App.xaml.cs qua DI. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Colors.xaml"/>
+                <ResourceDictionary Source="Resources/Typography.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/CardStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/InputStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/DataGridStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Converters.xaml"/>
+                <!-- Mỗi module tự khai báo ViewModel → View trong file Templates của mình -->
+                <ResourceDictionary Source="Features/Dashboard/DashboardTemplates.xaml"/>
+                <ResourceDictionary Source="Features/Catalog/CatalogTemplates.xaml"/>
+                <ResourceDictionary Source="Features/Advisor/AdvisorTemplates.xaml"/>
+                <ResourceDictionary Source="Features/Quotation/QuotationTemplates.xaml"/>
+                <ResourceDictionary Source="Features/Import/ImportTemplates.xaml"/>
+                <ResourceDictionary Source="Features/Settings/SettingsTemplates.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

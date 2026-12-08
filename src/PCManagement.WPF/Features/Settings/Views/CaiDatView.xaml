@@ -1,0 +1,125 @@
+<UserControl x:Class="PCManagement.WPF.Features.Settings.Views.CaiDatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Settings.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:CaiDatViewModel}"
+             d:DesignWidth="1100" d:DesignHeight="760">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+            <Border Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                    Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
+                <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Background="#E3F4EA" BorderBrush="{StaticResource BrushHop}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                    Visibility="{Binding ThongBaoThanhCong, Converter={StaticResource NullToVisibility}}">
+                <TextBlock Text="{Binding ThongBaoThanhCong}" Foreground="#1E6B3E" TextWrapping="Wrap"/>
+            </Border>
+
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+                <!-- Thông tin cửa hàng -->
+                <Border Style="{StaticResource The}">
+                    <StackPanel>
+                        <TextBlock Text="Thông tin cửa hàng" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBlock Text="In ở đầu mỗi báo giá (PDF, Excel)." Style="{StaticResource ChuPhu}"/>
+                        <TextBlock Text="Tên cửa hàng *" Style="{StaticResource NhanO}"/>
+                        <TextBox Text="{Binding TenCuaHang, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên cửa hàng"/>
+                        <TextBlock Text="Địa chỉ" Style="{StaticResource NhanO}"/>
+                        <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Địa chỉ cửa hàng"/>
+                        <TextBlock Text="Số điện thoại" Style="{StaticResource NhanO}"/>
+                        <TextBox Text="{Binding SoDienThoai, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Điện thoại cửa hàng"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource The}" Margin="16,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Logo" Style="{StaticResource TieuDeMuc}"/>
+                        <Border Height="130" Background="{StaticResource BrushNen}" CornerRadius="8" Margin="0,12,0,12">
+                            <Grid>
+                                <TextBlock Text="Chưa có logo" Style="{StaticResource ChuPhu}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image Source="{Binding LogoHienThi, Converter={StaticResource Anh}}" Margin="8"/>
+                            </Grid>
+                        </Border>
+                        <Button Style="{StaticResource NutPhu}" Content="Chọn logo…" Command="{Binding ChonLogoCommand}"/>
+                        <Button Style="{StaticResource NutPhu}" Content="Bỏ logo" Command="{Binding XoaLogoCommand}" Margin="0,8,0,0"
+                                Visibility="{Binding LogoHienThi, Converter={StaticResource NullToVisibility}}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Tham số -->
+            <Border Style="{StaticResource The}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Tham số báo giá &amp; đề xuất" Style="{StaticResource TieuDeMuc}"/>
+                    <UniformGrid Columns="4">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="VAT mặc định (%)" Style="{StaticResource NhanO}"/>
+                            <TextBox Text="{Binding ThueVAT, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Hiệu lực báo giá (ngày)" Style="{StaticResource NhanO}"/>
+                            <TextBox Text="{Binding HieuLucNgay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Mức Nâng cấp đắt hơn Khuyến nghị (%, 20–30)" Style="{StaticResource NhanO}"/>
+                            <TextBox Text="{Binding TyLeCaoCap, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Hệ số dự phòng nguồn (×)" Style="{StaticResource NhanO}"/>
+                            <TextBox Text="{Binding HeSoDuPhongNguon, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <Button Style="{StaticResource NutChinh}" Command="{Binding LuuCommand}" HorizontalAlignment="Left" Margin="0,16,0,0"
+                            AutomationProperties.Name="Lưu cài đặt">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                            <TextBlock Text="Lưu cài đặt"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource The}" Margin="0,0,0,16">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Mở" Command="{Binding MoHoSoNhuCauCommand}"
+                            VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="Mở hồ sơ nhu cầu"/>
+                    <StackPanel>
+                        <TextBlock Text="Hồ sơ nhu cầu &amp; phần mềm" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBlock Text="Phân bổ ngân sách, yêu cầu tối thiểu cho từng nhu cầu và yêu cầu của phần mềm." Style="{StaticResource ChuPhu}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource The}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Sao lưu &amp; khôi phục dữ liệu" Style="{StaticResource TieuDeMuc}"/>
+                    <TextBlock Style="{StaticResource ChuPhu}" Margin="0,4,0,12"
+                               Text="Bản sao lưu là 1 file .zip chứa toàn bộ dữ liệu (linh kiện, báo giá, khách hàng, tài khoản, cài đặt) và ảnh. Nên sao lưu hằng tuần vào ổ USB hoặc ổ đĩa khác."/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource NutChinh}" Command="{Binding SaoLuuCommand}" Margin="0,0,8,0" AutomationProperties.Name="Sao lưu ngay">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                <TextBlock Text="Sao lưu ngay…"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource NutPhu}" Command="{Binding KhoiPhucCommand}" AutomationProperties.Name="Khôi phục từ bản sao lưu">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                <TextBlock Text="Khôi phục…"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="{Binding KetQuaSaoLuu}" Style="{StaticResource ChuPhu}" Margin="0,10,0,0"
+                               Visibility="{Binding KetQuaSaoLuu, Converter={StaticResource NullToVisibility}}"/>
+                    <TextBlock Style="{StaticResource ChuPhu}" FontSize="12" Margin="0,10,0,0">
+                        Trước mỗi lần khôi phục, dữ liệu đang có được tự sao lưu vào: <Run Text="{Binding ThuMucTuDong, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

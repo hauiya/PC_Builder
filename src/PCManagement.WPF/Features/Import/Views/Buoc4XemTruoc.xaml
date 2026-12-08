@@ -1,0 +1,81 @@
+<UserControl x:Class="PCManagement.WPF.Features.Import.Views.Buoc4XemTruoc"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock DockPanel.Dock="Left" Text="Hiển thị" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding BoLocs}" SelectedItem="{Binding BoLoc}" DisplayMemberPath="Ten"
+                      Width="170" AutomationProperties.Name="Lọc loại thay đổi"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource NutPhu}" Content="Chọn mọi dòng đổi giá" Command="{Binding ChonTatCaCommand}"
+                        CommandParameter="DoiGia" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource NutPhu}" Content="Chọn mọi dòng mới" Command="{Binding ChonTatCaCommand}"
+                        CommandParameter="Moi" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource NutPhu}" Content="Bỏ chọn hết" Command="{Binding BoChonTatCaCommand}"/>
+            </StackPanel>
+            <TextBlock VerticalAlignment="Center" Margin="16,0" Style="{StaticResource ChuPhu}">
+                Đã chọn <Run Text="{Binding SoDongDaChon, Mode=OneWay}" FontWeight="SemiBold"/> dòng
+                (<Run Text="{Binding SoDoiGiaDaChon, Mode=OneWay}"/> đổi giá, <Run Text="{Binding SoMoiDaChon, Mode=OneWay}"/> mới)
+            </TextBlock>
+        </DockPanel>
+
+        <!-- File nhập có thể rất nhiều dòng: bật lại ảo hóa dòng cho nhanh -->
+        <DataGrid ItemsSource="{Binding DongHienThi}" HorizontalScrollBarVisibility="Auto"
+                  EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding LoaiText}" Value="Lỗi">
+                            <Setter Property="Background" Value="#FDF1F1"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding LoaiText}" Value="Không đổi">
+                            <Setter Property="Foreground" Value="{StaticResource BrushChuPhu}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Ghi" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:DongXemTruocViewModel}">
+                            <CheckBox IsChecked="{Binding DuocChon, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CoTheGhi}"
+                                      HorizontalAlignment="Center" AutomationProperties.Name="Ghi dòng này"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Dòng" Binding="{Binding SoDong}" Width="Auto"/>
+                <DataGridTemplateColumn Header="Loại" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:DongXemTruocViewModel}">
+                            <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="#ECEEF2" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding LoaiText}" FontSize="11"/>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding LoaiText}" Value="Đổi giá">
+                                    <Setter TargetName="nhan" Property="Background" Value="#E8F0FB"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LoaiText}" Value="Mới">
+                                    <Setter TargetName="nhan" Property="Background" Value="#E3F4EA"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LoaiText}" Value="Lỗi">
+                                    <Setter TargetName="nhan" Property="Background" Value="#FBE2E2"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
+                <DataGridTextColumn Header="Nhóm · Hãng" Binding="{Binding NhomHang}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá nhập cũ" Binding="{Binding GiaNhapCu, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá nhập mới" Binding="{Binding GiaNhapMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá bán cũ" Binding="{Binding GiaBanCu, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá bán mới" Binding="{Binding GiaBanMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="Auto"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

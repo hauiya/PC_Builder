@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PCManagement.WPF</RootNamespace>
+    <AssemblyName>PCManagement</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>PC Advisor – Quản lý &amp; đề xuất linh kiện PC</Product>
+    <Company>Nhóm PCManagement</Company>
+    <Description>Quản lý danh mục, kiểm tra tương thích, đề xuất cấu hình và lập báo giá linh kiện PC.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PCManagement.Application\PCManagement.Application.csproj" />
+    <ProjectReference Include="..\PCManagement.Infrastructure\PCManagement.Infrastructure.csproj" />
+    <ProjectReference Include="..\PCManagement.Domain\PCManagement.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
+  </ItemGroup>
+</Project>

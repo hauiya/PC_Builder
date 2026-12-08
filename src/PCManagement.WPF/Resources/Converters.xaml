@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cv="clr-namespace:PCManagement.WPF.Converters">
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    <cv:InvertBoolToVisibilityConverter x:Key="InvertBoolToVisibility"/>
+    <cv:NullToVisibilityConverter x:Key="NullToVisibility"/>
+    <cv:TienTeConverter x:Key="TienTe"/>
+    <cv:AnhConverter x:Key="Anh"/>
+</ResourceDictionary>

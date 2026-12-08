@@ -1,0 +1,14 @@
+﻿PC ADVISOR – BẢN CHẠY THỬ (không cần cài SQL Server, không cần cài .NET)
+=========================================================================
+
+1. Giải nén cả thư mục ra một chỗ ghi được (ví dụ Desktop hoặc D:\PCAdvisor_Demo).
+   Không chạy trực tiếp bên trong file zip.
+2. Mở PCAdvisor_Demo.exe.
+   Nếu Windows báo "Windows protected your PC": bấm More info → Run anyway
+   (file chưa được ký số).
+3. Đăng nhập:  admin / admin123
+
+- Dữ liệu (95 linh kiện mẫu, báo giá, tài khoản...) được lưu trong thư mục DuLieu
+  cạnh exe, file PCAdvisor_DuLieu.xml. Mỗi lần lưu, bản trước đó được giữ lại thành .bak.
+- Muốn làm lại từ đầu: tắt app, xóa thư mục DuLieu rồi mở lại.
+- Thư mục LatoFont là font dùng khi xuất báo giá PDF, đừng xóa.

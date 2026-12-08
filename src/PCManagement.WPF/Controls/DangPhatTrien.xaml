@@ -1,0 +1,28 @@
+<UserControl x:Class="PCManagement.WPF.Controls.DangPhatTrien"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="root">
+    <!-- Khung "đang phát triển" dùng tạm cho màn hình chưa làm. Chủ module xóa khi làm thật. -->
+    <Border Style="{StaticResource The}" HorizontalAlignment="Left" VerticalAlignment="Top" MaxWidth="640">
+        <StackPanel>
+            <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="32"
+                       Foreground="{StaticResource BrushChinh}" HorizontalAlignment="Left"/>
+            <TextBlock Text="Màn hình đang được phát triển" Style="{StaticResource TieuDeMuc}" Margin="0,12,0,4"/>
+            <TextBlock Text="{Binding MoTa, ElementName=root}" Style="{StaticResource ChuPhu}"/>
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Phụ trách:" Style="{StaticResource ChuPhu}" Margin="0,0,12,4"/>
+                <TextBlock Grid.Column="1" Text="{Binding PhuTrach, ElementName=root}" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="1" Text="Giai đoạn:" Style="{StaticResource ChuPhu}" Margin="0,0,12,0"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GiaiDoan, ElementName=root}" FontWeight="SemiBold"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

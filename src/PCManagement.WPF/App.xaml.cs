@@ -1,0 +1,114 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using PCManagement.Application;
+using PCManagement.Infrastructure;
+using PCManagement.Infrastructure.Persistence;
+using PCManagement.WPF.Services;
+using PCManagement.WPF.Shell;
+
+namespace PCManagement.WPF;
+
+/// <summary>
+/// ★ LEAD. Composition Root: nơi DUY NHẤT nối các tầng lại với nhau.
+/// Lưu ý: trong namespace PCManagement.*, chữ "Application" trỏ tới project PCManagement.Application,
+/// nên lớp WPF phải viết đầy đủ System.Windows.Application.
+/// </summary>
+public partial class App : System.Windows.Application
+{
+    private readonly IHost _host;
+
+    public static IServiceProvider Services => ((App)Current)._host.Services;
+
+    public App()
+    {
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        // Định dạng số, ngày trong binding theo tiếng Việt (dd/MM/yyyy, dấu chấm hàng nghìn)
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN")));
+
+        _host = Host.CreateDefaultBuilder()
+            .UseContentRoot(AppContext.BaseDirectory)
+            .ConfigureAppConfiguration(cfg =>
+            {
+                cfg.Sources.Clear();
+                cfg.SetBasePath(AppContext.BaseDirectory)
+                   .AddJsonFile("appsettings.json", optional: false)
+                   .AddJsonFile("appsettings.Local.json", optional: true);
+            })
+            .ConfigureServices((ctx, services) =>
+            {
+                services.AddApplication();
+                services.AddInfrastructure(ctx.Configuration);
+                services.AddWpf();
+            })
+            .Build();
+
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        TaskScheduler.UnobservedTaskException += (_, e) => { GhiLog(e.Exception); e.SetObserved(); };
+    }
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        await _host.StartAsync();
+
+        try
+        {
+            await _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync();
+        }
+        catch (Exception ex)
+        {
+            GhiLog(ex);
+            MessageBox.Show(
+                "Không kết nối hoặc khởi tạo được cơ sở dữ liệu.\n\n" +
+                "Kiểm tra SQL Server đang chạy và chuỗi kết nối trong appsettings.json / appsettings.Local.json.\n\n" +
+                $"Chi tiết: {ex.GetBaseException().Message}",
+                "Lỗi cơ sở dữ liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        // Cách khởi động (giống bản giao diện trước):
+        // 1. Tạo và mở màn hình chính trước, rồi ẩn đi.
+        // 2. Hiện cửa sổ Đăng nhập dạng hộp thoại.
+        // 3. Đăng nhập đúng → hiện lại màn hình chính; bấm Thoát/đóng → tắt ứng dụng.
+        var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+        mainWindow.Closed += (_, _) => Shutdown();
+        MainWindow = mainWindow;
+        mainWindow.Show();
+        mainWindow.Hide();
+        await _host.Services.GetRequiredService<PhienLamViec>().YeuCauDangNhapAsync();
+    }
+
+    protected override async void OnExit(ExitEventArgs e)
+    {
+        await _host.StopAsync(TimeSpan.FromSeconds(3));
+        _host.Dispose();
+        base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        GhiLog(e.Exception);
+        MessageBox.Show($"Đã xảy ra lỗi không mong muốn:\n{e.Exception.GetBaseException().Message}",
+            "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+        e.Handled = true;
+    }
+
+    internal static void GhiLog(Exception ex)
+    {
+        try
+        {
+            var thuMuc = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "logs");
+            Directory.CreateDirectory(thuMuc);
+            File.AppendAllText(Path.Combine(thuMuc, $"loi-{DateTime.Now:yyyyMMdd}.txt"),
+                $"[{DateTime.Now:HH:mm:ss}] {ex}\n\n");
+        }
+        catch
+        {
+            // Ghi log thất bại thì bỏ qua, không được làm sập ứng dụng.
+        }
+    }
+}

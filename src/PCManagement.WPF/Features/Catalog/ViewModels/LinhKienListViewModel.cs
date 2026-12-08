@@ -1,0 +1,229 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PCManagement.Application.Catalog.Abstractions;
+using PCManagement.Application.Catalog.Dtos;
+using PCManagement.Application.Common.Abstractions;
+using PCManagement.Domain.Common;
+using PCManagement.Domain.Entities.Catalog;
+using PCManagement.WPF.Common;
+using PCManagement.WPF.Services;
+
+namespace PCManagement.WPF.Features.Catalog.ViewModels;
+
+/// <summary>Một lựa chọn trong combobox lọc (null = "Tất cả").</summary>
+public record LuaChonLoc<T>(string Ten, T? GiaTri);
+
+/// <summary>Tham số mở form thêm mới (kèm nhóm đang chọn để chọn sẵn).</summary>
+public record ThemLinhKienMoi(string? MaNhom);
+
+/// <summary>
+/// Màn Danh mục: cây nhóm, lưới thẻ / bảng, bộ lọc. Đăng ký Singleton để khi quay lại
+/// từ màn chi tiết vẫn giữ nhóm, từ khóa và bộ lọc đang chọn.
+/// </summary>
+public partial class LinhKienListViewModel(
+    ILinhKienService linhKienService,
+    IDanhMucService danhMucService,
+    INavigationService navigation,
+    IDialogService dialog) : BaseViewModel, INavigationAware
+{
+    private static readonly string[] NhomCoSocket = ["", MaNhomLinhKien.CPU, MaNhomLinhKien.Mainboard, MaNhomLinhKien.TanNhiet];
+
+    private bool _daNapDanhMuc;
+    private bool _tamDungTaiLai;
+    private int _lanTai;
+    private CancellationTokenSource? _ctsGoPhim;
+
+    public ObservableCollection<NhomLinhKien> Nhoms { get; } = [];
+    public ObservableCollection<LuaChonLoc<string>> Hangs { get; } = [];
+    public ObservableCollection<LuaChonLoc<string>> Sockets { get; } = [];
+    public ObservableCollection<LuaChonLoc<int?>> DungLuongs { get; } = [];
+    public ObservableCollection<LinhKienDto> LinhKiens { get; } = [];
+
+    [ObservableProperty] private NhomLinhKien? _nhomDangChon;
+    [ObservableProperty] private LuaChonLoc<string>? _hangDangChon;
+    [ObservableProperty] private LuaChonLoc<string>? _socketDangChon;
+    [ObservableProperty] private LuaChonLoc<int?>? _dungLuongDangChon;
+    [ObservableProperty] private string _tuKhoa = "";
+    [ObservableProperty] private string _giaTu = "";
+    [ObservableProperty] private string _giaDen = "";
+    [ObservableProperty] private bool _chiConHang;
+    [ObservableProperty] private bool _hienDaAn;
+    [ObservableProperty] private string _thongKe = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TenCheDoKhac))]
+    private bool _cheDoThe = true;
+
+    public string TenCheDoKhac => CheDoThe ? "Dạng bảng" : "Dạng thẻ";
+    public bool HienLocSocket => NhomCoSocket.Contains(NhomDangChon?.MaNhom ?? "");
+    public bool HienLocDungLuong => NhomDangChon?.MaNhom is MaNhomLinhKien.RAM or MaNhomLinhKien.OCung;
+
+    public async Task OnNavigatedToAsync(object? thamSo)
+    {
+        if (!_daNapDanhMuc)
+        {
+            await ChayAsync(NapDanhMucAsync);
+        }
+        await TaiLaiAsync();
+    }
+
+    private async Task NapDanhMucAsync()
+    {
+        _tamDungTaiLai = true;
+        try
+        {
+            Nhoms.Clear();
+            Nhoms.Add(new NhomLinhKien { MaNhom = "", TenNhom = "Tất cả linh kiện" });
+            foreach (var n in await danhMucService.LayNhomAsync()) Nhoms.Add(n);
+
+            Hangs.Clear();
+            Hangs.Add(new("Tất cả hãng", null));
+            foreach (var h in await danhMucService.LayHangAsync()) Hangs.Add(new(h.TenHang, h.MaHang));
+
+            Sockets.Clear();
+            Sockets.Add(new("Tất cả socket", null));
+            foreach (var s in await danhMucService.LaySocketAsync()) Sockets.Add(new(s.TenSocket, s.MaSocket));
+
+            NhomDangChon = Nhoms[0];
+            HangDangChon = Hangs[0];
+            SocketDangChon = Sockets[0];
+            CapNhatLuaChonDungLuong();
+            _daNapDanhMuc = true;
+        }
+        finally
+        {
+            _tamDungTaiLai = false;
+        }
+    }
+
+    // ===== Thay đổi bộ lọc → tải lại =====
+    partial void OnNhomDangChonChanged(NhomLinhKien? value)
+    {
+        OnPropertyChanged(nameof(HienLocSocket));
+        OnPropertyChanged(nameof(HienLocDungLuong));
+        var tam = _tamDungTaiLai;
+        _tamDungTaiLai = true;
+        if (!HienLocSocket) SocketDangChon = Sockets.FirstOrDefault();
+        CapNhatLuaChonDungLuong();
+        _tamDungTaiLai = tam;
+        _ = TaiLaiNeuDuocAsync();
+    }
+
+    partial void OnHangDangChonChanged(LuaChonLoc<string>? value) => _ = TaiLaiNeuDuocAsync();
+    partial void OnSocketDangChonChanged(LuaChonLoc<string>? value) => _ = TaiLaiNeuDuocAsync();
+    partial void OnDungLuongDangChonChanged(LuaChonLoc<int?>? value) => _ = TaiLaiNeuDuocAsync();
+    partial void OnChiConHangChanged(bool value) => _ = TaiLaiNeuDuocAsync();
+    partial void OnHienDaAnChanged(bool value) => _ = TaiLaiNeuDuocAsync();
+    partial void OnTuKhoaChanged(string value) => _ = TaiLaiSauKhiGoAsync();
+    partial void OnGiaTuChanged(string value) => _ = TaiLaiSauKhiGoAsync();
+    partial void OnGiaDenChanged(string value) => _ = TaiLaiSauKhiGoAsync();
+
+    private void CapNhatLuaChonDungLuong()
+    {
+        int[] mucs = NhomDangChon?.MaNhom switch
+        {
+            MaNhomLinhKien.RAM => [8, 16, 32, 64, 96],
+            MaNhomLinhKien.OCung => [480, 500, 512, 1000, 2000],
+            _ => [],
+        };
+        DungLuongs.Clear();
+        DungLuongs.Add(new("Tất cả dung lượng", null));
+        foreach (var gb in mucs) DungLuongs.Add(new(gb >= 1000 ? $"{gb / 1000} TB" : $"{gb} GB", gb));
+        DungLuongDangChon = DungLuongs[0];
+    }
+
+    private Task TaiLaiNeuDuocAsync() => _tamDungTaiLai || !_daNapDanhMuc ? Task.CompletedTask : TaiLaiAsync();
+
+    /// <summary>Chờ người dùng gõ xong 300ms rồi mới tìm, tránh truy vấn mỗi phím.</summary>
+    private async Task TaiLaiSauKhiGoAsync()
+    {
+        _ctsGoPhim?.Cancel();
+        var cts = _ctsGoPhim = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(300, cts.Token);
+            await TaiLaiNeuDuocAsync();
+        }
+        catch (TaskCanceledException)
+        {
+            // Người dùng gõ tiếp – bỏ lần tìm này.
+        }
+    }
+
+    [RelayCommand]
+    private Task TaiLaiAsync() => ChayAsync(async () =>
+    {
+        var lan = ++_lanTai;
+        var boLoc = new BoLocLinhKien
+        {
+            TuKhoa = TuKhoa,
+            MaNhom = string.IsNullOrEmpty(NhomDangChon?.MaNhom) ? null : NhomDangChon.MaNhom,
+            MaHang = HangDangChon?.GiaTri,
+            MaSocket = HienLocSocket ? SocketDangChon?.GiaTri : null,
+            DungLuongGB = HienLocDungLuong ? DungLuongDangChon?.GiaTri : null,
+            GiaTu = NhapLieu.DocTienTuyChon(GiaTu),
+            GiaDen = NhapLieu.DocTienTuyChon(GiaDen),
+            ConHang = ChiConHang ? true : null,
+            BaoGomDaAn = HienDaAn,
+        };
+
+        var ketQua = await linhKienService.TimKiemAsync(boLoc);
+        if (lan != _lanTai) return;   // đã có lần tải mới hơn
+
+        LinhKiens.Clear();
+        foreach (var lk in ketQua) LinhKiens.Add(lk);
+        ThongKe = $"{ketQua.Count} linh kiện";
+    });
+
+    [RelayCommand]
+    private Task XoaLocAsync()
+    {
+        _tamDungTaiLai = true;
+        TuKhoa = GiaTu = GiaDen = "";
+        HangDangChon = Hangs.FirstOrDefault();
+        SocketDangChon = Sockets.FirstOrDefault();
+        DungLuongDangChon = DungLuongs.FirstOrDefault();
+        ChiConHang = HienDaAn = false;
+        _tamDungTaiLai = false;
+        return TaiLaiAsync();
+    }
+
+    [RelayCommand]
+    private void DoiCheDo() => CheDoThe = !CheDoThe;
+
+    [RelayCommand]
+    private Task ThemAsync()
+        => navigation.NavigateToAsync<LinhKienEditViewModel>(
+            new ThemLinhKienMoi(string.IsNullOrEmpty(NhomDangChon?.MaNhom) ? null : NhomDangChon.MaNhom));
+
+    [RelayCommand]
+    private Task XemChiTietAsync(LinhKienDto? lk)
+        => lk is null ? Task.CompletedTask : navigation.NavigateToAsync<LinhKienDetailViewModel>(lk.MaLK);
+
+    [RelayCommand]
+    private Task SuaAsync(LinhKienDto? lk)
+        => lk is null ? Task.CompletedTask : navigation.NavigateToAsync<LinhKienEditViewModel>(lk.MaLK);
+
+    [RelayCommand]
+    private Task NhanBanAsync(LinhKienDto? lk) => ChayAsync(async () =>
+    {
+        if (lk is null) return;
+        var maMoi = await linhKienService.NhanBanAsync(lk.MaLK);
+        await navigation.NavigateToAsync<LinhKienEditViewModel>(maMoi);
+    });
+
+    [RelayCommand]
+    private Task AnHienAsync(LinhKienDto? lk) => ChayAsync(async () =>
+    {
+        if (lk is null) return;
+        if (!lk.DaAn && !dialog.XacNhan(
+                $"Ẩn \"{lk.TenLK}\"?\n\nLinh kiện bị ẩn sẽ không xuất hiện khi tư vấn cấu hình. Có thể hiện lại sau.",
+                "Ẩn linh kiện"))
+        {
+            return;
+        }
+        await linhKienService.AnAsync(lk.MaLK, !lk.DaAn);
+        await TaiLaiAsync();
+    });
+}

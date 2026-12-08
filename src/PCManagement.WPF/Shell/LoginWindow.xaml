@@ -1,0 +1,75 @@
+<Window x:Class="PCManagement.WPF.Shell.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:PCManagement.WPF.Shell"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=shell:LoginViewModel}"
+        Title="Đăng nhập - Quản lý &amp; đề xuất linh kiện PC"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource FontChinh}" FontSize="14"
+        Background="{StaticResource BrushNen}">
+    <!-- Bố cục giống màn Đăng nhập của bản giao diện trước: dải tiêu đề tối + thẻ trắng chứa ô nhập -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="150"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Dải tiêu đề -->
+        <Border Grid.Row="0" Background="{StaticResource BrushSidebar}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FontIcon}" FontSize="40"
+                           Foreground="White" HorizontalAlignment="Center"/>
+                <TextBlock Text="QUẢN LÝ &amp; ĐỀ XUẤT LINH KIỆN PC" Foreground="White" FontSize="17"
+                           FontWeight="SemiBold" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                <TextBlock Text="Đồ án Lập trình Windows - Nhóm 3" Foreground="#94A3B8"
+                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Khung đăng nhập -->
+        <Border Grid.Row="1" Style="{StaticResource The}" Margin="32,24,32,24" Padding="24">
+            <StackPanel>
+                <TextBlock Text="Đăng nhập" Style="{StaticResource TieuDeMuc}" FontSize="18" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Tên đăng nhập" Style="{StaticResource NhanO}" FontSize="14" Margin="0,0,0,4"/>
+                <TextBox x:Name="oTen" Margin="0,0,0,12"
+                         Text="{Binding TenDangNhap, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Tên đăng nhập"/>
+
+                <TextBlock Text="Mật khẩu" Style="{StaticResource NhanO}" FontSize="14" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,8">
+                    <PasswordBox x:Name="oMatKhau" Padding="8,5" MinHeight="34" VerticalContentAlignment="Center"
+                                 BorderBrush="{StaticResource BrushVien}" AutomationProperties.Name="Mật khẩu"/>
+                    <!-- TextBox hiện mật khẩu dạng chữ khi tick "Hiện mật khẩu" -->
+                    <TextBox x:Name="oMatKhauHien" Visibility="Collapsed" AutomationProperties.Name="Mật khẩu (đang hiện)"/>
+                </Grid>
+                <CheckBox x:Name="chkHienMatKhau" Content="Hiện mật khẩu" Margin="0,0,0,8"
+                          Checked="HienMatKhau_Changed" Unchecked="HienMatKhau_Changed"/>
+
+                <!-- Thông báo lỗi khi sai (lấy từ LoginViewModel.ThongBaoLoi) -->
+                <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"
+                           MinHeight="20" Margin="0,0,0,8"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="Đăng nhập" IsDefault="True" FontWeight="SemiBold"
+                            Style="{StaticResource NutChinh}" Click="DangNhap_Click"
+                            AutomationProperties.Name="Đăng nhập"/>
+                    <Button Grid.Column="2" Content="Thoát" IsCancel="True"
+                            Style="{StaticResource NutPhu}" Click="Thoat_Click"
+                            AutomationProperties.Name="Thoát"/>
+                </Grid>
+
+                <TextBlock Style="{StaticResource ChuPhu}" FontStyle="Italic" FontSize="12" Margin="0,14,0,0"
+                           Text="Lần đầu dùng: tài khoản admin, mật khẩu admin123 – hãy đổi mật khẩu ngay sau khi đăng nhập."/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

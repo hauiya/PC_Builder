@@ -1,0 +1,22 @@
+name: build-and-test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore PCManagement.sln
+      - name: Build
+        run: dotnet build PCManagement.sln --no-restore -c Release
+      - name: Test
+        run: dotnet test PCManagement.sln --no-build -c Release --verbosity normal

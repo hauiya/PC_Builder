@@ -1,0 +1,69 @@
+<Window x:Class="PCManagement.WPF.Shell.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:PCManagement.WPF.Shell"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=shell:MainViewModel}"
+        Title="Quản lý &amp; Đề xuất linh kiện PC"
+        Width="1280" Height="780" MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        FontFamily="{StaticResource FontChinh}" FontSize="14"
+        Background="{StaticResource BrushNen}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ SIDEBAR ============ -->
+        <DockPanel Background="{StaticResource BrushSidebar}">
+            <StackPanel DockPanel.Dock="Top" Margin="22,24,22,24">
+                <TextBlock Text="PC Advisor" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="Quản lý &amp; đề xuất linh kiện" Foreground="#8C97B0" FontSize="12"/>
+            </StackPanel>
+
+            <Border DockPanel.Dock="Bottom" BorderBrush="#2A3654" BorderThickness="0,1,0,0" Padding="18,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xF3B1;" Foreground="#8C97B0"
+                            ToolTip="Đăng xuất" Command="{Binding DangXuatCommand}" AutomationProperties.Name="Đăng xuất"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xE77B;" Foreground="#8C97B0"
+                            ToolTip="Tài khoản / đổi mật khẩu" Command="{Binding MoTaiKhoanCommand}" AutomationProperties.Name="Tài khoản"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TenNguoiDung}" Foreground="#C9D2E6" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding VaiTro}" Foreground="#8C97B0" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ListBox ItemsSource="{Binding MucDieuHuongs}"
+                     SelectedItem="{Binding MucDangChon}"
+                     ItemContainerStyle="{StaticResource MucSidebar}"
+                     Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type shell:MucDieuHuong}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" Margin="0,0,12,0"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                            <TextBlock Text="{Binding Ten}" VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- ============ NỘI DUNG ============ -->
+        <Grid Grid.Column="1" Margin="32,24,32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="{Binding MucDangChon.Ten, FallbackValue=Tài khoản, TargetNullValue=Tài khoản}" Style="{StaticResource TieuDeTrang}" Margin="0,0,0,20"/>
+            <!-- View được chọn tự động theo kiểu ViewModel (xem Features/*/*Templates.xaml) -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}"/>
+        </Grid>
+    </Grid>
+</Window>

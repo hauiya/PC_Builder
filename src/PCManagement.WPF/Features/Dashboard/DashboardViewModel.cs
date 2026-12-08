@@ -1,0 +1,74 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PCManagement.Application.Common.Abstractions;
+using PCManagement.Application.Settings.Abstractions;
+using PCManagement.Application.Settings.Dtos;
+using PCManagement.WPF.Common;
+using PCManagement.WPF.Features.Advisor.ViewModels;
+using PCManagement.WPF.Features.Catalog.ViewModels;
+using PCManagement.WPF.Features.Import.ViewModels;
+using PCManagement.WPF.Features.Quotation.ViewModels;
+using PCManagement.WPF.Features.Settings.ViewModels;
+using PCManagement.WPF.Services;
+
+namespace PCManagement.WPF.Features.Dashboard;
+
+/// <summary>Một việc cần chú ý trên Tổng quan (bấm để đi tới màn xử lý).</summary>
+public record ViecCanChuY(string NoiDung, string MucDo, Type? ManHinh, object? ThamSo = null);
+
+public partial class DashboardViewModel(
+    IDashboardService dashboardService,
+    IAuthService authService,
+    IPhienDangNhap phien,
+    INavigationService navigation) : BaseViewModel, INavigationAware
+{
+    [ObservableProperty] private DashboardDto? _tongQuan;
+    [ObservableProperty] private string _loiChao = "";
+
+    public ObservableCollection<ViecCanChuY> ViecCanChuYs { get; } = [];
+
+    public Task OnNavigatedToAsync(object? thamSo) => TaiLaiAsync();
+
+    [RelayCommand]
+    private Task TaiLaiAsync() => ChayAsync(async () =>
+    {
+        var gio = DateTime.Now.Hour;
+        LoiChao = $"{(gio < 11 ? "Chào buổi sáng" : gio < 14 ? "Chào buổi trưa" : gio < 18 ? "Chào buổi chiều" : "Chào buổi tối")}, {phien.HoTen}!";
+        var tq = await dashboardService.LayTongQuanAsync();
+        TongQuan = tq;
+
+        ViecCanChuYs.Clear();
+        if (await authService.DangDungMatKhauMacDinhAsync())
+            ViecCanChuYs.Add(new("Tài khoản đang dùng mật khẩu mặc định – hãy đổi mật khẩu.", "Loi", typeof(TaiKhoanViewModel)));
+        if (phien.LaChuCuaHang)
+        {
+            if (tq.LanSaoLuuCuoi is null)
+                ViecCanChuYs.Add(new("Chưa sao lưu dữ liệu lần nào.", "CanhBao", typeof(CaiDatViewModel)));
+            else if ((DateTime.Now - tq.LanSaoLuuCuoi.Value).TotalDays > 7)
+                ViecCanChuYs.Add(new($"Đã {(int)(DateTime.Now - tq.LanSaoLuuCuoi.Value).TotalDays} ngày chưa sao lưu dữ liệu.", "CanhBao", typeof(CaiDatViewModel)));
+        }
+        if (tq.SoLinhKienChoBoSung > 0)
+            ViecCanChuYs.Add(new($"{tq.SoLinhKienChoBoSung} linh kiện mới nhập từ file đang ẩn, chờ bổ sung thông số.", "CanhBao", typeof(LinhKienListViewModel)));
+        if (tq.SoBaoGiaSapHetHan > 0)
+            ViecCanChuYs.Add(new($"{tq.SoBaoGiaSapHetHan} báo giá đã gửi khách sắp / đã hết hiệu lực – nên liên hệ lại khách.", "CanhBao", typeof(LichSuBaoGiaViewModel)));
+        if (tq.SoLinhKienHetHang > 0)
+            ViecCanChuYs.Add(new($"{tq.SoLinhKienHetHang} linh kiện hết hàng: {string.Join(", ", tq.LinhKienHetHang)}{(tq.SoLinhKienHetHang > 5 ? "…" : "")}",
+                "ThongTin", typeof(LinhKienListViewModel)));
+        OnPropertyChanged(nameof(KhongCoViec));
+    });
+
+    public bool KhongCoViec => ViecCanChuYs.Count == 0;
+
+    [RelayCommand]
+    private Task XuLyAsync(ViecCanChuY? viec)
+        => viec?.ManHinh is null ? Task.CompletedTask : navigation.NavigateToAsync(viec.ManHinh, viec.ThamSo);
+
+    [RelayCommand]
+    private Task MoBaoGiaAsync(BaoGiaGanDayDto? bg)
+        => bg is null ? Task.CompletedTask : navigation.NavigateToAsync<BaoGiaEditViewModel>(bg.MaBG);
+
+    [RelayCommand] private Task TuVanAsync() => navigation.NavigateToAsync<TuVanCauHinhViewModel>();
+    [RelayCommand] private Task BaoGiaMoiAsync() => navigation.NavigateToAsync<BaoGiaEditViewModel>();
+    [RelayCommand] private Task NhapBangGiaAsync() => navigation.NavigateToAsync<ImportWizardViewModel>();
+}

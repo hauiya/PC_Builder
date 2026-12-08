@@ -1,0 +1,163 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T04:30:00.000Z" agent="Gemini" version="24.7.17" type="device">
+  <diagram id="pc-builder-usecase" name="Use Case - Quản lý &amp; Đề xuất linh kiện PC">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- System Boundary -->
+        <mxCell id="sys_boundary" value="Hệ thống Quản lý &amp; Đề xuất Linh kiện PC (Windows App)" style="shape=rect;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontStyle=1;fontSize=15;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=2;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="250" y="40" width="710" height="840" as="geometry" />
+        </mxCell>
+
+        <!-- Actors -->
+        <mxCell id="actor_staff" value="Nhân viên tư vấn" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="85" y="290" width="40" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor_owner" value="Chủ cửa hàng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="85" y="650" width="40" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Generalization: Chủ cửa hàng inherits Nhân viên tư vấn -->
+        <mxCell id="rel_gen_owner_staff" value="" style="endArrow=block;endFill=0;html=1;rounded=0;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="actor_owner" target="actor_staff">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Zone 1 - Kho & Nhập liệu -->
+        <mxCell id="uc_catalog" value="Quản lý danh mục&#xa;linh kiện (CRUD, Ẩn, Nhân bản)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="100" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_search_filter" value="Tìm kiếm &amp; Lọc linh kiện&#xa;(theo nhóm, hãng, socket, giá)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="75" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_price_history" value="Xem thông số chi tiết&#xa;&amp; Lịch sử giá" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="150" width="230" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_import" value="Nhập dữ liệu hàng loạt&#xa;từ file báo giá (Excel/CSV)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="200" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Zone 2 - Đề xuất & Kiểm tra tương thích -->
+        <mxCell id="uc_recommend" value="Đề xuất cấu hình tự động&#xa;(3 mức: Tối thiểu / Khuyến nghị / Cao cấp)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="305" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_low_budget" value="Cảnh báo ngân sách thấp&#xa;&amp; Gợi ý mức tối thiểu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="250" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_compatibility" value="Kiểm tra tính tương thích&#xa;&amp; Cảnh báo lỗi (Đỏ/Vàng)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="680" y="360" width="230" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_manual_edit" value="Tinh chỉnh / Đổi linh kiện&#xa;thủ công trong cấu hình" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="410" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Zone 3 - Báo giá -->
+        <mxCell id="uc_quote" value="Tạo &amp; Quản lý lịch sử&#xa;báo giá" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="515" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_export_quote" value="Xuất file báo giá&#xa;(PDF / Excel)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="480" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_convert_order" value="Chuyển báo giá thành&#xa;đơn đặt hàng" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="555" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases: Zone 4 - Quản trị & Cài đặt (Chủ cửa hàng) -->
+        <mxCell id="uc_profiles" value="Quản lý hồ sơ nhu cầu&#xa;&amp; Tỷ lệ mức Cao cấp" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="625" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_settings" value="Cài đặt thông tin cửa hàng&#xa;(Logo, Địa chỉ in báo giá)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="705" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_backup" value="Sao lưu dữ liệu&#xa;(SQLite &amp; Thư mục ảnh)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="785" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Associations: Nhân viên tư vấn -->
+        <mxCell id="assoc_staff_catalog" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_staff" target="uc_catalog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_staff_import" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_staff" target="uc_import">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_staff_recommend" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_staff" target="uc_recommend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_staff_manual" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_staff" target="uc_manual_edit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_staff_quote" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_staff" target="uc_quote">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Associations: Chủ cửa hàng -->
+        <mxCell id="assoc_owner_profiles" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_owner" target="uc_profiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_owner_settings" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_owner" target="uc_settings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_owner_backup" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_owner" target="uc_backup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- <<include>> relationships -->
+        <mxCell id="inc_rec_comp" value="&amp;laquo;include&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#b45309;fontColor=#b45309;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_recommend" target="uc_compatibility">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_man_comp" value="&amp;laquo;include&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#b45309;fontColor=#b45309;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_manual_edit" target="uc_compatibility">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- <<extend>> relationships -->
+        <mxCell id="ext_search_cat" value="&amp;laquo;extend&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#7e22ce;fontColor=#7e22ce;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_search_filter" target="uc_catalog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_hist_cat" value="&amp;laquo;extend&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#7e22ce;fontColor=#7e22ce;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_price_history" target="uc_catalog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_low_rec" value="&amp;laquo;extend&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#7e22ce;fontColor=#7e22ce;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_low_budget" target="uc_recommend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_exp_quote" value="&amp;laquo;extend&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#7e22ce;fontColor=#7e22ce;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_export_quote" target="uc_quote">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ord_quote" value="&amp;laquo;extend&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#7e22ce;fontColor=#7e22ce;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_convert_order" target="uc_quote">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Legend Box -->
+        <mxCell id="legend_box" value="Chú thích (Legend)" style="shape=rect;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontStyle=1;fontSize=13;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.5;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="990" y="40" width="250" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_1" value="Use Case chính (Nghiệp vụ)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1015" y="80" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_2" value="Use Case bắt buộc (&amp;laquo;include&amp;raquo;)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1015" y="130" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_3" value="Use Case mở rộng (&amp;laquo;extend&amp;raquo;)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1015" y="180" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_4" value="Use Case quản trị (Chủ cửa hàng)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1015" y="230" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_note" value="Lưu ý: Khách hàng không trực tiếp&#xa;dùng phần mềm nên không là Actor." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontColor=#475569;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="275" width="230" height="30" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
