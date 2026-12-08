@@ -1,0 +1,119 @@
+# PCManagement – Phần mềm quản lý & đề xuất linh kiện PC
+
+Đồ án nhóm 3 – Lập trình trên môi trường Windows (CMP170).
+C# · WPF .NET 8 · MVVM (CommunityToolkit.Mvvm) · SQL Server · EF Core 8 · xUnit.
+
+Thiết kế đầy đủ (kiến trúc, database, phân công, quy tắc code, lộ trình): [docs/Thiet-ke-kien-truc.md](docs/Thiet-ke-kien-truc.md)
+
+## Trạng thái
+
+| Giai đoạn | Nội dung | Trạng thái |
+|---|---|---|
+| GĐ1 | Solution 5 project, DI, sidebar, Entity, interface, migration đầu tiên | ✅ Xong |
+| GĐ2 | Database + Danh mục linh kiện | ⏳ |
+| GĐ3 | Nhập Excel/CSV | ⏳ |
+| GĐ4 | Kiểm tra tương thích R1–R9 | ⏳ |
+| GĐ5 | Thuật toán đề xuất 3 mức | ⏳ |
+| GĐ6 | Báo giá, xuất PDF/Excel | ⏳ |
+| GĐ7 | Tích hợp, đăng nhập, sao lưu, hoàn thiện | ⏳ |
+
+## Cấu trúc solution
+
+```
+PCManagement.sln
+├── src/
+│   ├── PCManagement.Domain          Entity, Enum (không phụ thuộc gì)
+│   ├── PCManagement.Application     Interface + nghiệp vụ (chỉ phụ thuộc Domain)
+│   ├── PCManagement.Infrastructure  EF Core, SQL Server, Repository, Excel/CSV/PDF
+│   └── PCManagement.WPF             View (XAML) + ViewModel, khởi động ứng dụng
+└── tests/
+    └── PCManagement.Tests           xUnit
+```
+
+Mỗi project chia folder theo module: `Catalog`, `Compatibility`, `Recommendation` (giao diện: `Advisor`), `Quotation`, `Import`, `Settings`.
+**Mỗi thành viên chỉ làm trong folder module của mình.**
+
+## Chạy dự án lần đầu (mỗi thành viên)
+
+1. Cài **Visual Studio 2022/2026** với workload **.NET desktop development** (+ *Data storage and processing* nếu muốn có LocalDB), **.NET 8 SDK**, **SSMS**, **Git**.
+2. Clone repo, mở `PCManagement.sln`.
+3. **Chuỗi kết nối:**
+   - Có LocalDB (`(localdb)\MSSQLLocalDB`) → không cần làm gì.
+   - Dùng SQL Server cài trên máy → copy `src/PCManagement.WPF/appsettings.Local.example.json` thành `appsettings.Local.json` (cùng thư mục) rồi sửa `Server=` cho đúng: `localhost` (bản mặc định) hoặc `localhost\SQLEXPRESS` (bản Express). File này **không được commit**.
+4. Chuột phải `PCManagement.WPF` → **Set as Startup Project** → **F5**.
+   Ứng dụng tự tạo database `PCComponentDB` (chạy migration) và nạp dữ liệu nền (nhóm linh kiện, hãng, socket, hồ sơ nhu cầu, cài đặt) khi khởi động.
+5. Mở SSMS, kết nối tới server ở bước 3 để xem các bảng.
+6. Chạy test: **Test → Test Explorer → Run All** (hoặc `dotnet test`).
+
+Tài khoản thử nghiệm được seed sẵn: `admin` / `admin123` (chỉ dùng khi phát triển, xem `DataSeeder.cs`).
+
+## Migration (CHỈ Database Lead)
+
+Package Manager Console (Default project = `PCManagement.Infrastructure`, Startup project = `PCManagement.WPF`):
+
+```powershell
+Add-Migration TenThayDoi -OutputDir Persistence/Migrations
+```
+```powershell
+Update-Database
+```
+
+Hoặc dòng lệnh (đã có `dotnet-ef` trong `.config/dotnet-tools.json`, chạy `dotnet tool restore` một lần):
+
+```powershell
+dotnet ef migrations add TenThayDoi --project src/PCManagement.Infrastructure --startup-project src/PCManagement.WPF --output-dir Persistence/Migrations
+```
+```powershell
+dotnet ef database update --project src/PCManagement.Infrastructure --startup-project src/PCManagement.WPF
+```
+
+Sinh lại script SQL cho báo cáo: `dotnet ef migrations script --idempotent ... -o database/01_CreateDatabase.sql`.
+
+Thành viên khác cần thêm cột/bảng → tạo **Issue** nhãn `database`, **không** tự `Add-Migration`.
+
+## Thêm một màn hình mới vào module của bạn
+
+1. Tạo `XxxView.xaml` trong `Features/<Module>/Views` và `XxxViewModel.cs` trong `Features/<Module>/ViewModels` (kế thừa `BaseViewModel`).
+2. Khai báo `<DataTemplate DataType="{x:Type vm:XxxViewModel}"><v:XxxView/></DataTemplate>` trong `Features/<Module>/<Module>Templates.xaml`.
+3. Đăng ký `services.AddTransient<XxxViewModel>();` trong `Features/<Module>/<Module>UiModule.cs`.
+4. Mở màn hình: inject `INavigationService` và gọi `await _navigation.NavigateToAsync<XxxViewModel>(thamSo);`.
+
+Service nghiệp vụ: interface trong `Application/<Module>/Abstractions`, cài đặt trong `Application/<Module>/Services`, đăng ký trong `Application/<Module>/<Module>Module.cs`.
+
+> ⚠ Trong namespace `PCManagement.*`, chữ `Application` trỏ tới project `PCManagement.Application`. Khi cần lớp WPF hãy viết đầy đủ `System.Windows.Application.Current`.
+
+## File chung – ai được sửa
+
+| File | Chủ |
+|---|---|
+| `Directory.Build.props`, `Directory.Packages.props` (version NuGet), `*.csproj`, `PCManagement.sln` | LEAD |
+| `WPF/App.xaml(.cs)`, `WPF/Shell/*`, `WPF/Services/*`, `Application/DependencyInjection.cs` | LEAD |
+| `WPF/Resources/*` (màu, style) | LEAD / UI |
+| `Domain/**`, `Infrastructure/Persistence/**` (DbContext, Configuration, Migration, Seed) | Database Lead |
+| `Infrastructure/DependencyInjection.cs` | LEAD + DB (mỗi người chỉ sửa khối module của mình) |
+
+## Quy trình Git
+
+```
+main      ← bản ổn định (chỉ merge từ develop, cuối mỗi giai đoạn)
+develop   ← nhánh tích hợp (mọi PR vào đây)
+feature/database, feature/component-management, feature/compatibility,
+feature/recommendation, feature/quotation, feature/import-data, feature/ui
+```
+
+Mỗi ngày trước khi làm:
+
+```powershell
+git switch feature/<module>
+```
+```powershell
+git fetch origin
+```
+```powershell
+git merge origin/develop
+```
+
+Commit theo mẫu `<loai>(<module>): <mo ta>` – ví dụ `feat(catalog): loc linh kien theo socket`.
+Loại: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `db`.
+
+Push và mở Pull Request vào `develop`, điền checklist trong mẫu PR, chờ LEAD review rồi **Squash and merge**.

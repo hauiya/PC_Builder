@@ -1,0 +1,29 @@
+namespace PCManagement.Domain.Common;
+
+/// <summary>Hằng số dùng chung. Mã nhóm khớp với dữ liệu bảng NhomLinhKien.</summary>
+public static class MaNhomLinhKien
+{
+    public const string CPU = "CPU";
+    public const string Mainboard = "MAIN";
+    public const string RAM = "RAM";
+    public const string VGA = "VGA";
+    public const string OCung = "OCUNG";
+    public const string PSU = "PSU";
+    public const string Case = "CASE";
+    public const string TanNhiet = "TANNHIET";
+    public const string ManHinh = "MANHINH";
+    public const string PhuKien = "PHUKIEN";
+}
+
+/// <summary>Khóa trong bảng CaiDat.</summary>
+public static class KhoaCaiDat
+{
+    public const string TenCuaHang = "TenCuaHang";
+    public const string DiaChi = "DiaChi";
+    public const string SoDienThoai = "SoDienThoai";
+    public const string Logo = "Logo";
+    public const string TyLeCaoCap = "TyLeCaoCap";             // % vượt ngân sách của mức Cao cấp, mặc định 30
+    public const string HeSoDuPhongNguon = "HeSoDuPhongNguon"; // mặc định 1.3
+    public const string ThueVAT = "ThueVAT";                   // %, mặc định 10
+    public const string HieuLucBaoGiaNgay = "HieuLucBaoGiaNgay"; // mặc định 7
+}

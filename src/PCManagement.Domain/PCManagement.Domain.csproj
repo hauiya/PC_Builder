@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain: KHÔNG tham chiếu project hay thư viện nào khác. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>PCManagement.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

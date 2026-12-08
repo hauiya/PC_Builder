@@ -1,0 +1,6 @@
+<UserControl x:Class="PCManagement.WPF.Features.Quotation.Views.LichSuBaoGiaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls">
+    <c:DangPhatTrien MoTa="Danh sách báo giá đã lập: tìm theo khách / SĐT / ngày, mở lại, sửa, nhân bản, chuyển 'Đã chốt', xuất PDF / Excel." PhuTrach="QUO – Báo giá" GiaiDoan="GĐ6"/>
+</UserControl>

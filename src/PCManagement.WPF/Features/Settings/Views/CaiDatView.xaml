@@ -1,0 +1,6 @@
+<UserControl x:Class="PCManagement.WPF.Features.Settings.Views.CaiDatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls">
+    <c:DangPhatTrien MoTa="Thông tin cửa hàng (logo, địa chỉ in báo giá), hồ sơ nhu cầu và tỷ lệ phân bổ, phần mềm, tỷ lệ mức Cao cấp, sao lưu dữ liệu." PhuTrach="LEAD / UI – Cài đặt" GiaiDoan="GĐ5 – GĐ7"/>
+</UserControl>

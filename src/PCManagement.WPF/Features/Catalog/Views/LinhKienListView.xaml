@@ -1,0 +1,6 @@
+<UserControl x:Class="PCManagement.WPF.Features.Catalog.Views.LinhKienListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls">
+    <c:DangPhatTrien MoTa="Cây nhóm bên trái, lưới thẻ / bảng ở giữa, bộ lọc bên phải. Thêm, sửa, ẩn, nhân bản, tìm kiếm linh kiện; xem thông số và lịch sử giá." PhuTrach="CAT – Quản lý danh mục" GiaiDoan="GĐ2"/>
+</UserControl>

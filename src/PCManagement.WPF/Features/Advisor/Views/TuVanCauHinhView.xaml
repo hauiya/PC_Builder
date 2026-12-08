@@ -1,0 +1,6 @@
+<UserControl x:Class="PCManagement.WPF.Features.Advisor.Views.TuVanCauHinhView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls">
+    <c:DangPhatTrien MoTa="Nhập ngân sách và nhu cầu → 3 cột Tối thiểu / Khuyến nghị / Cao cấp, đổi linh kiện, biểu tượng tương thích xanh/vàng/đỏ, cảnh báo ngân sách thấp." PhuTrach="REC – Đề xuất cấu hình (CMP: kiểm tra tương thích)" GiaiDoan="GĐ4 – GĐ5"/>
+</UserControl>

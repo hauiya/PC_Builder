@@ -1,0 +1,36 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using PCManagement.Application.Common.Abstractions;
+using PCManagement.Infrastructure.Persistence;
+using PCManagement.Infrastructure.Repositories;
+
+namespace PCManagement.Infrastructure;
+
+/// <summary>
+/// ★ LEAD + DB. Đăng ký hạ tầng. Repository/Exporter/Reader riêng của module được thêm
+/// vào khối tương ứng bên dưới (mỗi người chỉ sửa đúng khối của mình).
+/// </summary>
+public static class DependencyInjection
+{
+    public const string ConnectionStringMacDinh =
+        "Server=(localdb)\\MSSQLLocalDB;Database=PCComponentDB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
+
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
+    {
+        var cs = config.GetConnectionString("Default") ?? ConnectionStringMacDinh;
+        services.AddDbContextFactory<AppDbContext>(o => o.UseSqlServer(cs));
+        services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
+        services.AddTransient(typeof(IRepository<>), typeof(Repository<>));
+
+        // ---- Catalog (CAT) ----
+        // services.AddTransient<ILinhKienRepository, LinhKienRepository>();
+        // ---- Import (IMP) ----
+        // services.AddSingleton<IFileReader, ExcelFileReader>(); ...
+        // ---- Quotation (QUO) ----
+        // services.AddTransient<IPdfExporter, QuestPdfBaoGiaExporter>(); ...
+        // ---- Settings (UI) ----
+        // services.AddTransient<IBackupService, SqlServerBackupService>();
+        return services;
+    }
+}
