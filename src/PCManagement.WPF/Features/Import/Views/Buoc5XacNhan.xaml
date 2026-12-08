@@ -1,0 +1,58 @@
+<UserControl x:Class="PCManagement.WPF.Features.Import.Views.Buoc5XacNhan"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}">
+    <StackPanel MaxWidth="700" HorizontalAlignment="Left">
+        <!-- Trước khi ghi -->
+        <Border Style="{StaticResource The}" Visibility="{Binding DaGhi, Converter={StaticResource InvertBoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="Xác nhận ghi vào cơ sở dữ liệu" Style="{StaticResource TieuDeMuc}"/>
+                <TextBlock Style="{StaticResource ChuPhu}" Margin="0,8,0,0">
+                    Nhà phân phối: <Run Text="{Binding NppDangChon.TenNPP, Mode=OneWay}" FontWeight="SemiBold"/>
+                </TextBlock>
+                <TextBlock Style="{StaticResource ChuPhu}">
+                    File: <Run Text="{Binding TenFile, Mode=OneWay}" FontWeight="SemiBold"/>
+                </TextBlock>
+                <StackPanel Margin="0,16,0,0">
+                    <TextBlock FontSize="15">• Cập nhật giá <Run Text="{Binding SoDoiGiaDaChon, Mode=OneWay}" FontWeight="SemiBold"/> linh kiện – mỗi lần đổi giá được lưu vào lịch sử giá.</TextBlock>
+                    <TextBlock FontSize="15" Margin="0,6,0,0">• Thêm <Run Text="{Binding SoMoiDaChon, Mode=OneWay}" FontWeight="SemiBold"/> linh kiện mới – linh kiện cần thông số kỹ thuật sẽ bị ẩn cho tới khi bạn bổ sung.</TextBlock>
+                    <TextBlock FontSize="15" Margin="0,6,0,0">• Lưu mẫu ánh xạ cột cho nhà phân phối này.</TextBlock>
+                </StackPanel>
+                <TextBlock Text="Tất cả được ghi trong một lần: nếu có lỗi giữa chừng thì không có gì bị thay đổi."
+                           Style="{StaticResource ChuPhu}" Margin="0,16,0,16"/>
+                <Button Style="{StaticResource NutChinh}" Command="{Binding GhiCommand}" HorizontalAlignment="Left"
+                        AutomationProperties.Name="Ghi vào CSDL">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                        <TextBlock Text="Ghi vào CSDL"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Sau khi ghi -->
+        <Border Style="{StaticResource The}" Visibility="{Binding DaGhi, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="22" Foreground="{StaticResource BrushHop}" Margin="0,0,10,0"/>
+                    <TextBlock Text="Đã nhập xong" Style="{StaticResource TieuDeMuc}" FontSize="18"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource ChuPhu}" Margin="0,8,0,0">
+                    Mã lần nhập: <Run Text="{Binding KetQua.MaLan, Mode=OneWay}" FontWeight="SemiBold"/>
+                </TextBlock>
+                <TextBlock FontSize="15" Margin="0,12,0,0">• <Run Text="{Binding KetQua.SoDongDoiGia, Mode=OneWay}" FontWeight="SemiBold"/> linh kiện đã cập nhật giá</TextBlock>
+                <TextBlock FontSize="15" Margin="0,4,0,0">• <Run Text="{Binding KetQua.SoDongMoi, Mode=OneWay}" FontWeight="SemiBold"/> linh kiện mới đã thêm</TextBlock>
+                <TextBlock FontSize="15" Margin="0,4,0,0">• <Run Text="{Binding KetQua.SoDongLoi, Mode=OneWay}" FontWeight="SemiBold"/> dòng lỗi đã bỏ qua</TextBlock>
+                <TextBlock Text="Linh kiện mới bị ẩn: vào Danh mục, bật &quot;Hiện cả linh kiện đã ẩn&quot;, bổ sung thông số rồi bỏ ẩn."
+                           Style="{StaticResource ChuPhu}" Margin="0,12,0,16"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource NutChinh}" Content="Xem danh mục" Command="{Binding XemDanhMucCommand}" Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource NutPhu}" Content="Nhập file khác" Command="{Binding NhapFileKhacCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

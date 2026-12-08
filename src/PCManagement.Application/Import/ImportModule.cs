@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PCManagement.Application.Import.Abstractions;
+using PCManagement.Application.Import.Services;
 
 namespace PCManagement.Application.Import;
 
@@ -7,7 +9,7 @@ public static class ImportModule
 {
     public static IServiceCollection AddImportModule(this IServiceCollection services)
     {
-        // GĐ3: services.AddTransient<IImportService, ImportService>();
+        services.AddTransient<IImportService, ImportService>();
         return services;
     }
 }

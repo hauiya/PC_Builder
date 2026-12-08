@@ -4,7 +4,8 @@ namespace PCManagement.Domain.Entities.Catalog;
 
 public class Mainboard : LinhKien
 {
-    public string MaSocket { get; set; } = "";
+    /// <summary>null = chưa có thông số (linh kiện mới nhập từ file NPP, đang ẩn chờ bổ sung).</summary>
+    public string? MaSocket { get; set; }
     public string Chipset { get; set; } = "";
     public FormFactor FormFactor { get; set; }
     public LoaiRAM LoaiRAM { get; set; }

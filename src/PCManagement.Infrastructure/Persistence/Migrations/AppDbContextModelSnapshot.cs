@@ -650,7 +650,6 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("MaSocket")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -718,7 +717,6 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("MaSocket")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -1025,8 +1023,7 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                     b.HasOne("PCManagement.Domain.Entities.Catalog.Socket", "Socket")
                         .WithMany()
                         .HasForeignKey("MaSocket")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Socket");
                 });
@@ -1051,8 +1048,7 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                     b.HasOne("PCManagement.Domain.Entities.Catalog.Socket", "Socket")
                         .WithMany()
                         .HasForeignKey("MaSocket")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Socket");
                 });

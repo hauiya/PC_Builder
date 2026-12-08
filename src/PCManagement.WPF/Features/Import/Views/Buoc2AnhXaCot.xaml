@@ -1,0 +1,53 @@
+<UserControl x:Class="PCManagement.WPF.Features.Import.Views.Buoc2AnhXaCot"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="460"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource The}" Padding="0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <TextBlock Text="Cột nào trong file là gì?" Style="{StaticResource TieuDeMuc}"/>
+                <TextBlock Text="Đã đoán sẵn theo tên cột. Kiểm tra lại với dữ liệu bên phải. (*) là bắt buộc."
+                           Style="{StaticResource ChuPhu}" Margin="0,4,0,8"/>
+                <ItemsControl ItemsSource="{Binding Truongs}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:TruongAnhXaViewModel}">
+                            <DockPanel Margin="0,4">
+                                <TextBlock Text="{Binding NhanHienThi}" Width="200" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <ComboBox ItemsSource="{Binding DataContext.CotFile, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          SelectedItem="{Binding Cot}" AutomationProperties.Name="{Binding Nhan}"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="Tùy chọn" Style="{StaticResource TieuDeMuc}" Margin="0,18,0,0"/>
+                <TextBlock Text="Nhóm cho linh kiện mới khi file không có cột Nhóm" Style="{StaticResource NhanO}"/>
+                <ComboBox ItemsSource="{Binding NhomMacDinhs}" SelectedItem="{Binding NhomMacDinh}" DisplayMemberPath="Ten"
+                          AutomationProperties.Name="Nhóm mặc định"/>
+                <TextBlock Text="Tỷ lệ lãi để tính giá bán (%)" Style="{StaticResource NhanO}"/>
+                <TextBox Text="{Binding TyLeLai, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left"/>
+                <CheckBox IsChecked="{Binding CapNhatGiaBan}" Margin="0,10,0,0">
+                    <TextBlock TextWrapping="Wrap" Text="Linh kiện đã có: tính lại giá bán = giá nhập mới × (1 + lãi). Bỏ tick: chỉ cập nhật giá nhập."/>
+                </CheckBox>
+            </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Border Grid.Column="1" Style="{StaticResource The}" Margin="16,0,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Dữ liệu trong file (8 dòng đầu)" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
+                <DataGrid x:Name="LuoiMau" ItemsSource="{Binding BangMau}" AutoGenerateColumns="True"
+                          AutoGeneratingColumn="LuoiMau_AutoGeneratingColumn" HorizontalScrollBarVisibility="Auto"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

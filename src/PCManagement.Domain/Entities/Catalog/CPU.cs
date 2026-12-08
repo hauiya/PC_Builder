@@ -2,7 +2,8 @@ namespace PCManagement.Domain.Entities.Catalog;
 
 public class CPU : LinhKien
 {
-    public string MaSocket { get; set; } = "";
+    /// <summary>null = chưa có thông số (linh kiện mới nhập từ file NPP, đang ẩn chờ bổ sung).</summary>
+    public string? MaSocket { get; set; }
     public string DoiCPU { get; set; } = "";
     public int SoNhan { get; set; }
     public int SoLuongXuLy { get; set; }

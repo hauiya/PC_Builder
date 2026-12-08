@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.HeThong;
+using PCManagement.Domain.Entities.Import;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Domain.Enums;
 
@@ -103,6 +104,13 @@ public static class DataSeeder
                 new PhanMem { MaPM = "AUTOCAD", TenPM = "AutoCAD", RAMToiThieuGB = 16, DiemCPUToiThieu = 3000, DiemVGAToiThieu = 1500, VRAMToiThieuGB = 4 },
                 new PhanMem { MaPM = "PREMIERE", TenPM = "Adobe Premiere Pro", CanVGARoi = true, RAMToiThieuGB = 32, DiemCPUToiThieu = 3500, DiemVGAToiThieu = 3000, VRAMToiThieuGB = 8 },
                 new PhanMem { MaPM = "BLENDER", TenPM = "Blender", CanVGARoi = true, RAMToiThieuGB = 32, DiemCPUToiThieu = 3500, DiemVGAToiThieu = 4000, VRAMToiThieuGB = 8 });
+        }
+
+        if (!await db.NhaPhanPhois.AnyAsync(ct))
+        {
+            db.NhaPhanPhois.AddRange(
+                new NhaPhanPhoi { MaNPP = "NPP001", TenNPP = "Nhà phân phối A (mẫu)" },
+                new NhaPhanPhoi { MaNPP = "NPP002", TenNPP = "Nhà phân phối B (mẫu)" });
         }
 
         if (!await db.ChipsetDoiCPUs.AnyAsync(ct))

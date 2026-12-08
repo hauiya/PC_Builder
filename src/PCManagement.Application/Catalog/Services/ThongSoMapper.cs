@@ -145,6 +145,23 @@ public static class ThongSoMapper
         return lk;
     }
 
+    /// <summary>
+    /// Tạo linh kiện đúng lớp con nhưng CHƯA có thông số (dùng khi nhập linh kiện mới từ file NPP).
+    /// Thông số số = 0, socket = null; linh kiện phải được ẩn cho tới khi bổ sung thông số.
+    /// </summary>
+    public static LinhKien TaoRong(string maNhom) => maNhom switch
+    {
+        MaNhomLinhKien.CPU => new CPU { LoaiRAMHoTro = "DDR5" },
+        MaNhomLinhKien.Mainboard => new Mainboard { FormFactor = FormFactor.ATX, LoaiRAM = LoaiRAM.DDR5 },
+        MaNhomLinhKien.RAM => new RAM { LoaiRAM = LoaiRAM.DDR5, SoThanh = 1 },
+        MaNhomLinhKien.VGA => new VGA(),
+        MaNhomLinhKien.OCung => new OCung { GiaoTiep = GiaoTiepOCung.M2, LoaiOCung = LoaiOCung.SSD },
+        MaNhomLinhKien.PSU => new PSU(),
+        MaNhomLinhKien.Case => new CaseMayTinh { FormFactorToiDa = FormFactor.ATX },
+        MaNhomLinhKien.TanNhiet => new TanNhiet { Loai = LoaiTanNhiet.Khi },
+        _ => new LinhKien(),
+    };
+
     /// <summary>Đọc thông số của entity con ra từ điển (để đổ vào form / màn chi tiết).</summary>
     public static Dictionary<string, string> DocThongSo(LinhKien lk)
     {
@@ -155,13 +172,13 @@ public static class ThongSoMapper
         {
             CPU c => new()
             {
-                ["MaSocket"] = c.MaSocket, ["DoiCPU"] = c.DoiCPU, ["SoNhan"] = S(c.SoNhan), ["SoLuongXuLy"] = S(c.SoLuongXuLy),
+                ["MaSocket"] = c.MaSocket ?? "", ["DoiCPU"] = c.DoiCPU, ["SoNhan"] = S(c.SoNhan), ["SoLuongXuLy"] = S(c.SoLuongXuLy),
                 ["TDP"] = S(c.TDP), ["LoaiRAMHoTro"] = c.LoaiRAMHoTro, ["DiemHieuNang"] = S(c.DiemHieuNang),
                 ["CoIGPU"] = B(c.CoIGPU), ["KemTanNhiet"] = B(c.KemTanNhiet),
             },
             Mainboard m => new()
             {
-                ["MaSocket"] = m.MaSocket, ["Chipset"] = m.Chipset, ["FormFactor"] = m.FormFactor.ToString(),
+                ["MaSocket"] = m.MaSocket ?? "", ["Chipset"] = m.Chipset, ["FormFactor"] = m.FormFactor.ToString(),
                 ["LoaiRAM"] = m.LoaiRAM.ToString(), ["SoKheRAM"] = S(m.SoKheRAM), ["RAMToiDaGB"] = S(m.RAMToiDaGB),
                 ["SoKheM2"] = S(m.SoKheM2), ["SoCongSATA"] = S(m.SoCongSATA),
             },
