@@ -10,6 +10,7 @@ public static class SettingsUiModule
     {
         services.AddTransient<CaiDatViewModel>();
         services.AddTransient<HoSoNhuCauViewModel>();
+        services.AddTransient<TaiKhoanViewModel>();
         return services;
     }
 }

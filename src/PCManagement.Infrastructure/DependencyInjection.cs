@@ -6,6 +6,8 @@ using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Import.Abstractions;
 using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Application.Recommendation.Abstractions;
+using PCManagement.Application.Settings.Abstractions;
+using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.Export;
 using PCManagement.Infrastructure.Import;
 using PCManagement.Infrastructure.Persistence;
@@ -49,7 +51,8 @@ public static class DependencyInjection
         services.AddSingleton<IPdfExporter, QuestPdfBaoGiaExporter>();
         services.AddSingleton<IExcelExporter, ClosedXmlBaoGiaExporter>();
         // ---- Settings (UI) ----
-        // services.AddTransient<IBackupService, SqlServerBackupService>();
+        services.AddTransient<IBackupService>(sp => new SaoLuuService(
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>()));
         return services;
     }
 }

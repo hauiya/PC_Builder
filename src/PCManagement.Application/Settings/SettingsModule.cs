@@ -11,7 +11,7 @@ public static class SettingsModule
     {
         services.AddTransient<IDashboardService, DashboardService>();
         services.AddTransient<ICaiDatService, CaiDatService>();
-        // GĐ7: IAuthService
+        services.AddTransient<IAuthService, AuthService>();
         return services;
     }
 }

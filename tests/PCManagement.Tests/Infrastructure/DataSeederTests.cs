@@ -4,7 +4,9 @@ using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.Quotation;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Infrastructure.Persistence.Seed;
+using PCManagement.Domain.Entities.HeThong;
 using PCManagement.Infrastructure.Repositories;
+using PCManagement.Infrastructure.Repositories.Quotation;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Infrastructure;
@@ -42,8 +44,8 @@ public class DataSeederTests
         await using (var db = factory.CreateDbContext()) await DataSeeder.SeedAsync(db);
 
         var service = new DashboardService(
-            new Repository<LinhKien>(factory), new Repository<BaoGia>(factory),
-            new Repository<HoSoNhuCau>(factory), new Repository<LichSuGia>(factory));
+            new Repository<LinhKien>(factory), new Repository<BaoGia>(factory), new BaoGiaRepository(factory),
+            new Repository<HoSoNhuCau>(factory), new Repository<LichSuGia>(factory), new Repository<CaiDat>(factory));
 
         var tq = await service.LayTongQuanAsync();
 

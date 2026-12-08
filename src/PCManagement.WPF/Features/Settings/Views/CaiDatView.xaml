@@ -4,7 +4,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Settings.ViewModels"
-             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:CaiDatViewModel}"
              d:DesignWidth="1100" d:DesignHeight="760">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -95,8 +94,32 @@
                 </DockPanel>
             </Border>
 
-            <c:DangPhatTrien MoTa="Sao lưu dữ liệu: BACKUP DATABASE ra file .bak và sao chép thư mục ảnh; đăng nhập người dùng."
-                             PhuTrach="LEAD / UI" GiaiDoan="GĐ7"/>
+            <Border Style="{StaticResource The}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Sao lưu &amp; khôi phục dữ liệu" Style="{StaticResource TieuDeMuc}"/>
+                    <TextBlock Style="{StaticResource ChuPhu}" Margin="0,4,0,12"
+                               Text="Bản sao lưu là 1 file .zip chứa toàn bộ dữ liệu (linh kiện, báo giá, khách hàng, tài khoản, cài đặt) và ảnh. Nên sao lưu hằng tuần vào ổ USB hoặc ổ đĩa khác."/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource NutChinh}" Command="{Binding SaoLuuCommand}" Margin="0,0,8,0" AutomationProperties.Name="Sao lưu ngay">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                <TextBlock Text="Sao lưu ngay…"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource NutPhu}" Command="{Binding KhoiPhucCommand}" AutomationProperties.Name="Khôi phục từ bản sao lưu">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                <TextBlock Text="Khôi phục…"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="{Binding KetQuaSaoLuu}" Style="{StaticResource ChuPhu}" Margin="0,10,0,0"
+                               Visibility="{Binding KetQuaSaoLuu, Converter={StaticResource NullToVisibility}}"/>
+                    <TextBlock Style="{StaticResource ChuPhu}" FontSize="12" Margin="0,10,0,0">
+                        Trước mỗi lần khôi phục, dữ liệu đang có được tự sao lưu vào: <Run Text="{Binding ThuMucTuDong, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

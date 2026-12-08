@@ -24,11 +24,17 @@
                 <TextBlock Text="Quản lý &amp; đề xuất linh kiện" Foreground="#8C97B0" FontSize="12"/>
             </StackPanel>
 
-            <Border DockPanel.Dock="Bottom" BorderBrush="#2A3654" BorderThickness="0,1,0,0" Padding="22,14">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" Foreground="#8C97B0" Margin="0,0,10,0"/>
-                    <TextBlock Text="{Binding TenNguoiDung}" Foreground="#C9D2E6" VerticalAlignment="Center"/>
-                </StackPanel>
+            <Border DockPanel.Dock="Bottom" BorderBrush="#2A3654" BorderThickness="0,1,0,0" Padding="18,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xF3B1;" Foreground="#8C97B0"
+                            ToolTip="Đăng xuất" Command="{Binding DangXuatCommand}" AutomationProperties.Name="Đăng xuất"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xE77B;" Foreground="#8C97B0"
+                            ToolTip="Tài khoản / đổi mật khẩu" Command="{Binding MoTaiKhoanCommand}" AutomationProperties.Name="Tài khoản"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TenNguoiDung}" Foreground="#C9D2E6" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding VaiTro}" Foreground="#8C97B0" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
             <ListBox ItemsSource="{Binding MucDieuHuongs}"
@@ -55,7 +61,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="{Binding MucDangChon.Ten}" Style="{StaticResource TieuDeTrang}" Margin="0,0,0,20"/>
+            <TextBlock Text="{Binding MucDangChon.Ten, FallbackValue=Tài khoản, TargetNullValue=Tài khoản}" Style="{StaticResource TieuDeTrang}" Margin="0,0,0,20"/>
             <!-- View được chọn tự động theo kiểu ViewModel (xem Features/*/*Templates.xaml) -->
             <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}"/>
         </Grid>

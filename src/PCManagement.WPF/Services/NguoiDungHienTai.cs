@@ -2,16 +2,17 @@ using PCManagement.Application.Common.Abstractions;
 
 namespace PCManagement.WPF.Services;
 
-/// <summary>
-/// GĐ1: tạm cố định tài khoản admin (ND001) để các module ghi được MaND.
-/// GĐ7: AuthService sẽ gọi DatNguoiDung(...) sau khi đăng nhập.
-/// </summary>
-public class NguoiDungHienTai : INguoiDungHienTai
+/// <summary>Phiên đăng nhập của ứng dụng (Singleton). AuthService đặt khi đăng nhập, xóa khi đăng xuất.</summary>
+public class NguoiDungHienTai : IPhienDangNhap
 {
-    public string MaND { get; private set; } = "ND001";
-    public string HoTen { get; private set; } = "Chủ cửa hàng";
-    public bool LaChuCuaHang { get; private set; } = true;
+    public bool DaDangNhap { get; private set; }
+    public string MaND { get; private set; } = "";
+    public string TenDangNhap { get; private set; } = "";
+    public string HoTen { get; private set; } = "";
+    public bool LaChuCuaHang { get; private set; }
 
-    public void DatNguoiDung(string maND, string hoTen, bool laChuCuaHang)
-        => (MaND, HoTen, LaChuCuaHang) = (maND, hoTen, laChuCuaHang);
+    public void DatNguoiDung(string maND, string tenDangNhap, string hoTen, bool laChuCuaHang)
+        => (MaND, TenDangNhap, HoTen, LaChuCuaHang, DaDangNhap) = (maND, tenDangNhap, hoTen, laChuCuaHang, true);
+
+    public void Xoa() => (MaND, TenDangNhap, HoTen, LaChuCuaHang, DaDangNhap) = ("", "", "", false, false);
 }

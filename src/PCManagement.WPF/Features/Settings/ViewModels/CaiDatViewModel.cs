@@ -11,11 +11,13 @@ using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Features.Settings.ViewModels;
 
-/// <summary>Cài đặt: thông tin cửa hàng in trên báo giá, tham số đề xuất / báo giá. (Sao lưu: GĐ7.)</summary>
+/// <summary>Cài đặt: thông tin cửa hàng in trên báo giá, tham số đề xuất / báo giá, sao lưu & khôi phục.</summary>
 public partial class CaiDatViewModel(
     ICaiDatService caiDatService,
+    IBackupService backupService,
     IImageStorage imageStorage,
     IFilePickerService filePicker,
+    IDialogService dialog,
     INavigationService navigation) : BaseViewModel, INavigationAware
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -82,4 +84,34 @@ public partial class CaiDatViewModel(
 
     [RelayCommand]
     private Task MoHoSoNhuCauAsync() => navigation.NavigateToAsync<HoSoNhuCauViewModel>();
+
+    // ================= Sao lưu & khôi phục =================
+    [ObservableProperty] private string? _ketQuaSaoLuu;
+    public string ThuMucTuDong => backupService.ThuMucTuDong;
+
+    [RelayCommand]
+    private Task SaoLuuAsync() => ChayAsync(async () =>
+    {
+        ThongBaoThanhCong = null;
+        var thuMuc = filePicker.ChonThuMuc("Chọn thư mục lưu bản sao lưu (nên là ổ USB hoặc ổ khác)");
+        if (thuMuc is null) return;
+        var kq = await backupService.SaoLuuAsync(thuMuc);
+        KetQuaSaoLuu = $"Đã sao lưu {kq.SoBanGhi:N0} bản ghi và {kq.SoAnh} ảnh ({kq.KichThuocByte / 1024.0:N0} KB):\n{kq.DuongDan}";
+        if (dialog.XacNhan($"{KetQuaSaoLuu}\n\nMở thư mục chứa file?", "Sao lưu dữ liệu")) MoFile.Mo(thuMuc);
+    });
+
+    [RelayCommand]
+    private Task KhoiPhucAsync() => ChayAsync(async () =>
+    {
+        ThongBaoThanhCong = null;
+        var file = filePicker.ChonFileMo("Bản sao lưu PC Advisor|PCManagement_SaoLuu_*.zip;*.zip", "Chọn file sao lưu để khôi phục");
+        if (file is null) return;
+        if (!dialog.XacNhan(
+                $"Khôi phục từ:\n{System.IO.Path.GetFileName(file)}\n\nTOÀN BỘ dữ liệu hiện tại (linh kiện, báo giá, tài khoản…) sẽ bị thay bằng dữ liệu trong bản sao lưu.\n" +
+                $"Dữ liệu hiện tại được tự sao lưu trước vào:\n{ThuMucTuDong}\n\nTiếp tục?", "Khôi phục dữ liệu"))
+            return;
+        var kq = await backupService.KhoiPhucAsync(file);
+        dialog.ThongBao($"Đã khôi phục {kq.SoBanGhi:N0} bản ghi và {kq.SoAnh} ảnh.\nỨng dụng sẽ khởi động lại để nạp dữ liệu mới.", "Khôi phục dữ liệu");
+        KhoiDongLai.ThucHien();
+    });
 }

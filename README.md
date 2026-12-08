@@ -15,7 +15,7 @@ Thiết kế đầy đủ (kiến trúc, database, phân công, quy tắc code, 
 | GĐ4 | Kiểm tra tương thích R1–R9, màn ghép cấu hình thủ công (Tư vấn cấu hình → Ghép thủ công) | ✅ Xong |
 | GĐ5 | Đề xuất 3 mức (Tư vấn cấu hình), đổi linh kiện, cảnh báo ngân sách thấp; Cài đặt → hồ sơ nhu cầu & phần mềm | ✅ Xong |
 | GĐ6 | Báo giá: tạo từ cấu hình, lịch sử, trạng thái, nhân bản, xuất PDF/Excel; Cài đặt thông tin cửa hàng | ✅ Xong |
-| GĐ7 | Tích hợp, đăng nhập, sao lưu, hoàn thiện | ⏳ |
+| GĐ7 | Đăng nhập (PBKDF2, chủ / nhân viên), quản lý tài khoản, Dashboard, sao lưu / khôi phục (.zip), đóng gói bản phát hành | ✅ Xong |
 
 ## Cấu trúc solution
 
@@ -45,7 +45,19 @@ Mỗi project chia folder theo module: `Catalog`, `Compatibility`, `Recommendati
 5. Mở SSMS, kết nối tới server ở bước 3 để xem các bảng.
 6. Chạy test: **Test → Test Explorer → Run All** (hoặc `dotnet test`).
 
-Tài khoản thử nghiệm được seed sẵn: `admin` / `admin123` (chỉ dùng khi phát triển, xem `DataSeeder.cs`).
+Tài khoản mặc định được seed sẵn: `admin` / `admin123` (Chủ cửa hàng). Sau khi đăng nhập, bấm biểu tượng người dùng ở góc dưới sidebar để đổi mật khẩu và thêm nhân viên. Nhân viên dùng được mọi màn trừ **Cài đặt**.
+
+## Sao lưu dữ liệu
+
+**Cài đặt → Sao lưu ngay…** tạo file `PCManagement_SaoLuu_<ngày-giờ>.zip`, gồm toàn bộ bảng (dạng JSON) và thư mục ảnh. **Khôi phục…** thay toàn bộ dữ liệu bằng nội dung file zip. Trước khi khôi phục, dữ liệu hiện tại được tự sao lưu vào `%AppData%\PCManagement\SaoLuuTuDong`.
+Ứng dụng không dùng `BACKUP DATABASE … .bak`, vì tài khoản dịch vụ SQL Server thường không có quyền ghi vào thư mục người dùng (lỗi OS 5). File zip cũng chuyển được giữa LocalDB, Express và SQL Server bản đầy đủ.
+
+## Đóng gói bản phát hành
+
+```powershell
+.\scripts\DongGoi.ps1
+```
+Script chạy toàn bộ test rồi publish bản self-contained win-x64 (máy cửa hàng không cần cài .NET) ra `publish\PCAdvisor_<phiên bản>_win-x64.zip`. Hướng dẫn cài cho cửa hàng nằm ở [docs/HuongDanCaiDat.md](docs/HuongDanCaiDat.md); bảng test case ở [docs/KiemThu.md](docs/KiemThu.md).
 
 ## Migration (CHỈ Database Lead)
 

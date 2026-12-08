@@ -12,7 +12,7 @@
 | # | Vấn đề | Giả định / quyết định | Lý do |
 |---|---|---|---|
 | G1 | Tài liệu đề tài (mục 6) đề xuất **SQLite** | Dùng **SQL Server** theo yêu cầu bắt buộc. Nghiệp vụ không phụ thuộc loại DB (đúng tinh thần mục 6). | Yêu cầu của giảng viên/nhóm. |
-| G2 | Sao lưu (mục 6): "sao chép file SQLite" | Đổi thành: chạy lệnh `BACKUP DATABASE ... TO DISK='...bak'` + sao chép thư mục ảnh vào thư mục người dùng chọn. | SQL Server không có file đơn để copy. |
+| G2 | Sao lưu (mục 6): "sao chép file SQLite" | Đổi thành: ứng dụng xuất toàn bộ bảng ra JSON và nén cùng thư mục ảnh thành một file `.zip` ở thư mục người dùng chọn; khôi phục chạy trong một transaction. *(GĐ7: lúc đầu định dùng `BACKUP DATABASE … .bak`.)* | SQL Server không có file đơn để copy. `BACKUP DATABASE` do tài khoản dịch vụ `NT Service\MSSQLSERVER` ghi file nên gặp lỗi OS 5 (không có quyền) khi ghi vào thư mục người dùng hay USB, và ứng dụng cũng không đọc được thư mục Backup của SQL. File zip thì chuyển được giữa LocalDB, Express và bản đầy đủ. |
 | G3 | Mục 4 (wizard 5 bước nhập dữ liệu) bị thiếu nội dung chi tiết | Tự định nghĩa 5 bước: **(1) Chọn file + nhà phân phối → (2) Ánh xạ cột → (3) Ghép trùng → (4) Xem trước thay đổi → (5) Xác nhận ghi + lưu lịch sử giá.** | Khớp với mô tả "đọc, ghép, xem trước rồi mới ghi". |
 | G4 | Định dạng `.xls` (Excel cũ) | ClosedXML chỉ đọc `.xlsx`. Thêm gói **ExcelDataReader** để đọc `.xls`; nếu nhóm muốn gọn thì yêu cầu người dùng lưu lại thành `.xlsx`. | Không bỏ chức năng trong đề tài. |
 | G5 | Tên lớp | **Giữ đúng tên tiếng Việt không dấu trong Class Diagram** cho Entity/bảng (`LinhKien`, `HoSoNhuCau`, `BaoGia`…); phần kỹ thuật dùng hậu tố tiếng Anh (`LinhKienRepository`, `ILinhKienService`, `LinhKienListViewModel`). | Báo cáo, sơ đồ và code khớp nhau 1-1, giảng viên dễ đối chiếu. |
@@ -411,7 +411,7 @@ Ký hiệu vai trò (chi tiết ở mục 5): **LEAD** = Tech Lead/Integrator, *
 |---|---|
 | Folder | `WPF/Resources`, `WPF/Converters`, `WPF/Features/Settings`, `Application/Settings`, `Infrastructure/Backup` |
 | Chức năng | Theme/style chung; Cài đặt: thông tin cửa hàng (logo, địa chỉ in báo giá), hồ sơ nhu cầu + tỷ trọng phân bổ (kiểm tổng = 100%), phần mềm, tỷ lệ mức Cao cấp, hệ số dự phòng nguồn, VAT; Sao lưu/Khôi phục |
-| Nghiệm thu | Thêm nhu cầu mới không sửa code mà vẫn đề xuất được; sao lưu tạo file `.bak` + thư mục ảnh |
+| Nghiệm thu | Thêm nhu cầu mới không sửa code mà vẫn đề xuất được; sao lưu tạo 1 file `.zip` (dữ liệu + ảnh), khôi phục được |
 
 ### 5.2. Gộp vai trò theo số người
 
@@ -1059,7 +1059,7 @@ public interface IImportService {
 1. Không push thẳng `main`/`develop`.
 2. Mỗi sáng `git merge origin/develop` vào nhánh mình.
 3. PR nhỏ (< 400 dòng thay đổi nếu có thể), mở PR sớm dạng **Draft** để người khác thấy hướng đi.
-4. Không commit: `bin/`, `obj/`, `.vs/`, `appsettings.Local.json`, file `.bak`, ảnh test dung lượng lớn.
+4. Không commit: `bin/`, `obj/`, `.vs/`, `appsettings.Local.json`, file sao lưu (`.zip`/`.bak`), `publish/`, ảnh test dung lượng lớn.
 5. Không sửa file của người khác khi chưa báo; không tự tạo Migration (trừ DB Lead).
 6. Không merge PR của chính mình (trừ khi LEAD vắng và có người khác đã approve).
 7. Mỗi PR liên kết 1 Issue (`Closes #12`) – dùng tab **Projects** của GitHub làm bảng Kanban (Todo / Doing / Review / Done).

@@ -1,6 +1,5 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
+using PCManagement.Application.Common;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.HeThong;
@@ -72,7 +71,7 @@ public static class DataSeeder
 
         if (!await db.NguoiDungs.AnyAsync(ct))
         {
-            var salt = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+            var salt = MatKhau.TaoSalt();
             db.NguoiDungs.Add(new NguoiDung
             {
                 MaND = "ND001",
@@ -158,8 +157,7 @@ public static class DataSeeder
         }
     }
 
-    public static string BamMatKhau(string matKhau, string salt)
-        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(salt + matKhau)));
+    public static string BamMatKhau(string matKhau, string salt) => MatKhau.Bam(matKhau, salt);
 
     private static NhomLinhKien Nhom(string ma, string ten, int thuTu, bool kiemTra = true)
         => new() { MaNhom = ma, TenNhom = ten, ThuTu = thuTu, CoKiemTraTuongThich = kiemTra };

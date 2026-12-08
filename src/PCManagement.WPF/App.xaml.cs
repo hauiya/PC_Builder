@@ -26,6 +26,9 @@ public partial class App : System.Windows.Application
     public App()
     {
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        // Định dạng số, ngày trong binding theo tiếng Việt (dd/MM/yyyy, dấu chấm hàng nghìn)
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN")));
 
         _host = Host.CreateDefaultBuilder()
             .UseContentRoot(AppContext.BaseDirectory)
@@ -67,9 +70,18 @@ public partial class App : System.Windows.Application
                 "Lỗi cơ sở dữ liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
+        // Đăng nhập trước khi vào màn hình chính (đóng cửa sổ đăng nhập = thoát ứng dụng)
+        if (!_host.Services.GetRequiredService<PhienLamViec>().HienDangNhap())
+        {
+            Shutdown();
+            return;
+        }
+
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
-        mainWindow.Show();
+        mainWindow.Closed += (_, _) => Shutdown();
+        MainWindow = mainWindow;
         await _host.Services.GetRequiredService<MainViewModel>().KhoiDongAsync();
+        mainWindow.Show();
     }
 
     protected override async void OnExit(ExitEventArgs e)

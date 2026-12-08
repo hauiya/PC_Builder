@@ -7,3 +7,12 @@ public interface INguoiDungHienTai
     string HoTen { get; }
     bool LaChuCuaHang { get; }
 }
+
+/// <summary>Phiên đăng nhập: AuthService đặt / xóa người dùng hiện tại. Cài đặt ở WPF (Singleton).</summary>
+public interface IPhienDangNhap : INguoiDungHienTai
+{
+    bool DaDangNhap { get; }
+    string TenDangNhap { get; }
+    void DatNguoiDung(string maND, string tenDangNhap, string hoTen, bool laChuCuaHang);
+    void Xoa();
+}

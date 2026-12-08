@@ -19,7 +19,11 @@ public static class WpfServiceRegistration
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IFilePickerService, FilePickerService>();
         services.AddSingleton<NguoiDungHienTai>();
+        services.AddSingleton<IPhienDangNhap>(sp => sp.GetRequiredService<NguoiDungHienTai>());
         services.AddSingleton<INguoiDungHienTai>(sp => sp.GetRequiredService<NguoiDungHienTai>());
+        services.AddSingleton<PhienLamViec>();
+        services.AddTransient<LoginViewModel>();
+        services.AddTransient<LoginWindow>();
 
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();

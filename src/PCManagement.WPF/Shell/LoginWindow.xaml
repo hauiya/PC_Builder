@@ -1,0 +1,32 @@
+<Window x:Class="PCManagement.WPF.Shell.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:PCManagement.WPF.Shell"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=shell:LoginViewModel}"
+        Title="Đăng nhập – PC Advisor" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" FontFamily="{StaticResource FontChinh}" FontSize="14"
+        Background="{StaticResource BrushNen}">
+    <StackPanel>
+        <Border Background="{StaticResource BrushSidebar}" Padding="32,28">
+            <StackPanel>
+                <TextBlock Text="PC Advisor" Foreground="White" FontSize="26" FontWeight="SemiBold"/>
+                <TextBlock Text="Quản lý &amp; đề xuất linh kiện PC" Foreground="#8C97B0"/>
+            </StackPanel>
+        </Border>
+        <StackPanel Margin="32,24,32,28">
+            <TextBlock Text="Tên đăng nhập" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
+            <TextBox x:Name="oTen" Text="{Binding TenDangNhap, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên đăng nhập"/>
+            <TextBlock Text="Mật khẩu" Style="{StaticResource NhanO}"/>
+            <PasswordBox x:Name="oMatKhau" Padding="8,5" MinHeight="34" VerticalContentAlignment="Center"
+                         BorderBrush="{StaticResource BrushVien}" AutomationProperties.Name="Mật khẩu"/>
+            <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}"/>
+            <Button Style="{StaticResource NutChinh}" Content="Đăng nhập" Margin="0,18,0,0" IsDefault="True"
+                    Click="DangNhap_Click" AutomationProperties.Name="Đăng nhập"/>
+            <TextBlock Style="{StaticResource ChuPhu}" FontSize="12" Margin="0,14,0,0"
+                       Text="Lần đầu dùng: tài khoản admin, mật khẩu admin123 – hãy đổi mật khẩu ngay sau khi đăng nhập."/>
+        </StackPanel>
+    </StackPanel>
+</Window>
