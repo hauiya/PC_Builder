@@ -18,6 +18,8 @@
                     <TextBlock Text="Tư vấn"/>
                 </StackPanel>
             </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource NutChinh}" Content="Tạo báo giá" Command="{Binding TaoBaoGiaCommand}"
+                    Margin="8,0,0,0" AutomationProperties.Name="Tạo báo giá từ cấu hình đang ghép"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Làm lại" Command="{Binding LamLaiCommand}"/>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="Ghép cấu hình thủ công" Style="{StaticResource TieuDeMuc}" FontSize="18"/>

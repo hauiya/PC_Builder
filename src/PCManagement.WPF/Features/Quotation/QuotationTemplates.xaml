@@ -4,4 +4,5 @@
                     xmlns:v="clr-namespace:PCManagement.WPF.Features.Quotation.Views">
     <!-- Chủ module Quotation: khai báo ViewModel → View của module mình tại đây. -->
     <DataTemplate DataType="{x:Type vm:LichSuBaoGiaViewModel}"><v:LichSuBaoGiaView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BaoGiaEditViewModel}"><v:BaoGiaEditView/></DataTemplate>
 </ResourceDictionary>

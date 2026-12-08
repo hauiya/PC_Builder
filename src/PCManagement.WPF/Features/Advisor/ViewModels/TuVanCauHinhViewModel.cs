@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using PCManagement.Application.Common.Exceptions;
+using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Application.Compatibility.Models;
 using PCManagement.Application.Recommendation.Abstractions;
 using PCManagement.Application.Recommendation.Dtos;
@@ -13,6 +14,7 @@ using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Domain.Enums;
 using PCManagement.WPF.Common;
+using PCManagement.WPF.Features.Quotation.ViewModels;
 using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Features.Advisor.ViewModels;
@@ -24,6 +26,7 @@ namespace PCManagement.WPF.Features.Advisor.ViewModels;
 public partial class TuVanCauHinhViewModel(
     IRecommendationService recommendation,
     IHoSoNhuCauService hoSoService,
+    IBaoGiaService baoGiaService,
     INavigationService navigation) : BaseViewModel, INavigationAware
 {
     private bool _daNap;
@@ -140,6 +143,14 @@ public partial class TuVanCauHinhViewModel(
 
     [RelayCommand]
     private void DongBangDoi() => HienBangDoi = false;
+
+    [RelayCommand]
+    private Task TaoBaoGiaAsync(CotCauHinhViewModel? cot) => ChayAsync(async () =>
+    {
+        if (cot?.CauHinh is not { } ch) return;
+        var bg = await baoGiaService.TaoTuCauHinhAsync(ch, _maHoSoDaDeXuat, cot.Muc);
+        await navigation.NavigateToAsync<BaoGiaEditViewModel>(bg);
+    });
 
     [RelayCommand]
     private Task MoGhepThuCongAsync(CotCauHinhViewModel? cot)

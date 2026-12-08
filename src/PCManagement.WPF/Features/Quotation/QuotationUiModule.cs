@@ -3,12 +3,14 @@ using PCManagement.WPF.Features.Quotation.ViewModels;
 
 namespace PCManagement.WPF.Features.Quotation;
 
-/// <summary>Đăng ký ViewModel của module Quotation (chủ module tự thêm, không sửa file của người khác).</summary>
+/// <summary>Đăng ký ViewModel của module Quotation.</summary>
 public static class QuotationUiModule
 {
     public static IServiceCollection AddQuotationUi(this IServiceCollection services)
     {
-        services.AddTransient<LichSuBaoGiaViewModel>();
+        // Singleton: quay lại danh sách vẫn giữ bộ lọc
+        services.AddSingleton<LichSuBaoGiaViewModel>();
+        services.AddTransient<BaoGiaEditViewModel>();
         return services;
     }
 }

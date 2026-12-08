@@ -1,3 +1,4 @@
+using PCManagement.Application.Quotation.Dtos;
 using PCManagement.Application.Settings.Dtos;
 
 namespace PCManagement.Application.Settings.Abstractions;
@@ -6,6 +7,8 @@ public interface ICaiDatService
 {
     Task<CaiDatCuaHangDto> LayAsync(CancellationToken ct = default);
     Task LuuAsync(CaiDatCuaHangDto dto, CancellationToken ct = default);
+    /// <summary>Tên, địa chỉ, SĐT, đường dẫn logo để in trên báo giá.</summary>
+    Task<ThongTinCuaHangDto> LayThongTinInAsync(CancellationToken ct = default);
 }
 
 public interface IDashboardService

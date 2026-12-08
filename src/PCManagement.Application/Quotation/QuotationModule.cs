@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PCManagement.Application.Quotation.Abstractions;
+using PCManagement.Application.Quotation.Services;
 
 namespace PCManagement.Application.Quotation;
 
@@ -7,7 +9,7 @@ public static class QuotationModule
 {
     public static IServiceCollection AddQuotationModule(this IServiceCollection services)
     {
-        // GĐ6: services.AddTransient<IBaoGiaService, BaoGiaService>();
+        services.AddTransient<IBaoGiaService, BaoGiaService>();
         return services;
     }
 }

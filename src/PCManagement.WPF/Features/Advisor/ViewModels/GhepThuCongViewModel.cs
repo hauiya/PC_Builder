@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Catalog.Abstractions;
+using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Application.Recommendation.Abstractions;
 using PCManagement.Application.Compatibility.Abstractions;
 using PCManagement.Application.Compatibility.Models;
@@ -10,6 +11,7 @@ using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Domain.Enums;
 using PCManagement.WPF.Common;
+using PCManagement.WPF.Features.Quotation.ViewModels;
 using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Features.Advisor.ViewModels;
@@ -23,6 +25,7 @@ public partial class GhepThuCongViewModel(
     ICompatibilityEngine engine,
     IBoiCanhKiemTraProvider boiCanhProvider,
     IHoSoNhuCauService hoSoService,
+    IBaoGiaService baoGiaService,
     INavigationService navigation) : BaseViewModel, INavigationAware
 {
     private static readonly (string Ma, string Ten, bool BatBuoc, bool ChoNhieu)[] CacNhom =
@@ -38,6 +41,7 @@ public partial class GhepThuCongViewModel(
     ];
 
     private BoiCanhKiemTra _boiCanh = new();
+    private CauHinh _cauHinh = new();
     private bool _daNap;
 
     public ObservableCollection<ONhomViewModel> ONhoms { get; } = [];
@@ -127,6 +131,7 @@ public partial class GhepThuCongViewModel(
             TanNhiet = Chon<TanNhiet>(MaNhomLinhKien.TanNhiet),
         };
 
+        _cauHinh = ch;
         var kq = engine.KiemTra(ch, _boiCanh);
         KetQuas.Clear();
         foreach (var k in kq) KetQuas.Add(k);
@@ -159,6 +164,15 @@ public partial class GhepThuCongViewModel(
         foreach (var o in ONhoms) o.BoChonKhongKiemTra();
         KiemTraLai();
     }
+
+    [RelayCommand]
+    private Task TaoBaoGiaAsync() => ChayAsync(async () =>
+    {
+        _cauHinh.Muc = MucCauHinh.ThuCong;
+        var bg = await baoGiaService.TaoTuCauHinhAsync(_cauHinh,
+            string.IsNullOrEmpty(HoSoDangChon?.MaHoSo) ? null : HoSoDangChon.MaHoSo, MucCauHinh.ThuCong);
+        await navigation.NavigateToAsync<BaoGiaEditViewModel>(bg);
+    });
 
     [RelayCommand]
     private Task QuayLaiAsync() => navigation.NavigateToAsync<TuVanCauHinhViewModel>();

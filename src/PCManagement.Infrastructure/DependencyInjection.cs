@@ -4,12 +4,15 @@ using Microsoft.Extensions.DependencyInjection;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Import.Abstractions;
+using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Application.Recommendation.Abstractions;
+using PCManagement.Infrastructure.Export;
 using PCManagement.Infrastructure.Import;
 using PCManagement.Infrastructure.Persistence;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Infrastructure.Repositories.Import;
+using PCManagement.Infrastructure.Repositories.Quotation;
 using PCManagement.Infrastructure.Repositories.Recommendation;
 using PCManagement.Infrastructure.Storage;
 
@@ -42,7 +45,9 @@ public static class DependencyInjection
         // ---- Recommendation (REC) ----
         services.AddTransient<IHoSoNhuCauRepository, HoSoNhuCauRepository>();
         // ---- Quotation (QUO) ----
-        // services.AddTransient<IPdfExporter, QuestPdfBaoGiaExporter>(); ...
+        services.AddTransient<IBaoGiaRepository, BaoGiaRepository>();
+        services.AddSingleton<IPdfExporter, QuestPdfBaoGiaExporter>();
+        services.AddSingleton<IExcelExporter, ClosedXmlBaoGiaExporter>();
         // ---- Settings (UI) ----
         // services.AddTransient<IBackupService, SqlServerBackupService>();
         return services;

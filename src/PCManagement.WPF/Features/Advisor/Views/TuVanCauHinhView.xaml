@@ -113,8 +113,10 @@
                                     <Button Style="{StaticResource NutPhu}" Content="Mở trong Ghép thủ công"
                                             Command="{Binding DataContext.MoGhepThuCongCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}"/>
-                                    <Button Style="{StaticResource NutChinh}" Content="Tạo báo giá" Margin="0,8,0,0" IsEnabled="False"
-                                            ToolTip="Có ở Giai đoạn 6 (Báo giá)" ToolTipService.ShowOnDisabled="True"/>
+                                    <Button Style="{StaticResource NutChinh}" Content="Tạo báo giá" Margin="0,8,0,0"
+                                            AutomationProperties.Name="{Binding Ten, StringFormat='Tạo báo giá {0}'}"
+                                            Command="{Binding DataContext.TaoBaoGiaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
                                 </StackPanel>
 
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0">

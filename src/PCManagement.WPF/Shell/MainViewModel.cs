@@ -21,7 +21,11 @@ public partial class MainViewModel : ObservableObject
     {
         _navigation = navigation;
         TenNguoiDung = nguoiDung.HoTen;
-        _navigation.CurrentViewModelChanged += () => OnPropertyChanged(nameof(CurrentViewModel));
+        _navigation.CurrentViewModelChanged += () =>
+        {
+            OnPropertyChanged(nameof(CurrentViewModel));
+            DongBoMucSidebar();
+        };
     }
 
     // Glyph của font Segoe Fluent Icons / Segoe MDL2 Assets
@@ -44,7 +48,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnMucDangChonChanged(MucDieuHuong? value)
     {
-        if (value is not null)
+        if (value is not null && !_dangDongBo)
         {
             _ = _navigation.NavigateToAsync(value.ViewModelType);
         }
@@ -59,6 +63,30 @@ public partial class MainViewModel : ObservableObject
         else
             MucDangChon = muc;
     }
+
+    /// <summary>
+    /// Màn đang mở thuộc module nào (theo namespace Features.&lt;Module&gt;) thì sáng mục sidebar đó,
+    /// không điều hướng lại. Ví dụ: Tư vấn → Tạo báo giá thì sidebar chuyển sang "Báo giá".
+    /// </summary>
+    private void DongBoMucSidebar()
+    {
+        var ns = CurrentViewModel?.GetType().Namespace ?? "";
+        var muc = MucDieuHuongs.FirstOrDefault(m => m.ViewModelType == CurrentViewModel?.GetType())
+                  ?? MucDieuHuongs.FirstOrDefault(m => ns.StartsWith(Module(m.ViewModelType.Namespace), StringComparison.Ordinal));
+        if (muc is null || muc == MucDangChon) return;
+        _dangDongBo = true;
+        MucDangChon = muc;
+        _dangDongBo = false;
+    }
+
+    private static string Module(string? ns)
+    {
+        // PCManagement.WPF.Features.Quotation.ViewModels → PCManagement.WPF.Features.Quotation
+        var p = (ns ?? "").Split('.');
+        return p.Length >= 4 ? string.Join('.', p.Take(4)) : ns ?? "";
+    }
+
+    private bool _dangDongBo;
 
     public Task KhoiDongAsync()
     {
