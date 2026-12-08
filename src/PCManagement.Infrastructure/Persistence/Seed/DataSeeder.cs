@@ -12,7 +12,7 @@ namespace PCManagement.Infrastructure.Persistence.Seed;
 /// <summary>
 /// ★ DB Lead. Seed dữ liệu danh mục nền (chạy lặp lại không bị trùng).
 /// GĐ1: nhóm, hãng, socket, cài đặt, tài khoản admin, hồ sơ nhu cầu.
-/// GĐ2: thêm ≥ 10 linh kiện/nhóm và bảng ChipsetDoiCPU.
+/// GĐ2: ≥ 10 linh kiện/nhóm (DuLieuMauLinhKien), bảng ChipsetDoiCPU, lịch sử giá mẫu.
 /// </summary>
 public static class DataSeeder
 {
@@ -105,7 +105,49 @@ public static class DataSeeder
                 new PhanMem { MaPM = "BLENDER", TenPM = "Blender", CanVGARoi = true, RAMToiThieuGB = 32, DiemCPUToiThieu = 3500, DiemVGAToiThieu = 4000, VRAMToiThieuGB = 8 });
         }
 
+        if (!await db.ChipsetDoiCPUs.AnyAsync(ct))
+        {
+            db.ChipsetDoiCPUs.AddRange(DuLieuMauLinhKien.TaoChipsetDoiCPU());
+        }
+
+        // Lưu danh mục nền trước để linh kiện tham chiếu được nhóm / hãng / socket / người dùng.
         await db.SaveChangesAsync(ct);
+
+        if (!await db.LinhKiens.AnyAsync(ct))
+        {
+            var linhKiens = DuLieuMauLinhKien.TaoDanhSach();
+            db.LinhKiens.AddRange(linhKiens);
+            db.LichSuGias.AddRange(TaoLichSuGiaMau(linhKiens));
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    /// <summary>Vài lần đổi giá trong quá khứ để màn hình chi tiết và Dashboard có dữ liệu demo.</summary>
+    private static IEnumerable<LichSuGia> TaoLichSuGiaMau(IReadOnlyList<LinhKien> linhKiens)
+    {
+        (string MaLK, decimal GiaCu1, decimal GiaCu2, int NgayTruoc1, int NgayTruoc2)[] mau =
+        [
+            ("CPU002", 3_290_000, 3_090_000, 45, 12),
+            ("VGA004", 8_690_000, 8_290_000, 30, 3),
+            ("RAM006", 2_490_000, 2_990_000, 20, 5),
+        ];
+
+        foreach (var (maLK, giaCu1, giaCu2, ngay1, ngay2) in mau)
+        {
+            var lk = linhKiens.FirstOrDefault(l => l.MaLK == maLK);
+            if (lk is null) continue;
+
+            yield return new LichSuGia
+            {
+                MaLK = maLK, LoaiGia = LoaiGia.Ban, GiaCu = giaCu1, GiaMoi = giaCu2, Nguon = NguonThayDoiGia.Tay,
+                MaND = "ND001", NgayThayDoi = DateTime.Now.AddDays(-ngay1),
+            };
+            yield return new LichSuGia
+            {
+                MaLK = maLK, LoaiGia = LoaiGia.Ban, GiaCu = giaCu2, GiaMoi = lk.GiaBan, Nguon = NguonThayDoiGia.Tay,
+                MaND = "ND001", NgayThayDoi = DateTime.Now.AddDays(-ngay2),
+            };
+        }
     }
 
     public static string BamMatKhau(string matKhau, string salt)

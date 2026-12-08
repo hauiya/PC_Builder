@@ -47,7 +47,9 @@ public class DataSeederTests
 
         var tq = await service.LayTongQuanAsync();
 
-        Assert.Equal(0, tq.SoLinhKien);
+        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, tq.SoLinhKien);
+        Assert.Equal(2, tq.SoLinhKienHetHang);       // Ryzen 9 9950X, Corsair 96GB
         Assert.Equal(7, tq.SoHoSoNhuCau);
+        Assert.Equal(2, tq.SoLanDoiGia7Ngay);        // VGA004 (3 ngày), RAM006 (5 ngày)
     }
 }
