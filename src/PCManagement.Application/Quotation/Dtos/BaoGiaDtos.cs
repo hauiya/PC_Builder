@@ -28,6 +28,8 @@ public class BaoGiaDto
     public MucCauHinh? MucCauHinh { get; set; }
     public DateTime NgayBaoGia { get; set; } = DateTime.Now;
     public DateTime HieuLucDen { get; set; } = DateTime.Today.AddDays(7);
+    /// <summary>Bảo hành đến (nhân viên tự nhập, mặc định để trống).</summary>
+    public DateTime? BaoHanhDen { get; set; }
     public decimal ChietKhau { get; set; }
     /// <summary>% VAT.</summary>
     public decimal ThueVAT { get; set; }
@@ -64,7 +66,7 @@ public static class TrangThaiBaoGiaText
     {
         MucCauHinh.ToiThieu => "Tối thiểu",
         MucCauHinh.KhuyenNghi => "Khuyến nghị",
-        MucCauHinh.CaoCap => "Cao cấp",
+        MucCauHinh.CaoCap => "Nâng cấp",
         MucCauHinh.ThuCong => "Ghép thủ công",
         _ => "",
     };

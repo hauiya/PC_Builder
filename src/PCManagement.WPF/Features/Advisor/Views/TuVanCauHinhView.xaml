@@ -13,7 +13,7 @@
             <!-- ===== Thanh nhập yêu cầu ===== -->
             <Border DockPanel.Dock="Top" Style="{StaticResource The}" Padding="16" Margin="0,0,0,12">
                 <StackPanel>
-                    <DockPanel>
+                    <DockPanel LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Width="200" Margin="0,0,12,0">
                             <TextBlock Text="Ngân sách của khách (₫)" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
                             <TextBox Text="{Binding NganSach, UpdateSourceTrigger=PropertyChanged}" FontSize="16" FontWeight="SemiBold"
@@ -33,25 +33,12 @@
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource NutChinh}" Command="{Binding DeXuatCommand}" IsDefault="True"
-                                    AutomationProperties.Name="Đề xuất cấu hình">
+                                    AutomationProperties.Name="Đề xuất 2 phương án">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Đề xuất"/>
+                                    <TextBlock Text="Đề xuất 2 phương án"/>
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="Phần mềm khách dùng (tùy chọn)" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
-                            <ItemsControl ItemsSource="{Binding PhanMems}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:PhanMemChon}">
-                                        <CheckBox Content="{Binding Ten}" IsChecked="{Binding DaChon}" Margin="0,4,16,0"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -79,13 +66,13 @@
             </Border>
 
             <TextBlock DockPanel.Dock="Top" Style="{StaticResource ChuPhu}" Margin="0,0,0,8"
-                       Text="Nhập ngân sách, chọn nhu cầu rồi bấm Đề xuất. Linh kiện in đậm nền xanh là chỗ khác so với cột Khuyến nghị."
+                       Text="Nhập ngân sách, chọn nhu cầu rồi bấm Đề xuất 2 phương án. Linh kiện in đậm nền xanh là chỗ khác so với cột Khuyến nghị."
                        Visibility="{Binding CoKetQua, Converter={StaticResource InvertBoolToVisibility}}"/>
 
-            <!-- ===== 3 cột phương án ===== -->
+            <!-- ===== 2 cột phương án: Khuyến nghị / Nâng cấp ===== -->
             <ItemsControl ItemsSource="{Binding Cots}" Visibility="{Binding CoKetQua, Converter={StaticResource BoolToVisibility}}">
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:CotCauHinhViewModel}">
@@ -100,6 +87,9 @@
                                                Visibility="{Binding CoDuLieu, Converter={StaticResource BoolToVisibility}}"/>
                                     <TextBlock Text="{Binding ChenhLech}" Style="{StaticResource ChuPhu}"
                                                Visibility="{Binding ChenhLech, Converter={StaticResource NullToVisibility}}"/>
+                                    <!-- Vượt ngân sách: số tiền khách cần thêm -->
+                                    <TextBlock Text="{Binding CanThem}" Foreground="#B45309" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Visibility="{Binding CanThem, Converter={StaticResource NullToVisibility}}"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,8"
                                                 Visibility="{Binding CoDuLieu, Converter={StaticResource BoolToVisibility}}">
                                         <c:BieuTuongTuongThich MucDo="{Binding TrangThai}" Margin="0,0,8,0"/>
@@ -218,17 +208,17 @@
                             </Style>
                         </DataGrid.RowStyle>
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="" Width="40">
+                            <DataGridTemplateColumn Header="" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type vm:LuaChonThayTheViewModel}">
                                         <c:BieuTuongTuongThich MucDo="{Binding MucDo}" LyDo="{Binding LyDo}" Width="18" Height="18"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Linh kiện" Binding="{Binding LinhKien.TenLK}" Width="*"/>
-                            <DataGridTextColumn Header="Giá" Binding="{Binding LinhKien.GiaBan, Converter={StaticResource TienTe}}" Width="120"/>
-                            <DataGridTextColumn Header="Tổng cấu hình" Binding="{Binding ChenhLech}" Width="130"/>
-                            <DataGridTemplateColumn Header="" Width="80">
+                            <DataGridTextColumn Header="Linh kiện" Binding="{Binding LinhKien.TenLK}" Width="Auto"/>
+                            <DataGridTextColumn Header="Giá" Binding="{Binding LinhKien.GiaBan, Converter={StaticResource TienTe}}" Width="Auto"/>
+                            <DataGridTextColumn Header="Tổng cấu hình" Binding="{Binding ChenhLech}" Width="Auto"/>
+                            <DataGridTemplateColumn Header="" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type vm:LuaChonThayTheViewModel}">
                                         <Button Style="{StaticResource NutPhu}" Content="Chọn" Padding="10,3"

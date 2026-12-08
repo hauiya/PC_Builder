@@ -13,6 +13,20 @@
         <Setter Property="Background" Value="{StaticResource BrushThe}"/>
         <Setter Property="RowBackground" Value="{StaticResource BrushThe}"/>
         <Setter Property="RowHeight" Value="38"/>
+        <!-- Khóa cột: không kéo đổi độ rộng, không kéo đổi thứ tự cột / chiều cao dòng -->
+        <Setter Property="CanUserResizeColumns" Value="False"/>
+        <Setter Property="CanUserReorderColumns" Value="False"/>
+        <Setter Property="CanUserResizeRows" Value="False"/>
+        <!-- Cột Width="Auto": tự vừa chữ dài nhất (kể cả tiêu đề), không cắt chữ / giá.
+             Bảng rộng hơn khung thì hiện thanh cuộn ngang. -->
+        <Setter Property="ColumnWidth" Value="Auto"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <!-- Tắt ảo hóa để DataGrid đo hết các dòng ngay từ đầu → cột Auto đủ rộng cho dòng dài nhất.
+             Bảng có thể rất nhiều dòng (xem trước file nhập) thì bật lại riêng ở View đó. -->
+        <Setter Property="EnableRowVirtualization" Value="False"/>
+        <Setter Property="EnableColumnVirtualization" Value="False"/>
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="False"/>
     </Style>
     <Style TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="{StaticResource BrushNen}"/>

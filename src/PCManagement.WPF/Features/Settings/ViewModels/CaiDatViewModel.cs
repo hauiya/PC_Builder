@@ -60,7 +60,7 @@ public partial class CaiDatViewModel(
             TenCuaHang = TenCuaHang, DiaChi = DiaChi, SoDienThoai = SoDienThoai, Logo = Logo,
             ThueVAT = DocSo(ThueVAT, "VAT"),
             HieuLucBaoGiaNgay = NhapLieu.DocSoNguyen(HieuLucNgay, "Số ngày hiệu lực"),
-            TyLeCaoCap = DocSo(TyLeCaoCap, "Tỷ lệ mức Cao cấp"),
+            TyLeCaoCap = DocSo(TyLeCaoCap, "Mức Nâng cấp"),
             HeSoDuPhongNguon = DocSo(HeSoDuPhongNguon, "Hệ số dự phòng nguồn"),
         });
         ThongBaoThanhCong = "Đã lưu cài đặt. Báo giá in sau này dùng thông tin mới.";

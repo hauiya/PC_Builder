@@ -192,12 +192,12 @@
                                     </Style>
                                 </DataGrid.Style>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Thời gian" Binding="{Binding NgayThayDoi, StringFormat='dd/MM/yyyy HH:mm'}" Width="140"/>
-                                    <DataGridTextColumn Header="Loại" Binding="{Binding LoaiGia}" Width="90"/>
-                                    <DataGridTextColumn Header="Giá cũ" Binding="{Binding GiaCu, Converter={StaticResource TienTe}}" Width="*"/>
-                                    <DataGridTextColumn Header="Giá mới" Binding="{Binding GiaMoi, Converter={StaticResource TienTe}}" Width="*"/>
-                                    <DataGridTextColumn Header="Chênh lệch" Binding="{Binding ChenhLech, Converter={StaticResource TienTe}}" Width="*"/>
-                                    <DataGridTextColumn Header="Nguồn" Binding="{Binding Nguon}" Width="90"/>
+                                    <DataGridTextColumn Header="Thời gian" Binding="{Binding NgayThayDoi, StringFormat='dd/MM/yyyy HH:mm'}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Loại" Binding="{Binding LoaiGia}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Giá cũ" Binding="{Binding GiaCu, Converter={StaticResource TienTe}}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Giá mới" Binding="{Binding GiaMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Chênh lệch" Binding="{Binding ChenhLech, Converter={StaticResource TienTe}}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Nguồn" Binding="{Binding Nguon}" Width="Auto"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </StackPanel>

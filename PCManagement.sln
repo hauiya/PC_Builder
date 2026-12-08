@@ -3,6 +3,8 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCManagement.WPF", "src\PCManagement.WPF\PCManagement.WPF.csproj", "{9CBC3626-277C-496A-A59E-E6A27863AE0D}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{71B06FD3-13C5-4D6C-8DBF-FB568479E266}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCManagement.Domain", "src\PCManagement.Domain\PCManagement.Domain.csproj", "{C1AE4233-FCEF-4541-BAA2-531794C13546}"
@@ -10,8 +12,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCManagement.Application", "src\PCManagement.Application\PCManagement.Application.csproj", "{5C785DD8-DE67-4FA8-83F5-C5E385B4299F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCManagement.Infrastructure", "src\PCManagement.Infrastructure\PCManagement.Infrastructure.csproj", "{C986D83F-D284-42C9-B2B3-65F9010B5D6F}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PCManagement.WPF", "src\PCManagement.WPF\PCManagement.WPF.csproj", "{9CBC3626-277C-496A-A59E-E6A27863AE0D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{483023BB-D9F6-4941-B6FA-C81276FE17E1}"
 EndProject

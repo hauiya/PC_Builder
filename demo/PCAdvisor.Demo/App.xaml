@@ -1,0 +1,25 @@
+<Application x:Class="PCAdvisor.Demo.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <!-- Giống App.xaml của PCManagement.WPF, chỉ trỏ tài nguyên sang assembly PCManagement -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Colors.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Typography.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Styles/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Styles/CardStyles.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Styles/InputStyles.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Styles/DataGridStyles.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Converters.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Features/Dashboard/DashboardTemplates.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Features/Catalog/CatalogTemplates.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Features/Advisor/AdvisorTemplates.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Features/Quotation/QuotationTemplates.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Features/Import/ImportTemplates.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Features/Settings/SettingsTemplates.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

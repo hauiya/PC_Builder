@@ -13,7 +13,7 @@ Thiết kế đầy đủ (kiến trúc, database, phân công, quy tắc code, 
 | GĐ2 | Database + Danh mục linh kiện (95 linh kiện mẫu, thêm/sửa/ẩn/nhân bản, lọc, lịch sử giá) | ✅ Xong |
 | GĐ3 | Nhập Excel/CSV: wizard 5 bước, ghép trùng, xem trước, lịch sử giá theo lần nhập (file mẫu: `docs/sample-data`) | ✅ Xong |
 | GĐ4 | Kiểm tra tương thích R1–R9, màn ghép cấu hình thủ công (Tư vấn cấu hình → Ghép thủ công) | ✅ Xong |
-| GĐ5 | Đề xuất 3 mức (Tư vấn cấu hình), đổi linh kiện, cảnh báo ngân sách thấp; Cài đặt → hồ sơ nhu cầu & phần mềm | ✅ Xong |
+| GĐ5 | Đề xuất 2 phương án Khuyến nghị / Nâng cấp (Tư vấn cấu hình), đổi linh kiện, cảnh báo ngân sách thấp; Cài đặt → hồ sơ nhu cầu & phần mềm | ✅ Xong |
 | GĐ6 | Báo giá: tạo từ cấu hình, lịch sử, trạng thái, nhân bản, xuất PDF/Excel; Cài đặt thông tin cửa hàng | ✅ Xong |
 | GĐ7 | Đăng nhập (PBKDF2, chủ / nhân viên), quản lý tài khoản, Dashboard, sao lưu / khôi phục (.zip), đóng gói bản phát hành | ✅ Xong |
 

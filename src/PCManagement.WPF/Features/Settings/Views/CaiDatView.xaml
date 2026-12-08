@@ -65,7 +65,7 @@
                             <TextBox Text="{Binding HieuLucNgay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="Mức Cao cấp vượt ngân sách (%)" Style="{StaticResource NhanO}"/>
+                            <TextBlock Text="Mức Nâng cấp đắt hơn Khuyến nghị (%, 20–30)" Style="{StaticResource NhanO}"/>
                             <TextBox Text="{Binding TyLeCaoCap, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">

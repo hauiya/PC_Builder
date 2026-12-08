@@ -53,9 +53,9 @@
         </StackPanel>
         <DataGrid ItemsSource="{Binding DongLois}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Dòng" Binding="{Binding SoDong}" Width="70"/>
-                <DataGridTextColumn Header="Tên trong file" Binding="{Binding TenLK}" Width="2*"/>
-                <DataGridTextColumn Header="Lý do" Binding="{Binding LyDoLoi}" Width="3*"/>
+                <DataGridTextColumn Header="Dòng" Binding="{Binding SoDong}" Width="Auto"/>
+                <DataGridTextColumn Header="Tên trong file" Binding="{Binding TenLK}" Width="Auto"/>
+                <DataGridTextColumn Header="Lý do" Binding="{Binding LyDoLoi}" Width="Auto"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

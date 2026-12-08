@@ -14,7 +14,7 @@ using PCManagement.Domain.Enums;
 
 namespace PCManagement.Application.Recommendation.Services;
 
-/// <summary>Đề xuất cấu hình 3 mức (REC). Nạp dữ liệu rồi giao cho <see cref="BoChonLinhKien"/>.</summary>
+/// <summary>Đề xuất cấu hình 2 phương án Khuyến nghị / Nâng cấp (REC). Nạp dữ liệu rồi giao cho <see cref="BoChonLinhKien"/>.</summary>
 public class RecommendationService(
     ILinhKienService linhKienService,
     IHoSoNhuCauService hoSoService,
@@ -44,43 +44,59 @@ public class RecommendationService(
             ungVien[nhom] = await linhKienService.LayUngVienAsync(nhom, decimal.MaxValue, ct).ConfigureAwait(false);
 
         var boiCanh = await boiCanhProvider.LayAsync(hoSo.MaHoSo, ct).ConfigureAwait(false);
-        var tyLeCaoCap = await LayTyLeCaoCapAsync(ct).ConfigureAwait(false);
-        var nganSachCaoCap = Math.Round(yeuCau.NganSach * (1 + tyLeCaoCap / 100m), 0);
+        var tyLeNangCap = await LayTyLeNangCapAsync(ct).ConfigureAwait(false);
+        var nganSach = yeuCau.NganSach;
 
         // Thử nhiều tổ hợp tốn CPU → chạy nền để giao diện không đơ
         return await Task.Run(() =>
         {
             var bo = new BoChonLinhKien(ungVien, yc, engine, boiCanh);
-            var toiThieu = bo.TimReNhat();
-            if (toiThieu is null)
+            var reNhat = bo.TimReNhat();
+            if (reNhat is null)
             {
                 return new KetQuaDeXuat
                 {
                     DuNganSach = false,
+                    NganSach = nganSach,
                     ThongBao = "Kho chưa có đủ linh kiện tương thích đáp ứng yêu cầu của nhu cầu này " +
                                "(kiểm tra linh kiện đang ẩn / hết hàng, hoặc giảm yêu cầu trong hồ sơ nhu cầu).",
                 };
             }
 
-            if (toiThieu.TongTien > yeuCau.NganSach)
+            if (reNhat.TongTien > nganSach)
             {
-                // Mục 3.4: không ép ra cấu hình kém – báo số tiền thiếu và đưa cấu hình rẻ nhất để khách cân nhắc
+                // Mục 3.4: không ép ra cấu hình kém – không có Khuyến nghị; cột Nâng cấp là cấu hình rẻ nhất
+                // đạt yêu cầu, kèm số tiền khách cần thêm.
                 return new KetQuaDeXuat
                 {
                     DuNganSach = false,
-                    SoTienThieu = toiThieu.TongTien - yeuCau.NganSach,
-                    ToiThieu = toiThieu,
-                    NganSachCaoCap = nganSachCaoCap,
+                    NganSach = nganSach,
+                    SoTienThieu = reNhat.TongTien - nganSach,
+                    NangCap = bo.TaoPhuongAn(reNhat.CauHinh, MucCauHinh.CaoCap, reNhat.TongTien),
                 };
+            }
+
+            // Khuyến nghị: tổng ≤ ngân sách, tận dụng sát ngân sách
+            var khuyenNghi = bo.TimTotNhat(nganSach, MucCauHinh.KhuyenNghi)!;
+
+            // Nâng cấp: ngân sách = Khuyến nghị + tỷ lệ (20–30%), phải mạnh/đắt hơn Khuyến nghị rõ ràng
+            var nganSachNangCap = Math.Round(khuyenNghi.TongTien * (1 + tyLeNangCap / 100m), 0);
+            var nangCap = bo.TimTotNhat(nganSachNangCap, MucCauHinh.CaoCap);
+            string? thongBaoNangCap = null;
+            if (nangCap is null || nangCap.TongTien <= khuyenNghi.TongTien || nangCap.TongDiem < khuyenNghi.TongDiem
+                || BoChonLinhKien.GiongNhau(nangCap.CauHinh, khuyenNghi.CauHinh))
+            {
+                nangCap = null;
+                thongBaoNangCap = "Kho chưa có linh kiện nào tốt hơn cấu hình Khuyến nghị để nâng cấp.";
             }
 
             return new KetQuaDeXuat
             {
                 DuNganSach = true,
-                ToiThieu = toiThieu,
-                KhuyenNghi = bo.TimTotNhat(yeuCau.NganSach, MucCauHinh.KhuyenNghi),
-                CaoCap = bo.TimTotNhat(nganSachCaoCap, MucCauHinh.CaoCap),
-                NganSachCaoCap = nganSachCaoCap,
+                NganSach = nganSach,
+                KhuyenNghi = khuyenNghi,
+                NangCap = nangCap,
+                ThongBaoNangCap = thongBaoNangCap,
             };
         }, ct).ConfigureAwait(false);
     }
@@ -112,9 +128,11 @@ public class RecommendationService(
         return new PhuongAn { Muc = cauHinh.Muc, CauHinh = cauHinh, KetQuaKiemTra = engine.KiemTra(cauHinh, boiCanh) };
     }
 
-    private async Task<decimal> LayTyLeCaoCapAsync(CancellationToken ct)
+    /// <summary>% Nâng cấp đắt hơn Khuyến nghị (Cài đặt, khóa TyLeCaoCap). Luôn giữ trong khoảng 20–30%.</summary>
+    private async Task<decimal> LayTyLeNangCapAsync(CancellationToken ct)
     {
         var giaTri = (await caiDatRepo.GetByIdAsync([KhoaCaiDat.TyLeCaoCap], ct).ConfigureAwait(false))?.GiaTri;
-        return decimal.TryParse(giaTri, NumberStyles.Number, CultureInfo.InvariantCulture, out var t) && t is >= 0 and <= 200 ? t : 30m;
+        var t = decimal.TryParse(giaTri, NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : 30m;
+        return Math.Clamp(t, 20m, 30m);
     }
 }

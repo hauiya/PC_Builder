@@ -38,7 +38,7 @@ public static class KhoaCaiDat
     public const string DiaChi = "DiaChi";
     public const string SoDienThoai = "SoDienThoai";
     public const string Logo = "Logo";
-    public const string TyLeCaoCap = "TyLeCaoCap";             // % vượt ngân sách của mức Cao cấp, mặc định 30
+    public const string TyLeCaoCap = "TyLeCaoCap";             // % phương án Nâng cấp đắt hơn Khuyến nghị (20–30), mặc định 30
     public const string HeSoDuPhongNguon = "HeSoDuPhongNguon"; // mặc định 1.3
     public const string ThueVAT = "ThueVAT";                   // %, mặc định 10
     public const string HieuLucBaoGiaNgay = "HieuLucBaoGiaNgay"; // mặc định 7

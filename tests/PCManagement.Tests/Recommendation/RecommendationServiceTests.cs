@@ -86,31 +86,58 @@ public class RecommendationServiceTests(ITestOutputHelper output)
         var (rec, hoSoSv) = await TaoAsync();
         var yc = BoTinhYeuCau.Gop((await hoSoSv.LayAsync(maHoSo))!, []);
 
-        // Ngân sách 1đ → biết giá cấu hình rẻ nhất đạt yêu cầu
+        // Ngân sách 1đ → biết giá cấu hình rẻ nhất đạt yêu cầu (nằm ở cột Nâng cấp, kèm số tiền thiếu)
         var doGia = await rec.DeXuatAsync(YeuCau(maHoSo, 1));
         Assert.False(doGia.DuNganSach);
-        Assert.NotNull(doGia.ToiThieu);
-        var giaToiThieu = doGia.ToiThieu!.TongTien;
-        Assert.Equal(giaToiThieu - 1, doGia.SoTienThieu);
+        Assert.Null(doGia.KhuyenNghi);
+        Assert.NotNull(doGia.NangCap);
+        var giaReNhat = doGia.NangCap!.TongTien;
+        Assert.Equal(giaReNhat - 1, doGia.SoTienThieu);
 
         foreach (var heSo in new[] { 1.0m, 1.4m, 2.5m })
         {
-            var nganSach = Math.Ceiling(giaToiThieu * heSo / 100_000m) * 100_000m;
+            var nganSach = Math.Ceiling(giaReNhat * heSo / 100_000m) * 100_000m;
             var dongHo = Stopwatch.StartNew();
             var kq = await rec.DeXuatAsync(YeuCau(maHoSo, nganSach));
             dongHo.Stop();
-            output.WriteLine($"{maHoSo} ngân sách {nganSach:N0}: tối thiểu {kq.ToiThieu?.TongTien:N0}, khuyến nghị {kq.KhuyenNghi?.TongTien:N0} ({kq.KhuyenNghi?.TongDiem} đ), cao cấp {kq.CaoCap?.TongTien:N0} ({kq.CaoCap?.TongDiem} đ) – {dongHo.ElapsedMilliseconds} ms");
+            output.WriteLine($"{maHoSo} ngân sách {nganSach:N0}: khuyến nghị {kq.KhuyenNghi?.TongTien:N0} ({kq.KhuyenNghi?.TongDiem} đ), " +
+                             $"nâng cấp {kq.NangCap?.TongTien:N0} ({kq.NangCap?.TongDiem} đ, cần thêm {kq.SoTienCanThemNangCap:N0}) – {dongHo.ElapsedMilliseconds} ms");
 
             Assert.True(dongHo.Elapsed < TimeSpan.FromSeconds(3), $"Đề xuất mất {dongHo.ElapsedMilliseconds} ms");
             Assert.True(kq.DuNganSach);
-            KiemTraPhuongAn(kq.ToiThieu!, nganSach, yc);
             KiemTraPhuongAn(kq.KhuyenNghi!, nganSach, yc);
-            KiemTraPhuongAn(kq.CaoCap!, kq.NganSachCaoCap, yc);
-            Assert.Equal(giaToiThieu, kq.ToiThieu!.TongTien);
-            Assert.True(kq.KhuyenNghi!.TongDiem >= kq.ToiThieu.TongDiem);
-            Assert.True(kq.CaoCap!.TongDiem >= kq.KhuyenNghi.TongDiem);
-            Assert.Equal(Math.Round(nganSach * 1.3m), kq.NganSachCaoCap);
+            Assert.True(kq.KhuyenNghi!.TongTien >= giaReNhat);
+            if (kq.NangCap is null) continue;   // kho hết linh kiện tốt hơn (ngân sách đã rất cao)
+
+            // Nâng cấp: mạnh hơn hoặc bằng, đắt hơn Khuyến nghị nhưng không quá 30%, khác Khuyến nghị
+            KiemTraPhuongAn(kq.NangCap, Math.Round(kq.KhuyenNghi.TongTien * 1.3m), yc);
+            Assert.True(kq.NangCap.TongDiem >= kq.KhuyenNghi.TongDiem);
+            Assert.True(kq.NangCap.TongTien > kq.KhuyenNghi.TongTien);
+            Assert.False(BoChonLinhKien.GiongNhau(kq.NangCap.CauHinh, kq.KhuyenNghi.CauHinh));
+            Assert.Equal(Math.Max(0, kq.NangCap.TongTien - nganSach), kq.SoTienCanThemNangCap);
         }
+    }
+
+    [Theory]
+    [InlineData("VANPHONG", 15_000_000)]
+    [InlineData("VANPHONG", 25_000_000)]
+    [InlineData("GAMEAAA", 40_450_000)]
+    [InlineData("LAPTRINH", 30_000_000)]
+    public async Task KhuyenNghi_DungSatNganSach_NangCapKhacRo(string maHoSo, decimal nganSach)
+    {
+        var (rec, _) = await TaoAsync();
+
+        var kq = await rec.DeXuatAsync(YeuCau(maHoSo, nganSach));
+        output.WriteLine($"{maHoSo} {nganSach:N0}: KN {kq.KhuyenNghi?.TongTien:N0}, NC {kq.NangCap?.TongTien:N0}");
+
+        Assert.True(kq.DuNganSach);
+        Assert.True(kq.KhuyenNghi!.TongTien <= nganSach);
+        // Tận dụng ngân sách: còn dư không quá 15%
+        Assert.True(kq.KhuyenNghi.TongTien >= nganSach * 0.85m, $"Khuyến nghị chỉ dùng {kq.KhuyenNghi.TongTien:N0}/{nganSach:N0}");
+        Assert.NotNull(kq.NangCap);
+        Assert.False(BoChonLinhKien.GiongNhau(kq.NangCap!.CauHinh, kq.KhuyenNghi.CauHinh));
+        Assert.True(kq.NangCap.TongTien > nganSach);
+        Assert.True(kq.SoTienCanThemNangCap > 0);
     }
 
     [Fact]
@@ -122,9 +149,9 @@ public class RecommendationServiceTests(ITestOutputHelper output)
 
         Assert.False(kq.DuNganSach);
         Assert.Null(kq.KhuyenNghi);
-        Assert.Null(kq.CaoCap);
-        Assert.NotNull(kq.ToiThieu);
-        Assert.Equal(kq.ToiThieu!.TongTien - 10_000_000, kq.SoTienThieu);
+        Assert.NotNull(kq.NangCap);
+        Assert.Equal(kq.NangCap!.TongTien - 10_000_000, kq.SoTienThieu);
+        Assert.Equal(kq.SoTienThieu, kq.SoTienCanThemNangCap);
         Assert.True(kq.SoTienThieu > 0);
     }
 

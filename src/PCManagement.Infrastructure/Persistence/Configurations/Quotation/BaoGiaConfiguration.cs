@@ -20,6 +20,7 @@ public class BaoGiaConfiguration : IEntityTypeConfiguration<BaoGia>
         b.Property(x => x.ThueVAT).HasPrecision(5, 2);
         b.Property(x => x.GhiChu).HasMaxLength(500);
         b.Property(x => x.NgayBaoGia).HasDefaultValueSql("SYSDATETIME()");
+        b.Property(x => x.BaoHanhDen).HasColumnType("date");
 
         b.HasOne(x => x.KhachHang).WithMany(k => k.BaoGias).HasForeignKey(x => x.MaKH).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.NguoiDung).WithMany().HasForeignKey(x => x.MaND).OnDelete(DeleteBehavior.Restrict);

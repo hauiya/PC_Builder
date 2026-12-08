@@ -391,6 +391,9 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<DateTime?>("BaoHanhDen")
+                        .HasColumnType("date");
+
                     b.Property<decimal>("ChietKhau")
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");

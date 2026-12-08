@@ -70,18 +70,16 @@ public partial class App : System.Windows.Application
                 "Lỗi cơ sở dữ liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        // Đăng nhập trước khi vào màn hình chính (đóng cửa sổ đăng nhập = thoát ứng dụng)
-        if (!_host.Services.GetRequiredService<PhienLamViec>().HienDangNhap())
-        {
-            Shutdown();
-            return;
-        }
-
+        // Cách khởi động (giống bản giao diện trước):
+        // 1. Tạo và mở màn hình chính trước, rồi ẩn đi.
+        // 2. Hiện cửa sổ Đăng nhập dạng hộp thoại.
+        // 3. Đăng nhập đúng → hiện lại màn hình chính; bấm Thoát/đóng → tắt ứng dụng.
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
         mainWindow.Closed += (_, _) => Shutdown();
         MainWindow = mainWindow;
-        await _host.Services.GetRequiredService<MainViewModel>().KhoiDongAsync();
         mainWindow.Show();
+        mainWindow.Hide();
+        await _host.Services.GetRequiredService<PhienLamViec>().YeuCauDangNhapAsync();
     }
 
     protected override async void OnExit(ExitEventArgs e)

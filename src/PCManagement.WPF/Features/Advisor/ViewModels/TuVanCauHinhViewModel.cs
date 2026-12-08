@@ -20,7 +20,7 @@ using PCManagement.WPF.Services;
 namespace PCManagement.WPF.Features.Advisor.ViewModels;
 
 /// <summary>
-/// Màn Tư vấn cấu hình (REC): nhập ngân sách + nhu cầu (+ phần mềm) → 3 phương án; đổi từng linh kiện,
+/// Màn Tư vấn cấu hình (REC): nhập ngân sách + hồ sơ nhu cầu → 2 phương án Khuyến nghị / Nâng cấp; đổi từng linh kiện,
 /// kiểm tra lại và cập nhật tổng tiền ngay. Singleton để quay lại vẫn còn kết quả đang tư vấn.
 /// </summary>
 public partial class TuVanCauHinhViewModel(
@@ -31,14 +31,13 @@ public partial class TuVanCauHinhViewModel(
 {
     private bool _daNap;
     private string? _maHoSoDaDeXuat;
+    private decimal _nganSachDaDeXuat;
 
     public ObservableCollection<HoSoNhuCau> HoSos { get; } = [];
-    public ObservableCollection<PhanMemChon> PhanMems { get; } = [];
     public ObservableCollection<CotCauHinhViewModel> Cots { get; } =
     [
-        new(MucCauHinh.ToiThieu, "Tối thiểu", "Đúng yêu cầu tối thiểu – chạy được phần mềm, chấp nhận chậm khi tải nặng"),
-        new(MucCauHinh.KhuyenNghi, "Khuyến nghị", "Gần hết ngân sách – cân bằng giá và hiệu năng, dùng tốt vài năm"),
-        new(MucCauHinh.CaoCap, "Cao cấp", "Vượt ngân sách – dư hiệu năng, dễ nâng cấp sau này"),
+        new(MucCauHinh.KhuyenNghi, "Khuyến nghị", "Trong ngân sách – tận dụng sát ngân sách, cân bằng giá và hiệu năng"),
+        new(MucCauHinh.CaoCap, "Nâng cấp", "Linh kiện tốt hơn cho nhu cầu – đắt hơn Khuyến nghị khoảng 20–30%"),
     ];
 
     [ObservableProperty] private string _nganSach = "20.000.000";
@@ -60,13 +59,9 @@ public partial class TuVanCauHinhViewModel(
         await ChayAsync(async () =>
         {
             var dangChon = HoSoDangChon?.MaHoSo ?? "GAMEAAA";
-            var phanMemDaChon = PhanMems.Where(p => p.DaChon).Select(p => p.Ma).ToHashSet();
             HoSos.Clear();
             foreach (var h in await hoSoService.LayTatCaAsync()) HoSos.Add(h);
             HoSoDangChon = HoSos.FirstOrDefault(h => h.MaHoSo == dangChon) ?? HoSos.FirstOrDefault();
-            PhanMems.Clear();
-            foreach (var p in await hoSoService.LayPhanMemAsync())
-                PhanMems.Add(new PhanMemChon(p.MaPM, p.TenPM) { DaChon = phanMemDaChon.Contains(p.MaPM) });
             _daNap = true;
         });
     }
@@ -82,33 +77,33 @@ public partial class TuVanCauHinhViewModel(
         {
             NganSach = nganSach,
             MaHoSo = HoSoDangChon.MaHoSo,
-            DanhSachMaPhanMem = PhanMems.Where(p => p.DaChon).Select(p => p.Ma).ToList(),
         });
         _maHoSoDaDeXuat = HoSoDangChon.MaHoSo;
 
         ThongBaoKhongDeXuat = kq.ThongBao;
-        CanhBaoNganSach = kq is { DuNganSach: false, ToiThieu: not null }
-            ? $"Ngân sách {NhapLieu.DinhDangTien(nganSach)} ₫ thấp hơn cấu hình tối thiểu cho \"{HoSoDangChon.TenHoSo}\" " +
-              $"({NhapLieu.DinhDangTien(kq.ToiThieu.TongTien)} ₫). Cần thêm {NhapLieu.DinhDangTien(kq.SoTienThieu)} ₫ – " +
-              "dưới đây là cấu hình rẻ nhất đáp ứng đủ yêu cầu để khách cân nhắc."
+        CanhBaoNganSach = kq is { DuNganSach: false, NangCap: not null }
+            ? $"Ngân sách {NhapLieu.DinhDangTien(nganSach)} ₫ thấp hơn cấu hình rẻ nhất đạt yêu cầu cho \"{HoSoDangChon.TenHoSo}\" " +
+              $"({NhapLieu.DinhDangTien(kq.NangCap.TongTien)} ₫). Cần thêm {NhapLieu.DinhDangTien(kq.SoTienThieu)} ₫ – " +
+              "cột Nâng cấp là cấu hình rẻ nhất đáp ứng đủ yêu cầu để khách cân nhắc."
             : null;
 
-        var canThem = kq.DuNganSach ? null : $"Cần thêm {NhapLieu.DinhDangTien(kq.SoTienThieu)} ₫ để có phương án này";
-        Cots[0].DatPhuongAn(kq.ToiThieu, null);
-        Cots[1].DatPhuongAn(kq.KhuyenNghi, canThem);
-        Cots[2].DatPhuongAn(kq.CaoCap, canThem);
-        Cots[1].GhiChuNganSach = $"Ngân sách {NhapLieu.DinhDangTien(nganSach)} ₫";
-        Cots[2].GhiChuNganSach = $"Ngân sách {NhapLieu.DinhDangTien(kq.NganSachCaoCap)} ₫";
-        Cots[0].GhiChuNganSach = "Rẻ nhất đạt yêu cầu";
+        var cotKN = Cots[0];
+        var cotNC = Cots[1];
+        // Khuyến nghị chỉ hiện khi tổng ≤ ngân sách; không có thì báo số tiền cần thêm
+        cotKN.DatPhuongAn(kq.KhuyenNghi,
+            kq.DuNganSach ? null : $"Không có cấu hình nào trong ngân sách. Cần thêm {NhapLieu.DinhDangTien(kq.SoTienThieu)} ₫.");
+        cotNC.DatPhuongAn(kq.NangCap, kq.ThongBaoNangCap);
+        cotKN.GhiChuNganSach = $"Ngân sách {NhapLieu.DinhDangTien(nganSach)} ₫";
+        _nganSachDaDeXuat = nganSach;
         SoSanhVoiKhuyenNghi();
-        CoKetQua = kq.ToiThieu is not null;
+        CoKetQua = kq.KhuyenNghi is not null || kq.NangCap is not null;
     });
 
     /// <summary>Chênh lệch giá và đánh dấu linh kiện khác so với cột Khuyến nghị.</summary>
     private void SoSanhVoiKhuyenNghi()
     {
-        var kn = Cots[1].CauHinh;
-        foreach (var cot in Cots) cot.SoSanhVoi(cot == Cots[1] ? null : kn);
+        var kn = Cots[0].CauHinh;
+        foreach (var cot in Cots) cot.SoSanhVoi(cot == Cots[0] ? null : kn, _nganSachDaDeXuat);
     }
 
     // ================= Đổi linh kiện =================
@@ -157,14 +152,7 @@ public partial class TuVanCauHinhViewModel(
         => navigation.NavigateToAsync<GhepThuCongViewModel>(cot?.CauHinh?.SaoChep());
 }
 
-public partial class PhanMemChon(string ma, string ten) : ObservableObject
-{
-    public string Ma { get; } = ma;
-    public string Ten { get; } = ten;
-    [ObservableProperty] private bool _daChon;
-}
-
-/// <summary>Một cột phương án (Tối thiểu / Khuyến nghị / Cao cấp).</summary>
+/// <summary>Một cột phương án (Khuyến nghị / Nâng cấp).</summary>
 public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucTieu) : ObservableObject
 {
     private static readonly (string Ma, string Ten)[] CacNhom =
@@ -191,6 +179,8 @@ public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucT
     [ObservableProperty] private string? _tenTrangThai;
     [ObservableProperty] private string? _chenhLech;
     [ObservableProperty] private string? _ghiChuNganSach;
+    /// <summary>"Cần thêm X ₫" khi tổng tiền vượt ngân sách khách (hiện nổi bật màu cam).</summary>
+    [ObservableProperty] private string? _canThem;
 
     public void DatPhuongAn(PhuongAn? pa, string? thongBaoKhiTrong)
     {
@@ -231,9 +221,12 @@ public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucT
         }
     }
 
-    public void SoSanhVoi(CauHinh? khuyenNghi)
+    public void SoSanhVoi(CauHinh? khuyenNghi, decimal nganSach)
     {
-        if (!CoDuLieu) { ChenhLech = null; return; }
+        if (!CoDuLieu) { ChenhLech = null; CanThem = null; return; }
+        CanThem = nganSach > 0 && TongTien > nganSach
+            ? $"Vượt ngân sách – cần thêm {NhapLieu.DinhDangTien(TongTien - nganSach)} ₫"
+            : null;
         if (khuyenNghi is null)
         {
             ChenhLech = LaKhuyenNghi ? GhiChuNganSach : null;
@@ -241,7 +234,9 @@ public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucT
             return;
         }
         var chenh = TongTien - khuyenNghi.TinhTongTien();
-        ChenhLech = chenh == 0 ? "Bằng Khuyến nghị" : $"{(chenh > 0 ? "+" : "−")}{NhapLieu.DinhDangTien(Math.Abs(chenh))} ₫ so với Khuyến nghị";
+        var phanTram = khuyenNghi.TinhTongTien() > 0 ? chenh * 100m / khuyenNghi.TinhTongTien() : 0;
+        ChenhLech = chenh == 0 ? "Bằng Khuyến nghị"
+            : $"{(chenh > 0 ? "+" : "−")}{NhapLieu.DinhDangTien(Math.Abs(chenh))} ₫ ({Math.Abs(phanTram):0}%) so với Khuyến nghị";
         foreach (var d in Dongs)
         {
             var maKN = d.MaNhom switch

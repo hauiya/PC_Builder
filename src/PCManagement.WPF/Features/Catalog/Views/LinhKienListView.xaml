@@ -198,15 +198,15 @@
                                   CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
                 </DataGrid.InputBindings>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Mã" Binding="{Binding MaLK}" Width="92"/>
-                    <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="*" MinWidth="220"/>
-                    <DataGridTextColumn Header="Nhóm" Binding="{Binding TenNhom}" Width="100"/>
-                    <DataGridTextColumn Header="Hãng" Binding="{Binding TenHang}" Width="90"/>
-                    <DataGridTextColumn Header="Giá bán" Binding="{Binding GiaBan, Converter={StaticResource TienTe}}" Width="120"/>
-                    <DataGridTextColumn Header="Tồn" Binding="{Binding SoLuongTon}" Width="64"/>
-                    <DataGridTextColumn Header="BH" Binding="{Binding BaoHanhThang, StringFormat='{}{0} th'}" Width="80"/>
-                    <DataGridTemplateColumn Header="Trạng thái" Width="100" CellTemplate="{StaticResource HuyHieuTrangThai}"/>
-                    <DataGridTemplateColumn Header="" Width="112" CellTemplate="{StaticResource ThaoTac}"/>
+                    <DataGridTextColumn Header="Mã" Binding="{Binding MaLK}" Width="Auto"/>
+                    <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
+                    <DataGridTextColumn Header="Nhóm" Binding="{Binding TenNhom}" Width="Auto"/>
+                    <DataGridTextColumn Header="Hãng" Binding="{Binding TenHang}" Width="Auto"/>
+                    <DataGridTextColumn Header="Giá bán" Binding="{Binding GiaBan, Converter={StaticResource TienTe}}" Width="Auto"/>
+                    <DataGridTextColumn Header="Tồn" Binding="{Binding SoLuongTon}" Width="Auto"/>
+                    <DataGridTextColumn Header="BH" Binding="{Binding BaoHanhThang, StringFormat='{}{0} th'}" Width="Auto"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="Auto" CellTemplate="{StaticResource HuyHieuTrangThai}"/>
+                    <DataGridTemplateColumn Header="" Width="Auto" CellTemplate="{StaticResource ThaoTac}"/>
                 </DataGrid.Columns>
             </DataGrid>
 

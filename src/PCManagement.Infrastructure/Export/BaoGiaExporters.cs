@@ -78,7 +78,8 @@ public class QuestPdfBaoGiaExporter : IPdfExporter
                     c.Item().AlignRight().Text("BÁO GIÁ").FontSize(20).Bold().FontColor(MauChinh);
                     c.Item().AlignRight().Text($"Số: {bg.SoBaoGia}");
                     c.Item().AlignRight().Text($"Ngày: {DinhDang.Ngay(bg.NgayBaoGia)}");
-                    c.Item().AlignRight().Text($"Hiệu lực đến: {DinhDang.Ngay(bg.HieuLucDen)}").Bold();
+                    if (bg.BaoHanhDen is { } baoHanh)
+                        c.Item().AlignRight().Text($"Bảo hành đến: {DinhDang.Ngay(baoHanh)}").Bold();
                 });
             });
 
@@ -214,7 +215,8 @@ public class ClosedXmlBaoGiaExporter : IExcelExporter
         ws.Cell("A5").Value = "BÁO GIÁ";
         ws.Cell("A5").Style.Font.SetBold().Font.SetFontSize(18);
         ws.Range("A5:F5").Merge().Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
-        ws.Cell("A6").Value = $"Số: {bg.SoBaoGia}    Ngày: {DinhDang.Ngay(bg.NgayBaoGia)}    Hiệu lực đến: {DinhDang.Ngay(bg.HieuLucDen)}";
+        ws.Cell("A6").Value = $"Số: {bg.SoBaoGia}    Ngày: {DinhDang.Ngay(bg.NgayBaoGia)}" +
+                              (bg.BaoHanhDen is { } baoHanh ? $"    Bảo hành đến: {DinhDang.Ngay(baoHanh)}" : "");
         ws.Range("A6:F6").Merge().Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
 
         var r = 8;

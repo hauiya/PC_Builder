@@ -23,7 +23,9 @@
             </TextBlock>
         </DockPanel>
 
-        <DataGrid ItemsSource="{Binding DongHienThi}" HorizontalScrollBarVisibility="Auto">
+        <!-- File nhập có thể rất nhiều dòng: bật lại ảo hóa dòng cho nhanh -->
+        <DataGrid ItemsSource="{Binding DongHienThi}" HorizontalScrollBarVisibility="Auto"
+                  EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True">
             <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow">
                     <Style.Triggers>
@@ -37,7 +39,7 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="Ghi" Width="60">
+                <DataGridTemplateColumn Header="Ghi" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="{x:Type vm:DongXemTruocViewModel}">
                             <CheckBox IsChecked="{Binding DuocChon, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CoTheGhi}"
@@ -45,8 +47,8 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Dòng" Binding="{Binding SoDong}" Width="74"/>
-                <DataGridTemplateColumn Header="Loại" Width="120">
+                <DataGridTextColumn Header="Dòng" Binding="{Binding SoDong}" Width="Auto"/>
+                <DataGridTemplateColumn Header="Loại" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="{x:Type vm:DongXemTruocViewModel}">
                             <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="#ECEEF2" HorizontalAlignment="Left">
@@ -66,13 +68,13 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="*" MinWidth="240"/>
-                <DataGridTextColumn Header="Nhóm · Hãng" Binding="{Binding NhomHang}" Width="170"/>
-                <DataGridTextColumn Header="Giá nhập cũ" Binding="{Binding GiaNhapCu, Converter={StaticResource TienTe}}" Width="120"/>
-                <DataGridTextColumn Header="Giá nhập mới" Binding="{Binding GiaNhapMoi, Converter={StaticResource TienTe}}" Width="120"/>
-                <DataGridTextColumn Header="Giá bán cũ" Binding="{Binding GiaBanCu, Converter={StaticResource TienTe}}" Width="120"/>
-                <DataGridTextColumn Header="Giá bán mới" Binding="{Binding GiaBanMoi, Converter={StaticResource TienTe}}" Width="120"/>
-                <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="260"/>
+                <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
+                <DataGridTextColumn Header="Nhóm · Hãng" Binding="{Binding NhomHang}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá nhập cũ" Binding="{Binding GiaNhapCu, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá nhập mới" Binding="{Binding GiaNhapMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá bán cũ" Binding="{Binding GiaBanCu, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá bán mới" Binding="{Binding GiaBanMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="Auto"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

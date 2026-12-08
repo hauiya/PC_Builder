@@ -15,6 +15,8 @@ namespace PCManagement.Application.Recommendation.Services;
 /// <item>Với mỗi cặp, chọn phần còn lại RẺ NHẤT mà vẫn tương thích (mainboard → RAM → SSD → tản → case → nguồn).</item>
 /// <item>Chấm điểm = điểm CPU × tỷ trọng CPU + điểm VGA × tỷ trọng VGA (nghẽn cổ chai bị trừ 10%), giữ cặp điểm cao nhất ≤ ngân sách.</item>
 /// <item>Còn dư tiền thì nâng dần các nhóm còn lại theo mức ưu tiên, trong hạn mức phân bổ của nhóm.</item>
+/// <item>Vẫn còn dư thì "lấp đầy": nâng tiếp mọi nhóm (kể cả CPU/VGA) theo ưu tiên để tổng tiền sát ngân sách nhất
+/// (mỗi lượt một nhóm chỉ được dùng tối đa một nửa tiền dư để không dồn hết vào một linh kiện).</item>
 /// </list>
 /// </summary>
 public sealed class BoChonLinhKien
@@ -155,6 +157,61 @@ public sealed class BoChonLinhKien
         }
     }
 
+    /// <summary>
+    /// Lấp đầy ngân sách: sau khi nâng theo hạn mức, nếu còn dư thì nâng tiếp các nhóm theo mức ưu tiên
+    /// (CPU, VGA cũng được nâng) để tổng tiền sát ngân sách. Không bao giờ vượt ngân sách,
+    /// không làm giảm điểm hiệu năng, luôn tương thích và đạt yêu cầu tối thiểu.
+    /// </summary>
+    private void LapDay(CauHinh ch, decimal nganSach)
+    {
+        var cacNhom = NhomNangCap.Append(MaNhomLinhKien.CPU).Append(MaNhomLinhKien.VGA)
+            .OrderByDescending(n => _yc.UuTien.GetValueOrDefault(n))
+            .ThenBy(n => n is MaNhomLinhKien.CPU or MaNhomLinhKien.VGA ? 0 : 1)
+            .ToList();
+
+        const int SoVong = 6;
+        for (var vong = 0; vong < SoVong; vong++)
+        {
+            var coDoi = false;
+            foreach (var nhom in cacNhom)
+            {
+                var du = nganSach - ch.TinhTongTien();
+                if (du <= 0) return;
+                if (nhom == MaNhomLinhKien.VGA && ch.VGA is null) continue;          // máy dùng iGPU: không tự thêm VGA
+                if (nhom == MaNhomLinhKien.TanNhiet && ch.TanNhiet is null) continue; // CPU kèm tản
+
+                // Các vòng đầu: một nhóm chỉ lấy tối đa nửa số tiền dư; vòng cuối: được dùng hết
+                var duocDung = vong < SoVong - 1 ? du / 2 : du;
+                var soLuong = SoLuongNhom(ch, nhom);
+                var hienTai = GiaNhom(ch, nhom);
+                var diemHienTai = Diem(ch);
+
+                var ungVien = (_ungVien.TryGetValue(nhom, out var ds) ? ds : [])
+                    .Where(l => l.GiaBan * soLuong > hienTai && l.GiaBan * soLuong <= hienTai + duocDung)
+                    .OrderByDescending(l => l.GiaBan);
+
+                foreach (var lk in ungVien)
+                {
+                    var thu = ch.SaoChep();
+                    DatNhom(thu, nhom, lk);
+                    if (thu.CPU is { KemTanNhiet: false } && thu.TanNhiet is null) continue;
+                    if (thu.TinhTongTien() > nganSach || !HopLe(thu, nhom) || !DatYeuCau(thu)) continue;
+                    if (thu.CPU!.DiemHieuNang < _yc.DiemCPUToiThieu) continue;
+                    if (Diem(thu) < diemHienTai) continue;
+                    DatNhom(ch, nhom, lk);
+                    coDoi = true;
+                    break;
+                }
+            }
+            if (!coDoi && vong >= 1) return;
+        }
+    }
+
+    /// <summary>Hai cấu hình có đúng cùng các linh kiện (cùng số lượng) không.</summary>
+    public static bool GiongNhau(CauHinh a, CauHinh b)
+        => a.TatCaLinhKien().Select(l => l.MaLK).OrderBy(m => m)
+            .SequenceEqual(b.TatCaLinhKien().Select(l => l.MaLK).OrderBy(m => m));
+
     private static int SoLuongNhom(CauHinh ch, string nhom) => nhom switch
     {
         MaNhomLinhKien.RAM => Math.Max(1, ch.RAMs.Count),
@@ -164,6 +221,8 @@ public sealed class BoChonLinhKien
 
     private static decimal GiaNhom(CauHinh ch, string nhom) => nhom switch
     {
+        MaNhomLinhKien.CPU => ch.CPU?.GiaBan ?? 0,
+        MaNhomLinhKien.VGA => ch.VGA?.GiaBan ?? 0,
         MaNhomLinhKien.RAM => ch.RAMs.Sum(r => r.GiaBan),
         MaNhomLinhKien.OCung => ch.OCungs.Sum(o => o.GiaBan),
         MaNhomLinhKien.Mainboard => ch.Mainboard?.GiaBan ?? 0,
@@ -196,14 +255,15 @@ public sealed class BoChonLinhKien
 
     // ======================= Kết quả =======================
 
-    private PhuongAn TaoPhuongAn(CauHinh ch, MucCauHinh muc, decimal nganSach)
+    /// <summary>Đóng gói cấu hình thành phương án: gán mức, ngân sách, kiểm tra tương thích và chấm điểm.</summary>
+    public PhuongAn TaoPhuongAn(CauHinh ch, MucCauHinh muc, decimal nganSach)
     {
         ch.Muc = muc;
         ch.NganSach = nganSach;
         return new PhuongAn { Muc = muc, CauHinh = ch, KetQuaKiemTra = _engine.KiemTra(ch, _bc), TongDiem = Diem(ch) };
     }
 
-    /// <summary>Cấu hình RẺ NHẤT đáp ứng đủ yêu cầu tối thiểu (mức Tối thiểu). null nếu kho không đủ linh kiện.</summary>
+    /// <summary>Cấu hình RẺ NHẤT đáp ứng đủ yêu cầu tối thiểu (dùng để biết ngân sách có đủ không). null nếu kho không đủ linh kiện.</summary>
     public PhuongAn? TimReNhat()
     {
         CauHinh? tot = null;
@@ -215,7 +275,7 @@ public sealed class BoChonLinhKien
         return tot is null ? null : TaoPhuongAn(tot, MucCauHinh.ToiThieu, tot.TinhTongTien());
     }
 
-    /// <summary>Cấu hình điểm cao nhất trong ngân sách, rồi nâng cấp phần còn lại bằng tiền dư.</summary>
+    /// <summary>Cấu hình điểm cao nhất trong ngân sách, rồi nâng cấp phần còn lại bằng tiền dư cho sát ngân sách.</summary>
     public PhuongAn? TimTotNhat(decimal nganSach, MucCauHinh muc)
     {
         CauHinh? tot = null;
@@ -236,6 +296,7 @@ public sealed class BoChonLinhKien
         if (tot is null) return null;
 
         NangCap(tot, nganSach);
+        LapDay(tot, nganSach);
         return TaoPhuongAn(tot, muc, nganSach);
     }
 }

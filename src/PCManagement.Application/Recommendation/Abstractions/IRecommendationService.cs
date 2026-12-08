@@ -6,7 +6,7 @@ namespace PCManagement.Application.Recommendation.Abstractions;
 /// <summary>Hợp đồng module Đề xuất (REC).</summary>
 public interface IRecommendationService
 {
-    /// <summary>Đề xuất 3 mức Tối thiểu / Khuyến nghị / Cao cấp, hoặc báo số tiền còn thiếu.</summary>
+    /// <summary>Đề xuất 2 phương án Khuyến nghị (≤ ngân sách) / Nâng cấp (+20–30%), hoặc báo số tiền còn thiếu.</summary>
     Task<KetQuaDeXuat> DeXuatAsync(YeuCauDeXuat yeuCau, CancellationToken ct = default);
 
     /// <summary>

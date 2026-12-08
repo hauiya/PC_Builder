@@ -5,11 +5,19 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Quotation.ViewModels"
              xmlns:dto="clr-namespace:PCManagement.Application.Catalog.Dtos;assembly=PCManagement.Application"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:BaoGiaEditViewModel}"
              d:DesignWidth="1300" d:DesignHeight="800">
     <UserControl.Resources>
         <Style x:Key="DongTong" TargetType="DockPanel">
             <Setter Property="Margin" Value="0,3"/>
+        </Style>
+        <!-- Dòng báo lỗi đỏ dưới ô nhập -->
+        <Style x:Key="ChuLoiO" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource BrushLoi}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
         </Style>
     </UserControl.Resources>
     <DockPanel>
@@ -80,13 +88,41 @@
                     <StackPanel IsEnabled="{Binding SuaDuoc}">
                         <TextBlock Text="Khách hàng" Style="{StaticResource TieuDeMuc}"/>
                         <TextBlock Text="Số điện thoại" Style="{StaticResource NhanO}"/>
-                        <TextBox Text="{Binding SoDienThoai, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Số điện thoại khách"/>
+                        <!-- Chỉ nhận chữ số, tối đa 10 số; sai thì viền đỏ + dòng báo lỗi -->
+                        <TextBox Text="{Binding SoDienThoai, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Số điện thoại khách"
+                                 c:ChiNhapSo.BatBuoc="True" MaxLength="10">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LoiSoDienThoai, Converter={StaticResource NullToVisibility}}" Value="Visible">
+                                            <Setter Property="BorderBrush" Value="{StaticResource BrushLoi}"/>
+                                            <Setter Property="BorderThickness" Value="2"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                        <TextBlock Text="{Binding LoiSoDienThoai}" Style="{StaticResource ChuLoiO}"
+                                   Visibility="{Binding LoiSoDienThoai, Converter={StaticResource NullToVisibility}}"/>
                         <TextBlock Text="{Binding GoiYKhach}" Style="{StaticResource ChuPhu}" FontSize="11" Foreground="{StaticResource BrushChinh}"
                                    Visibility="{Binding GoiYKhach, Converter={StaticResource NullToVisibility}}"/>
                         <TextBlock Text="Họ tên *" Style="{StaticResource NhanO}"/>
                         <TextBox Text="{Binding TenKhachHang, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên khách hàng"/>
                         <TextBlock Text="Email" Style="{StaticResource NhanO}"/>
-                        <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Email khách">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LoiEmail, Converter={StaticResource NullToVisibility}}" Value="Visible">
+                                            <Setter Property="BorderBrush" Value="{StaticResource BrushLoi}"/>
+                                            <Setter Property="BorderThickness" Value="2"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                        <TextBlock Text="{Binding LoiEmail}" Style="{StaticResource ChuLoiO}"
+                                   Visibility="{Binding LoiEmail, Converter={StaticResource NullToVisibility}}"/>
                         <TextBlock Text="Địa chỉ" Style="{StaticResource NhanO}"/>
                         <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}"/>
 
@@ -102,8 +138,10 @@
                                 <DatePicker SelectedDate="{Binding NgayBaoGia}" MinHeight="34" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Hiệu lực đến" Style="{StaticResource NhanO}"/>
-                                <DatePicker SelectedDate="{Binding HieuLucDen}" MinHeight="34" VerticalContentAlignment="Center"/>
+                                <!-- Để trống, nhân viên tự chọn ngày -->
+                                <TextBlock Text="Bảo hành đến" Style="{StaticResource NhanO}"/>
+                                <DatePicker SelectedDate="{Binding BaoHanhDen}" MinHeight="34" VerticalContentAlignment="Center"
+                                            AutomationProperties.Name="Bảo hành đến"/>
                             </StackPanel>
                         </Grid>
                         <Grid>
@@ -198,7 +236,7 @@
                 <!-- Bảng dòng -->
                 <DataGrid ItemsSource="{Binding Dongs}" HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Ảnh" Width="56">
+                        <DataGridTemplateColumn Header="Ảnh" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="{x:Type vm:DongBaoGiaViewModel}">
                                     <Grid Height="32" Width="40">
@@ -208,9 +246,9 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Linh kiện" Binding="{Binding TenLK}" Width="*" MinWidth="220"/>
-                        <DataGridTextColumn Header="BH (th)" Binding="{Binding BaoHanhThang}" Width="70"/>
-                        <DataGridTemplateColumn Header="Số lượng" Width="90">
+                        <DataGridTextColumn Header="Linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
+                        <DataGridTextColumn Header="BH (th)" Binding="{Binding BaoHanhThang}" Width="Auto"/>
+                        <DataGridTemplateColumn Header="Số lượng" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="{x:Type vm:DongBaoGiaViewModel}">
                                     <TextBox Text="{Binding SoLuong, UpdateSourceTrigger=PropertyChanged}" MinHeight="28" Padding="6,2"
@@ -219,9 +257,9 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Đơn giá" Binding="{Binding DonGia, Converter={StaticResource TienTe}}" Width="120"/>
-                        <DataGridTextColumn Header="Thành tiền" Binding="{Binding ThanhTien, Converter={StaticResource TienTe}}" Width="130"/>
-                        <DataGridTemplateColumn Header="" Width="44">
+                        <DataGridTextColumn Header="Đơn giá" Binding="{Binding DonGia, Converter={StaticResource TienTe}}" Width="Auto"/>
+                        <DataGridTextColumn Header="Thành tiền" Binding="{Binding ThanhTien, Converter={StaticResource TienTe}}" Width="Auto"/>
+                        <DataGridTemplateColumn Header="" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="{x:Type vm:DongBaoGiaViewModel}">
                                     <Button Style="{StaticResource NutIcon}" Content="&#xE74D;" ToolTip="Xóa dòng" Command="{Binding XoaCommand}"

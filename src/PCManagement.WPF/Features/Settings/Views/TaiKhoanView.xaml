@@ -65,10 +65,10 @@
                                Style="{StaticResource ChuPhu}" Margin="0,0,0,10"/>
                     <DataGrid ItemsSource="{Binding NguoiDungs}" MaxHeight="300">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã" Binding="{Binding MaND}" Width="80"/>
-                            <DataGridTextColumn Header="Tên đăng nhập" Binding="{Binding TenDangNhap}" Width="150"/>
-                            <DataGridTextColumn Header="Họ tên" Binding="{Binding HoTen}" Width="*"/>
-                            <DataGridTemplateColumn Header="Vai trò" Width="130">
+                            <DataGridTextColumn Header="Mã" Binding="{Binding MaND}" Width="Auto"/>
+                            <DataGridTextColumn Header="Tên đăng nhập" Binding="{Binding TenDangNhap}" Width="Auto"/>
+                            <DataGridTextColumn Header="Họ tên" Binding="{Binding HoTen}" Width="Auto"/>
+                            <DataGridTemplateColumn Header="Vai trò" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dto:NguoiDungDto}">
                                         <TextBlock x:Name="vt" Text="Nhân viên"/>
@@ -80,7 +80,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Trạng thái" Width="110">
+                            <DataGridTemplateColumn Header="Trạng thái" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dto:NguoiDungDto}">
                                         <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="#E3F4EA" HorizontalAlignment="Left">
@@ -95,7 +95,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="" Width="230">
+                            <DataGridTemplateColumn Header="" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dto:NguoiDungDto}">
                                         <StackPanel Orientation="Horizontal">

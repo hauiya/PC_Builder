@@ -82,7 +82,7 @@ public class BaoGiaService(
         var bg = new BaoGia
         {
             MaBG = dto.MaBG, SoBaoGia = dto.SoBaoGia, MaND = nguoiDung.MaND, MaHoSo = dto.MaHoSo, MucCauHinh = dto.MucCauHinh,
-            NgayBaoGia = dto.NgayBaoGia, HieuLucDen = dto.HieuLucDen.Date, ChietKhau = dto.ChietKhau, ThueVAT = dto.ThueVAT,
+            NgayBaoGia = dto.NgayBaoGia, HieuLucDen = dto.HieuLucDen.Date, BaoHanhDen = dto.BaoHanhDen?.Date, ChietKhau = dto.ChietKhau, ThueVAT = dto.ThueVAT,
             TrangThai = dto.TrangThai, GhiChu = string.IsNullOrWhiteSpace(dto.GhiChu) ? null : dto.GhiChu.Trim(),
             ChiTietBaoGias = dto.Dong.GroupBy(d => d.MaLK).Select(g => new ChiTietBaoGia
             {
@@ -98,10 +98,10 @@ public class BaoGiaService(
     {
         if (string.IsNullOrWhiteSpace(dto.TenKhachHang)) throw new ValidationException("Chưa nhập tên khách hàng.");
         if (dto.TenKhachHang.Trim().Length > 100) throw new ValidationException("Tên khách hàng tối đa 100 ký tự.");
-        if (dto.SoDienThoai is { Length: > 0 } sdt && !sdt.Trim().All(c => char.IsDigit(c) || c is '+' or ' ' or '.'))
-            throw new ValidationException("Số điện thoại chỉ gồm chữ số.");
-        if (dto.SoDienThoai?.Trim().Length > 15) throw new ValidationException("Số điện thoại tối đa 15 ký tự.");
-        if (dto.Email is { Length: > 0 } email && !email.Contains('@')) throw new ValidationException("Email không hợp lệ.");
+        if (!string.IsNullOrWhiteSpace(dto.SoDienThoai) && !KiemTraLienHe.SoDienThoaiHopLe(dto.SoDienThoai))
+            throw new ValidationException(KiemTraLienHe.LoiSoDienThoai);
+        if (!string.IsNullOrWhiteSpace(dto.Email) && !KiemTraLienHe.EmailHopLe(dto.Email))
+            throw new ValidationException(KiemTraLienHe.LoiEmail);
         if (dto.Dong.Count == 0) throw new ValidationException("Báo giá chưa có linh kiện nào.");
         if (dto.Dong.Any(d => d.SoLuong <= 0)) throw new ValidationException("Số lượng mỗi dòng phải lớn hơn 0.");
         if (dto.Dong.Any(d => d.DonGia < 0)) throw new ValidationException("Đơn giá không được âm.");
@@ -109,6 +109,7 @@ public class BaoGiaService(
         if (dto.ChietKhau > dto.TamTinh) throw new ValidationException("Chiết khấu lớn hơn tổng tiền hàng.");
         if (dto.ThueVAT is < 0 or > 100) throw new ValidationException("VAT phải từ 0 đến 100%.");
         if (dto.HieuLucDen.Date < dto.NgayBaoGia.Date) throw new ValidationException("Ngày hiệu lực phải sau ngày báo giá.");
+        if (dto.BaoHanhDen is { } bh && bh.Date < dto.NgayBaoGia.Date) throw new ValidationException("Ngày \"Bảo hành đến\" phải từ ngày báo giá trở đi.");
     }
 
     public async Task<BaoGiaDto?> LayAsync(string maBG, CancellationToken ct = default)
@@ -121,7 +122,7 @@ public class BaoGiaService(
     {
         MaBG = bg.MaBG, SoBaoGia = bg.SoBaoGia.Trim(), MaKH = bg.MaKH, TenKhachHang = bg.KhachHang?.HoTen ?? "",
         SoDienThoai = bg.KhachHang?.SoDienThoai, Email = bg.KhachHang?.Email, DiaChi = bg.KhachHang?.DiaChi,
-        MaHoSo = bg.MaHoSo, MucCauHinh = bg.MucCauHinh, NgayBaoGia = bg.NgayBaoGia, HieuLucDen = bg.HieuLucDen,
+        MaHoSo = bg.MaHoSo, MucCauHinh = bg.MucCauHinh, NgayBaoGia = bg.NgayBaoGia, HieuLucDen = bg.HieuLucDen, BaoHanhDen = bg.BaoHanhDen,
         ChietKhau = bg.ChietKhau, ThueVAT = bg.ThueVAT, TrangThai = bg.TrangThai, GhiChu = bg.GhiChu, NguoiLap = bg.NguoiDung?.HoTen,
         // CSDL trả chi tiết theo khóa (mã linh kiện) → sắp lại theo thứ tự nhóm cho dễ đọc
         Dong = bg.ChiTietBaoGias.OrderBy(c => ThuTuNhom(c.LinhKien?.MaNhom)).ThenBy(c => c.TenLKLuuLai).Select(c => new DongBaoGiaDto

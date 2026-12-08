@@ -14,6 +14,8 @@ public class BaoGia
     public MucCauHinh? MucCauHinh { get; set; }
     public DateTime NgayBaoGia { get; set; } = DateTime.Now;
     public DateTime HieuLucDen { get; set; }
+    /// <summary>Ngày hết bảo hành – nhân viên tự nhập trên báo giá, có thể để trống.</summary>
+    public DateTime? BaoHanhDen { get; set; }
     public decimal ChietKhau { get; set; }
     /// <summary>Phần trăm VAT.</summary>
     public decimal ThueVAT { get; set; }

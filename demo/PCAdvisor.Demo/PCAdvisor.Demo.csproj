@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    BẢN CHẠY THỬ (demo) – KHÔNG nằm trong PCManagement.sln, không sửa gì project chính.
+    Dùng lại toàn bộ giao diện + chức năng của PCManagement.WPF, chỉ thay phần lưu trữ:
+    SQL Server → EF Core InMemory + file XML (DuLieu\PCAdvisor_DuLieu.xml cạnh file exe).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>PCAdvisor_Demo</AssemblyName>
+    <RootNamespace>PCAdvisor.Demo</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>PC Advisor – bản chạy thử (không cần SQL Server)</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PCManagement.WPF\PCManagement.WPF.csproj" />
+  </ItemGroup>
+</Project>

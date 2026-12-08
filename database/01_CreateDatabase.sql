@@ -691,3 +691,74 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261208080830_ChoPhepSocketTrong'
+)
+BEGIN
+    DECLARE @var0 sysname;
+    SELECT @var0 = [d].[name]
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[Mainboard]') AND [c].[name] = N'MaSocket');
+    IF @var0 IS NOT NULL EXEC(N'ALTER TABLE [Mainboard] DROP CONSTRAINT [' + @var0 + '];');
+    ALTER TABLE [Mainboard] ALTER COLUMN [MaSocket] nvarchar(20) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261208080830_ChoPhepSocketTrong'
+)
+BEGIN
+    DECLARE @var1 sysname;
+    SELECT @var1 = [d].[name]
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[CPU]') AND [c].[name] = N'MaSocket');
+    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [CPU] DROP CONSTRAINT [' + @var1 + '];');
+    ALTER TABLE [CPU] ALTER COLUMN [MaSocket] nvarchar(20) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261208080830_ChoPhepSocketTrong'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261208080830_ChoPhepSocketTrong', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261208161352_ThemBaoHanhDen'
+)
+BEGIN
+    ALTER TABLE [BaoGia] ADD [BaoHanhDen] date NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261208161352_ThemBaoHanhDen'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261208161352_ThemBaoHanhDen', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+

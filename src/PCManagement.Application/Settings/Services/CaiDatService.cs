@@ -37,7 +37,7 @@ public class CaiDatService(IRepository<CaiDat> repo, IImageStorage anh) : ICaiDa
     public async Task LuuAsync(CaiDatCuaHangDto dto, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(dto.TenCuaHang)) throw new ValidationException("Chưa nhập tên cửa hàng.");
-        if (dto.TyLeCaoCap is < 0 or > 200) throw new ValidationException("Tỷ lệ mức Cao cấp phải từ 0 đến 200%.");
+        if (dto.TyLeCaoCap is < 20 or > 30) throw new ValidationException("Mức Nâng cấp đắt hơn Khuyến nghị phải từ 20 đến 30%.");
         if (dto.HeSoDuPhongNguon is < 1 or > 3) throw new ValidationException("Hệ số dự phòng nguồn phải từ 1 đến 3.");
         if (dto.ThueVAT is < 0 or > 100) throw new ValidationException("Thuế VAT phải từ 0 đến 100%.");
         if (dto.HieuLucBaoGiaNgay is < 1 or > 365) throw new ValidationException("Hiệu lực báo giá phải từ 1 đến 365 ngày.");

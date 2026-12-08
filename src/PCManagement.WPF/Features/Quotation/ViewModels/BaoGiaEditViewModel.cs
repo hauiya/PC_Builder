@@ -8,6 +8,7 @@ using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Application.Quotation.Dtos;
+using PCManagement.Application.Quotation.Services;
 using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Domain.Enums;
 using PCManagement.WPF.Common;
@@ -49,9 +50,16 @@ public partial class BaoGiaEditViewModel(
     [ObservableProperty] private string _tenKhachHang = "";
     [ObservableProperty] private string? _soDienThoai;
     [ObservableProperty] private string? _email;
+    /// <summary>Lỗi ô SĐT (null = hợp lệ) – View tô viền đỏ và hiện dòng này dưới ô.</summary>
+    [ObservableProperty] private string? _loiSoDienThoai;
+    /// <summary>Lỗi ô Email (null = hợp lệ).</summary>
+    [ObservableProperty] private string? _loiEmail;
     [ObservableProperty] private string? _diaChi;
     [ObservableProperty] private DateTime? _ngayBaoGia = DateTime.Today;
-    [ObservableProperty] private DateTime? _hieuLucDen = DateTime.Today.AddDays(7);
+    /// <summary>Hiệu lực báo giá: lấy tự động theo Cài đặt, không hiện trên form.</summary>
+    private DateTime _hieuLucDen = DateTime.Today.AddDays(7);
+    /// <summary>Bảo hành đến: để trống cho nhân viên tự nhập.</summary>
+    [ObservableProperty] private DateTime? _baoHanhDen;
     [ObservableProperty] private string _chietKhau = "0";
     [ObservableProperty] private string _thueVAT = "10";
     [ObservableProperty] private string? _ghiChu;
@@ -103,7 +111,10 @@ public partial class BaoGiaEditViewModel(
         Email = dto.Email;
         DiaChi = dto.DiaChi;
         NgayBaoGia = dto.NgayBaoGia.Date;
-        HieuLucDen = dto.HieuLucDen.Date;
+        _hieuLucDen = dto.HieuLucDen.Date;
+        BaoHanhDen = dto.BaoHanhDen?.Date;
+        LoiSoDienThoai = null;
+        LoiEmail = null;
         ChietKhau = NhapLieu.DinhDangTien(dto.ChietKhau);
         ThueVAT = dto.ThueVAT.ToString("0.##", CultureInfo.InvariantCulture);
         GhiChu = dto.GhiChu;
@@ -133,23 +144,36 @@ public partial class BaoGiaEditViewModel(
     partial void OnSoDienThoaiChanged(string? value)
     {
         if (_dangNap) return;
+        LoiSoDienThoai = KiemTraSoDienThoai(value);
         _ctsSdt?.Cancel();
         var cts = _ctsSdt = new CancellationTokenSource();
         _ = TimKhachAsync(value, cts.Token);
     }
+
+    partial void OnEmailChanged(string? value)
+    {
+        if (_dangNap) return;
+        LoiEmail = KiemTraEmail(value);
+    }
+
+    private static string? KiemTraSoDienThoai(string? sdt)
+        => string.IsNullOrEmpty(sdt) || KiemTraLienHe.SoDienThoaiHopLe(sdt) ? null : KiemTraLienHe.LoiSoDienThoai;
+
+    private static string? KiemTraEmail(string? email)
+        => string.IsNullOrWhiteSpace(email) || KiemTraLienHe.EmailHopLe(email) ? null : KiemTraLienHe.LoiEmail;
 
     private async Task TimKhachAsync(string? sdt, CancellationToken ct)
     {
         try
         {
             await Task.Delay(400, ct);
-            if (string.IsNullOrWhiteSpace(sdt) || sdt.Trim().Length < 9) { GoiYKhach = null; return; }
+            if (!KiemTraLienHe.SoDienThoaiHopLe(sdt)) { GoiYKhach = null; return; }
             var kh = await baoGiaService.TimKhachHangAsync(sdt, ct);
             if (kh is null) { GoiYKhach = null; return; }
             if (string.IsNullOrWhiteSpace(TenKhachHang))
             {
                 TenKhachHang = kh.HoTen;
-                Email ??= kh.Email;
+                if (string.IsNullOrWhiteSpace(Email)) Email = kh.Email;
                 DiaChi ??= kh.DiaChi;
                 GoiYKhach = $"Khách cũ ({kh.MaKH}) – đã điền sẵn thông tin.";
             }
@@ -192,7 +216,12 @@ public partial class BaoGiaEditViewModel(
     {
         var loi = Dongs.FirstOrDefault(d => d.SoLuongSo <= 0);
         if (loi is not null) throw new ValidationException($"Số lượng của \"{loi.TenLK}\" phải là số nguyên lớn hơn 0.");
-        if (NgayBaoGia is null || HieuLucDen is null) throw new ValidationException("Chưa chọn ngày báo giá / ngày hiệu lực.");
+        if (NgayBaoGia is null) throw new ValidationException("Chưa chọn ngày báo giá.");
+        // SĐT / email sai thì không cho lưu hay xuất file (ô tương ứng đang viền đỏ)
+        LoiSoDienThoai = KiemTraSoDienThoai(SoDienThoai);
+        LoiEmail = KiemTraEmail(Email);
+        if (LoiSoDienThoai is not null) throw new ValidationException(LoiSoDienThoai);
+        if (LoiEmail is not null) throw new ValidationException(LoiEmail);
         if (!decimal.TryParse(ThueVAT?.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var vat))
             throw new ValidationException("VAT phải là số (ví dụ 10).");
 
@@ -201,7 +230,7 @@ public partial class BaoGiaEditViewModel(
         {
             MaBG = MaBG, SoBaoGia = SoBaoGia, MaKH = _goc.MaKH, TenKhachHang = TenKhachHang, SoDienThoai = SoDienThoai,
             Email = Email, DiaChi = DiaChi, MaHoSo = _goc.MaHoSo, MucCauHinh = _goc.MucCauHinh, NgayBaoGia = ngay,
-            HieuLucDen = HieuLucDen.Value, ChietKhau = NhapLieu.DocTienTuyChon(ChietKhau) ?? 0, ThueVAT = vat, TrangThai = TrangThai,
+            HieuLucDen = _hieuLucDen < NgayBaoGia.Value.Date ? NgayBaoGia.Value.Date : _hieuLucDen, BaoHanhDen = BaoHanhDen?.Date, ChietKhau = NhapLieu.DocTienTuyChon(ChietKhau) ?? 0, ThueVAT = vat, TrangThai = TrangThai,
             GhiChu = GhiChu, NguoiLap = _goc.NguoiLap, Dong = Dongs.Select(d => d.SangDto()).ToList(),
         };
     }

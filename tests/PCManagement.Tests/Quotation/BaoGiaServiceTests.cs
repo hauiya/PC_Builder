@@ -166,6 +166,66 @@ public class BaoGiaServiceTests
         Assert.Contains(chuaChu, ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("090123456", null, "10 chữ số")]          // 9 số
+    [InlineData("09012345678", null, "10 chữ số")]        // 11 số
+    [InlineData("0901 234 56", null, "10 chữ số")]        // có dấu cách
+    [InlineData("+840901234", null, "10 chữ số")]
+    [InlineData("0901234567", "an@yahoo.com", "Email chưa đúng định dạng")]
+    [InlineData("0901234567", "an@gmail", "Email chưa đúng định dạng")]
+    [InlineData("0901234567", "an gmail.com", "Email chưa đúng định dạng")]
+    public async Task Luu_SdtHoacEmailSai_BaoLoi(string sdt, string? email, string chuaChu)
+    {
+        var (sv, lk, _) = await TaoAsync();
+        var bg = await BaoGiaMauAsync(sv, lk, sdt);
+        bg.Email = email;
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => sv.LuuAsync(bg));
+        Assert.Contains(chuaChu, ex.Message);
+    }
+
+    [Theory]
+    [InlineData("an.nguyen@gmail.com")]
+    [InlineData("An.Nguyen@Gmail.com")]
+    [InlineData(null)]
+    public async Task Luu_SdtMuoiSo_EmailGmail_HopLe(string? email)
+    {
+        var (sv, lk, _) = await TaoAsync();
+        var bg = await BaoGiaMauAsync(sv, lk, "0987654321");
+        bg.Email = email;
+
+        var ma = await sv.LuuAsync(bg);
+
+        Assert.Equal(email, (await sv.LayAsync(ma))!.Email);
+    }
+
+    [Fact]
+    public async Task BaoHanhDen_MacDinhTrong_LuuVaDocLaiDung()
+    {
+        var (sv, lk, _) = await TaoAsync();
+        var bg = await BaoGiaMauAsync(sv, lk);
+        Assert.Null(bg.BaoHanhDen);
+
+        var ma = await sv.LuuAsync(bg);
+        Assert.Null((await sv.LayAsync(ma))!.BaoHanhDen);
+
+        var sua = (await sv.LayAsync(ma))!;
+        sua.BaoHanhDen = DateTime.Today.AddMonths(36);
+        await sv.LuuAsync(sua);
+        Assert.Equal(DateTime.Today.AddMonths(36), (await sv.LayAsync(ma))!.BaoHanhDen);
+    }
+
+    [Fact]
+    public async Task BaoHanhDen_TruocNgayBaoGia_BaoLoi()
+    {
+        var (sv, lk, _) = await TaoAsync();
+        var bg = await BaoGiaMauAsync(sv, lk);
+        bg.BaoHanhDen = DateTime.Today.AddDays(-1);
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => sv.LuuAsync(bg));
+        Assert.Contains("Bảo hành đến", ex.Message);
+    }
+
     [Fact]
     public async Task Luu_KhongCoDong_BaoLoi()
     {

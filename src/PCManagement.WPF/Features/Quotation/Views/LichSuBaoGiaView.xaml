@@ -54,14 +54,14 @@
                                   CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
                 </DataGrid.InputBindings>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Số báo giá" Binding="{Binding SoBaoGia}" Width="150"/>
-                    <DataGridTextColumn Header="Ngày" Binding="{Binding NgayBaoGia, StringFormat='dd/MM/yyyy HH:mm'}" Width="150"/>
-                    <DataGridTextColumn Header="Khách hàng" Binding="{Binding TenKhachHang}" Width="*" MinWidth="180"/>
-                    <DataGridTextColumn Header="SĐT" Binding="{Binding SoDienThoai}" Width="120"/>
-                    <DataGridTextColumn Header="Phương án" Binding="{Binding PhuongAn}" Width="110"/>
-                    <DataGridTextColumn Header="Số món" Binding="{Binding SoDong}" Width="70"/>
-                    <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TongTien, Converter={StaticResource TienTe}}" Width="130"/>
-                    <DataGridTemplateColumn Header="Trạng thái" Width="150">
+                    <DataGridTextColumn Header="Số báo giá" Binding="{Binding SoBaoGia}" Width="Auto"/>
+                    <DataGridTextColumn Header="Ngày" Binding="{Binding NgayBaoGia, StringFormat='dd/MM/yyyy HH:mm'}" Width="Auto"/>
+                    <DataGridTextColumn Header="Khách hàng" Binding="{Binding TenKhachHang}" Width="Auto"/>
+                    <DataGridTextColumn Header="SĐT" Binding="{Binding SoDienThoai}" Width="Auto"/>
+                    <DataGridTextColumn Header="Phương án" Binding="{Binding PhuongAn}" Width="Auto"/>
+                    <DataGridTextColumn Header="Số món" Binding="{Binding SoDong}" Width="Auto"/>
+                    <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TongTien, Converter={StaticResource TienTe}}" Width="Auto"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="Auto">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate DataType="{x:Type vm:BaoGiaDong}">
                                 <StackPanel Orientation="Horizontal">
@@ -87,7 +87,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="" Width="150">
+                    <DataGridTemplateColumn Header="" Width="Auto">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate DataType="{x:Type vm:BaoGiaDong}">
                                 <StackPanel Orientation="Horizontal">

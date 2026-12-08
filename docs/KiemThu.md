@@ -11,7 +11,7 @@ Test chạy trên EF Core InMemory (`TestData/InMemoryDb.cs`), **không cần SQ
 | Compatibility | `QuyTacTests` | 37 | R1–R9: socket, chipset↔CPU, RAM DDR, khe RAM, công suất PSU, chiều dài VGA, form factor, tản nhiệt, M.2 |
 | Compatibility | `CompatibilityEngineTests`, `CauHinhThatTests` | 6 | Gộp kết quả, mức độ; cấu hình thật trong dữ liệu mẫu |
 | Import | `ChuanHoaTests`, `FileReaderTests`, `ImportServiceTests` | 21 | xlsx, xls, CSV UTF-8 và Windows-1258; chuẩn hóa NFC; ghép trùng; xem trước; lịch sử giá theo lần nhập |
-| Recommendation | `RecommendationServiceTests`, `HoSoNhuCauTests` | 13 | 3 mức đều tương thích và không vượt ngân sách; ngân sách thấp → báo số tiền thiếu; đổi linh kiện |
+| Recommendation | `RecommendationServiceTests`, `HoSoNhuCauTests` | 13 | Khuyến nghị tương thích, ≤ và sát ngân sách; Nâng cấp khác rõ, +20–30%; ngân sách thấp → báo số tiền thiếu; đổi linh kiện |
 | Quotation | `BaoGiaServiceTests`, `BaoGiaTinhTienTests` | 14 | Chụp lại giá lúc lập; VAT, giảm giá; vòng đời trạng thái; nhân bản; xuất PDF và Excel |
 | Settings | `AuthServiceTests` | 9 | Đăng nhập đúng/sai; hash cũ (SHA256) tự nâng lên PBKDF2; đổi mật khẩu; quyền chủ / nhân viên; không khóa chủ cuối cùng |
 | Settings | `SaoLuuServiceTests` | 3 | Sao lưu → xóa dữ liệu → khôi phục ra đúng như cũ (kể cả TPT và ảnh); file sai định dạng → lỗi, dữ liệu giữ nguyên |

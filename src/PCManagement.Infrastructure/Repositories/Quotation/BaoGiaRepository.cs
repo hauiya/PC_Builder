@@ -92,6 +92,7 @@ public class BaoGiaRepository(IDbContextFactory<AppDbContext> factory) : IBaoGia
             cu.MucCauHinh = baoGia.MucCauHinh;
             cu.NgayBaoGia = baoGia.NgayBaoGia;
             cu.HieuLucDen = baoGia.HieuLucDen;
+            cu.BaoHanhDen = baoGia.BaoHanhDen;
             cu.ChietKhau = baoGia.ChietKhau;
             cu.ThueVAT = baoGia.ThueVAT;
             cu.TrangThai = baoGia.TrangThai;
