@@ -4,11 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Import.Abstractions;
+using PCManagement.Application.Recommendation.Abstractions;
 using PCManagement.Infrastructure.Import;
 using PCManagement.Infrastructure.Persistence;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Infrastructure.Repositories.Import;
+using PCManagement.Infrastructure.Repositories.Recommendation;
 using PCManagement.Infrastructure.Storage;
 
 namespace PCManagement.Infrastructure;
@@ -37,6 +39,8 @@ public static class DependencyInjection
         services.AddSingleton<IFileReader, XlsFileReader>();
         services.AddSingleton<IFileReader, CsvFileReader>();
         services.AddTransient<IImportRepository, ImportRepository>();
+        // ---- Recommendation (REC) ----
+        services.AddTransient<IHoSoNhuCauRepository, HoSoNhuCauRepository>();
         // ---- Quotation (QUO) ----
         // services.AddTransient<IPdfExporter, QuestPdfBaoGiaExporter>(); ...
         // ---- Settings (UI) ----

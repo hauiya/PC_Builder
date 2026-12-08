@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Catalog.Abstractions;
-using PCManagement.Application.Common.Abstractions;
+using PCManagement.Application.Recommendation.Abstractions;
 using PCManagement.Application.Compatibility.Abstractions;
 using PCManagement.Application.Compatibility.Models;
 using PCManagement.Domain.Common;
@@ -22,7 +22,7 @@ public partial class GhepThuCongViewModel(
     ILinhKienService linhKienService,
     ICompatibilityEngine engine,
     IBoiCanhKiemTraProvider boiCanhProvider,
-    IRepository<HoSoNhuCau> hoSoRepo,   // GĐ5: đổi sang IHoSoNhuCauService khi REC hoàn thành
+    IHoSoNhuCauService hoSoService,
     INavigationService navigation) : BaseViewModel, INavigationAware
 {
     private static readonly (string Ma, string Ten, bool BatBuoc, bool ChoNhieu)[] CacNhom =
@@ -52,12 +52,38 @@ public partial class GhepThuCongViewModel(
 
     public async Task OnNavigatedToAsync(object? thamSo)
     {
-        if (_daNap) return;
+        if (!_daNap) await NapAsync();
+        // Mở từ màn Tư vấn: đổ sẵn cấu hình của cột được chọn
+        if (thamSo is CauHinh ch && _daNap) NapCauHinh(ch);
+    }
+
+    private void NapCauHinh(CauHinh ch)
+    {
+        foreach (var o in ONhoms) o.BoChonKhongKiemTra();
+        void Dat(string ma, LinhKien? lk, int soLuong = 1)
+        {
+            if (lk is null) return;
+            var o = ONhoms.First(x => x.MaNhom == ma);
+            o.DatKhongKiemTra(o.UngViens.FirstOrDefault(u => u.MaLK == lk.MaLK) ?? lk, soLuong);
+        }
+        Dat(MaNhomLinhKien.CPU, ch.CPU);
+        Dat(MaNhomLinhKien.Mainboard, ch.Mainboard);
+        Dat(MaNhomLinhKien.RAM, ch.RAMs.FirstOrDefault(), ch.RAMs.Count);
+        Dat(MaNhomLinhKien.VGA, ch.VGA);
+        Dat(MaNhomLinhKien.OCung, ch.OCungs.FirstOrDefault(), ch.OCungs.Count);
+        Dat(MaNhomLinhKien.PSU, ch.PSU);
+        Dat(MaNhomLinhKien.Case, ch.Case);
+        Dat(MaNhomLinhKien.TanNhiet, ch.TanNhiet);
+        KiemTraLai();
+    }
+
+    private async Task NapAsync()
+    {
         await ChayAsync(async () =>
         {
             HoSos.Clear();
             HoSos.Add(new HoSoNhuCau { MaHoSo = "", TenHoSo = "(không chọn)" });
-            foreach (var h in (await hoSoRepo.GetAllAsync()).Where(h => h.DangDung).OrderBy(h => h.TenHoSo)) HoSos.Add(h);
+            foreach (var h in await hoSoService.LayTatCaAsync()) HoSos.Add(h);
             HoSoDangChon = HoSos[0];   // _daNap còn false nên chưa kiểm tra lại
 
             ONhoms.Clear();
@@ -181,6 +207,15 @@ public partial class ONhomViewModel : ObservableObject
 
     [RelayCommand]
     private void BoChon() => DaChon = null;
+
+    internal void DatKhongKiemTra(LinhKien lk, int soLuong)
+    {
+        _imLang = true;
+        if (!UngViens.Contains(lk)) UngViens.Add(lk);
+        DaChon = lk;
+        SoLuong = Math.Clamp(soLuong, 1, 4);
+        _imLang = false;
+    }
 
     internal void BoChonKhongKiemTra()
     {

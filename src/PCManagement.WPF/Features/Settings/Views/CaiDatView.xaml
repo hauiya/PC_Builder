@@ -2,5 +2,19 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:PCManagement.WPF.Controls">
-    <c:DangPhatTrien MoTa="Thông tin cửa hàng (logo, địa chỉ in báo giá), hồ sơ nhu cầu và tỷ lệ phân bổ, phần mềm, tỷ lệ mức Cao cấp, sao lưu dữ liệu." PhuTrach="LEAD / UI – Cài đặt" GiaiDoan="GĐ5 – GĐ7"/>
+    <StackPanel>
+        <Border Style="{StaticResource The}" HorizontalAlignment="Left" MaxWidth="640" Margin="0,0,0,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource NutChinh}" Content="Mở" Command="{Binding MoHoSoNhuCauCommand}"
+                        VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="Mở hồ sơ nhu cầu"/>
+                <StackPanel>
+                    <TextBlock Text="Hồ sơ nhu cầu &amp; phần mềm" Style="{StaticResource TieuDeMuc}"/>
+                    <TextBlock Text="Phân bổ ngân sách, yêu cầu tối thiểu cho từng nhu cầu (văn phòng, game, đồ họa…) và yêu cầu của phần mềm."
+                               Style="{StaticResource ChuPhu}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <c:DangPhatTrien MoTa="Thông tin cửa hàng (logo, địa chỉ in báo giá), tỷ lệ mức Cao cấp, hệ số dự phòng nguồn, VAT, sao lưu dữ liệu."
+                         PhuTrach="LEAD / UI – Cài đặt" GiaiDoan="GĐ6 – GĐ7"/>
+    </StackPanel>
 </UserControl>

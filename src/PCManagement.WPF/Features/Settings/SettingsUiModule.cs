@@ -3,12 +3,13 @@ using PCManagement.WPF.Features.Settings.ViewModels;
 
 namespace PCManagement.WPF.Features.Settings;
 
-/// <summary>Đăng ký ViewModel của module Settings (chủ module tự thêm, không sửa file của người khác).</summary>
+/// <summary>Đăng ký ViewModel của module Settings.</summary>
 public static class SettingsUiModule
 {
     public static IServiceCollection AddSettingsUi(this IServiceCollection services)
     {
         services.AddTransient<CaiDatViewModel>();
+        services.AddTransient<HoSoNhuCauViewModel>();
         return services;
     }
 }

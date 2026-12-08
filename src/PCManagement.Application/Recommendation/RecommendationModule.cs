@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PCManagement.Application.Recommendation.Abstractions;
+using PCManagement.Application.Recommendation.Services;
 
 namespace PCManagement.Application.Recommendation;
 
@@ -7,8 +9,8 @@ public static class RecommendationModule
 {
     public static IServiceCollection AddRecommendationModule(this IServiceCollection services)
     {
-        // GĐ5: services.AddTransient<IRecommendationService, RecommendationService>();
-        // GĐ5: services.AddTransient<IHoSoNhuCauService, HoSoNhuCauService>();
+        services.AddTransient<IRecommendationService, RecommendationService>();
+        services.AddTransient<IHoSoNhuCauService, HoSoNhuCauService>();
         return services;
     }
 }

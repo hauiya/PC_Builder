@@ -1,0 +1,225 @@
+<UserControl x:Class="PCManagement.WPF.Features.Settings.Views.HoSoNhuCauView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Settings.ViewModels"
+             xmlns:rec="clr-namespace:PCManagement.Domain.Entities.Recommendation;assembly=PCManagement.Domain"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:HoSoNhuCauViewModel}"
+             d:DesignWidth="1200" d:DesignHeight="760">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Left" Style="{StaticResource NutPhu}" Command="{Binding QuayLaiCommand}" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72B;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                    <TextBlock Text="Cài đặt"/>
+                </StackPanel>
+            </Button>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Hồ sơ nhu cầu &amp; phần mềm" Style="{StaticResource TieuDeMuc}" FontSize="18"/>
+                <TextBlock Text="Bộ đề xuất cấu hình dùng các quy tắc này – sửa ở đây, không cần sửa code." Style="{StaticResource ChuPhu}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border DockPanel.Dock="Top" Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1"
+                CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
+            <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="#E3F4EA" BorderBrush="{StaticResource BrushHop}" BorderThickness="1"
+                CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                Visibility="{Binding ThongBaoThanhCong, Converter={StaticResource NullToVisibility}}">
+            <TextBlock Text="{Binding ThongBaoThanhCong}" Foreground="#1E6B3E" TextWrapping="Wrap"/>
+        </Border>
+
+        <TabControl Background="Transparent" BorderThickness="0" Padding="0,12,0,0">
+            <!-- ===================== Hồ sơ nhu cầu ===================== -->
+            <TabItem Header="Hồ sơ nhu cầu" Padding="14,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource The}" Padding="8">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Bottom" Style="{StaticResource NutPhu}" Command="{Binding ThemHoSoCommand}" Margin="4,8,4,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Thêm hồ sơ"/>
+                                </StackPanel>
+                            </Button>
+                            <ListBox ItemsSource="{Binding HoSos}" SelectedItem="{Binding HoSoDangChon}" BorderThickness="0"
+                                     AutomationProperties.Name="Danh sách hồ sơ nhu cầu">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type rec:HoSoNhuCau}">
+                                        <StackPanel Margin="4,6">
+                                            <TextBlock Text="{Binding TenHoSo}" FontWeight="SemiBold"/>
+                                            <TextBlock FontSize="11" Foreground="{StaticResource BrushChuPhu}">
+                                                <Run Text="{Binding MaHoSo, Mode=OneWay}"/>
+                                                <Run x:Name="ngung" Text=""/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding DangDung}" Value="False">
+                                                <Setter TargetName="ngung" Property="Text" Value="· ngừng dùng"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource The}" Margin="16,0,0,0" Padding="0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TieuDeForm}" Style="{StaticResource TieuDeMuc}"/>
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Tên nhu cầu *" Style="{StaticResource NhanO}"/>
+                                        <TextBox Text="{Binding TenHoSo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên nhu cầu"/>
+                                        <TextBlock Text="RAM tối thiểu (GB)" Style="{StaticResource NhanO}"/>
+                                        <TextBox Text="{Binding RamToiThieu, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Text="Điểm CPU tối thiểu" Style="{StaticResource NhanO}"/>
+                                        <TextBox Text="{Binding DiemCPUToiThieu, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <CheckBox Content="Bắt buộc có VGA rời" IsChecked="{Binding CanVGARoi}" Margin="0,14,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Mô tả" Style="{StaticResource NhanO}"/>
+                                        <TextBox Text="{Binding MoTa, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Text="SSD tối thiểu (GB)" Style="{StaticResource NhanO}"/>
+                                        <TextBox Text="{Binding SsdToiThieu, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Text="Điểm VGA tối thiểu" Style="{StaticResource NhanO}"/>
+                                        <TextBox Text="{Binding DiemVGAToiThieu, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <CheckBox Content="Đang dùng (hiện ở màn Tư vấn)" IsChecked="{Binding DangDung}" Margin="0,14,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Phân bổ ngân sách" Style="{StaticResource TieuDeMuc}" Margin="0,20,0,0"/>
+                                <TextBlock Style="{StaticResource ChuPhu}"
+                                           Text="% ngân sách cho từng nhóm (tổng phải đúng 100%). Ưu tiên cao = được nâng cấp trước khi còn dư tiền. CPU và VGA quyết định điểm hiệu năng."/>
+                                <Grid Margin="0,10,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="120"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Nhóm" Style="{StaticResource ChuPhu}"/>
+                                    <TextBlock Grid.Column="1" Text="Tỷ lệ (%)" Style="{StaticResource ChuPhu}"/>
+                                    <TextBlock Grid.Column="2" Text="Ưu tiên" Style="{StaticResource ChuPhu}"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding PhanBos}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:PhanBoDongViewModel}">
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="200"/>
+                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition Width="120"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding TenNhom}" VerticalAlignment="Center"/>
+                                                <TextBox Grid.Column="1" Text="{Binding TyLe, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"
+                                                         AutomationProperties.Name="{Binding TenNhom, StringFormat='Tỷ lệ {0}'}"/>
+                                                <TextBox Grid.Column="2" Text="{Binding UuTien, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,16">
+                                    <TextBlock Text="Tổng: " FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TongTyLe, StringFormat='{}{0:0.##}%'}" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource BrushLoi}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TongHopLe}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource BrushHop}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="  (phải đúng 100%)" Style="{StaticResource ChuPhu}"/>
+                                </StackPanel>
+                                <Button Style="{StaticResource NutChinh}" Command="{Binding LuuHoSoCommand}" HorizontalAlignment="Left"
+                                        AutomationProperties.Name="Lưu hồ sơ">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Lưu hồ sơ"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ===================== Phần mềm ===================== -->
+            <TabItem Header="Phần mềm" Padding="14,6">
+                <Border Style="{StaticResource The}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource ChuPhu}" Margin="0,0,0,12"
+                                   Text="Khi khách chọn phần mềm ở màn Tư vấn, yêu cầu của phần mềm được gộp với hồ sơ nhu cầu (lấy mức cao hơn)."/>
+                        <Button DockPanel.Dock="Bottom" Style="{StaticResource NutPhu}" Command="{Binding ThemPhanMemCommand}"
+                                HorizontalAlignment="Left" Margin="0,12,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                                <TextBlock Text="Thêm phần mềm"/>
+                            </StackPanel>
+                        </Button>
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="80"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Tên phần mềm" Style="{StaticResource ChuPhu}"/>
+                            <TextBlock Grid.Column="1" Text="Cần VGA rời" Style="{StaticResource ChuPhu}"/>
+                            <TextBlock Grid.Column="2" Text="RAM (GB)" Style="{StaticResource ChuPhu}"/>
+                            <TextBlock Grid.Column="3" Text="Điểm CPU" Style="{StaticResource ChuPhu}"/>
+                            <TextBlock Grid.Column="4" Text="Điểm VGA" Style="{StaticResource ChuPhu}"/>
+                            <TextBlock Grid.Column="5" Text="VRAM (GB)" Style="{StaticResource ChuPhu}"/>
+                        </Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding PhanMems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PhanMemViewModel}">
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="110"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="80"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Text="{Binding Ten, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"/>
+                                            <CheckBox Grid.Column="1" IsChecked="{Binding CanVGARoi}" HorizontalAlignment="Center"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Ram, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"/>
+                                            <TextBox Grid.Column="3" Text="{Binding DiemCPU, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"/>
+                                            <TextBox Grid.Column="4" Text="{Binding DiemVGA, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"/>
+                                            <TextBox Grid.Column="5" Text="{Binding Vram, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0"/>
+                                            <Button Grid.Column="6" Style="{StaticResource NutPhu}" Content="Lưu" Padding="10,4"
+                                                    Command="{Binding DataContext.LuuPhanMemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

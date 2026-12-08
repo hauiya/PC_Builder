@@ -4,4 +4,5 @@
                     xmlns:v="clr-namespace:PCManagement.WPF.Features.Settings.Views">
     <!-- Chủ module Settings: khai báo ViewModel → View của module mình tại đây. -->
     <DataTemplate DataType="{x:Type vm:CaiDatViewModel}"><v:CaiDatView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:HoSoNhuCauViewModel}"><v:HoSoNhuCauView/></DataTemplate>
 </ResourceDictionary>
