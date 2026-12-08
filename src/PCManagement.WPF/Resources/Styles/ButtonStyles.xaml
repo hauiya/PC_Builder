@@ -50,6 +50,31 @@
         </Setter>
     </Style>
 
+    <!-- Nút chỉ có icon (sửa, nhân bản, ẩn…) -->
+    <Style x:Key="NutIcon" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource BrushChuPhu}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontIcon}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource BrushNen}"/>
+                            <Setter Property="Foreground" Value="{StaticResource BrushChinh}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Mục trên sidebar (ListBoxItem) -->
     <Style x:Key="MucSidebar" TargetType="ListBoxItem">
         <Setter Property="Foreground" Value="#C9D2E6"/>
@@ -58,6 +83,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Border x:Name="bd" Background="Transparent" CornerRadius="6" Margin="8,2" Padding="14,10">
+                        <Border.InputBindings>
+                            <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                          Command="{Binding DataContext.ChonMucCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
+                        </Border.InputBindings>
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>

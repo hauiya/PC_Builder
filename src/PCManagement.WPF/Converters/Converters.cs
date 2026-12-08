@@ -35,3 +35,30 @@ public class TienTeConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => decimal.TryParse((value as string)?.Replace("₫", "").Replace(".", "").Trim(), out var d) ? d : 0m;
 }
+
+/// <summary>Đường dẫn file ảnh → BitmapImage (không khóa file). null / file lỗi → null.</summary>
+public class AnhConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not string duongDan || !System.IO.File.Exists(duongDan)) return null;
+        try
+        {
+            var bmp = new System.Windows.Media.Imaging.BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = 400;
+            bmp.UriSource = new Uri(duongDan);
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}

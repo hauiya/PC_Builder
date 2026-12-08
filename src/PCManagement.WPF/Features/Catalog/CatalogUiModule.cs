@@ -8,7 +8,10 @@ public static class CatalogUiModule
 {
     public static IServiceCollection AddCatalogUi(this IServiceCollection services)
     {
-        services.AddTransient<LinhKienListViewModel>();
+        // Singleton: quay lại từ màn chi tiết vẫn giữ nhóm, từ khóa và bộ lọc.
+        services.AddSingleton<LinhKienListViewModel>();
+        services.AddTransient<LinhKienDetailViewModel>();
+        services.AddTransient<LinhKienEditViewModel>();
         return services;
     }
 }

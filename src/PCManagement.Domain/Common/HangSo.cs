@@ -13,6 +13,22 @@ public static class MaNhomLinhKien
     public const string TanNhiet = "TANNHIET";
     public const string ManHinh = "MANHINH";
     public const string PhuKien = "PHUKIEN";
+
+    /// <summary>Tiền tố mã linh kiện theo nhóm: CPU001, MB001, SSD001…</summary>
+    public static string TienToMa(string maNhom) => maNhom switch
+    {
+        CPU => "CPU",
+        Mainboard => "MB",
+        RAM => "RAM",
+        VGA => "VGA",
+        OCung => "SSD",
+        PSU => "PSU",
+        Case => "CASE",
+        TanNhiet => "TAN",
+        ManHinh => "MH",
+        PhuKien => "PK",
+        _ => "LK",
+    };
 }
 
 /// <summary>Khóa trong bảng CaiDat.</summary>

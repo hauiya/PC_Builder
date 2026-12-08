@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PCManagement.Application.Catalog.Abstractions;
+using PCManagement.Application.Catalog.Services;
 
 namespace PCManagement.Application.Catalog;
 
@@ -7,8 +9,8 @@ public static class CatalogModule
 {
     public static IServiceCollection AddCatalogModule(this IServiceCollection services)
     {
-        // GĐ2: services.AddTransient<ILinhKienService, LinhKienService>();
-        // GĐ2: services.AddTransient<IDanhMucService, DanhMucService>();
+        services.AddTransient<ILinhKienService, LinhKienService>();
+        services.AddTransient<IDanhMucService, DanhMucService>();
         return services;
     }
 }

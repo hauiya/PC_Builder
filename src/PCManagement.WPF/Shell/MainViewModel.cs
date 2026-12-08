@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Common.Abstractions;
 using PCManagement.WPF.Features.Advisor.ViewModels;
 using PCManagement.WPF.Features.Catalog.ViewModels;
@@ -47,6 +48,16 @@ public partial class MainViewModel : ObservableObject
         {
             _ = _navigation.NavigateToAsync(value.ViewModelType);
         }
+    }
+
+    /// <summary>Bấm vào mục sidebar (kể cả mục đang chọn) → mở trang đầu của mục đó.</summary>
+    [RelayCommand]
+    private void ChonMuc(MucDieuHuong muc)
+    {
+        if (MucDangChon == muc)
+            _ = _navigation.NavigateToAsync(muc.ViewModelType);
+        else
+            MucDangChon = muc;
     }
 
     public Task KhoiDongAsync()

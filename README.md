@@ -10,7 +10,7 @@ Thiết kế đầy đủ (kiến trúc, database, phân công, quy tắc code, 
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | GĐ1 | Solution 5 project, DI, sidebar, Entity, interface, migration đầu tiên | ✅ Xong |
-| GĐ2 | Database + Danh mục linh kiện | ⏳ |
+| GĐ2 | Database + Danh mục linh kiện (95 linh kiện mẫu, thêm/sửa/ẩn/nhân bản, lọc, lịch sử giá) | ✅ Xong |
 | GĐ3 | Nhập Excel/CSV | ⏳ |
 | GĐ4 | Kiểm tra tương thích R1–R9 | ⏳ |
 | GĐ5 | Thuật toán đề xuất 3 mức | ⏳ |

@@ -10,6 +10,8 @@
                 <ResourceDictionary Source="Resources/Typography.xaml"/>
                 <ResourceDictionary Source="Resources/Styles/ButtonStyles.xaml"/>
                 <ResourceDictionary Source="Resources/Styles/CardStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/InputStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/DataGridStyles.xaml"/>
                 <ResourceDictionary Source="Resources/Converters.xaml"/>
                 <!-- Mỗi module tự khai báo ViewModel → View trong file Templates của mình -->
                 <ResourceDictionary Source="Features/Dashboard/DashboardTemplates.xaml"/>

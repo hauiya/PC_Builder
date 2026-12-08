@@ -1,0 +1,169 @@
+<UserControl x:Class="PCManagement.WPF.Features.Catalog.Views.LinhKienEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCManagement.WPF.Features.Catalog.ViewModels"
+             xmlns:v="clr-namespace:PCManagement.WPF.Features.Catalog.Views"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:LinhKienEditViewModel}"
+             d:DesignWidth="1000" d:DesignHeight="760">
+    <UserControl.Resources>
+        <!-- 5 kiểu ô thông số, chọn theo TruongThongSo.Kieu -->
+        <DataTemplate x:Key="OSo" DataType="{x:Type vm:TruongThongSoViewModel}">
+            <StackPanel>
+                <TextBlock Text="{Binding NhanDayDu}" Style="{StaticResource NhanO}"/>
+                <TextBox Text="{Binding GiaTri, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="OChu" DataType="{x:Type vm:TruongThongSoViewModel}">
+            <StackPanel>
+                <TextBlock Text="{Binding NhanDayDu}" Style="{StaticResource NhanO}"/>
+                <TextBox Text="{Binding GiaTri, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="OLuaChon" DataType="{x:Type vm:TruongThongSoViewModel}">
+            <StackPanel>
+                <TextBlock Text="{Binding NhanDayDu}" Style="{StaticResource NhanO}"/>
+                <ComboBox ItemsSource="{Binding Truong.LuaChon}" SelectedItem="{Binding GiaTri}"/>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="OCoKhong" DataType="{x:Type vm:TruongThongSoViewModel}">
+            <CheckBox Content="{Binding NhanDayDu}" IsChecked="{Binding CoKhong}" Margin="0,36,0,0"/>
+        </DataTemplate>
+        <DataTemplate x:Key="ONhieuLuaChon" DataType="{x:Type vm:TruongThongSoViewModel}">
+            <StackPanel>
+                <TextBlock Text="{Binding NhanDayDu}" Style="{StaticResource NhanO}"/>
+                <ItemsControl ItemsSource="{Binding NhieuLuaChon}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:LuaChonCheck}">
+                            <CheckBox Content="{Binding Ten}" IsChecked="{Binding DaChon}" Margin="0,4,14,4"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+        <v:TruongThongSoTemplateSelector x:Key="ChonOThongSo"
+            So="{StaticResource OSo}" Chu="{StaticResource OChu}" LuaChon="{StaticResource OLuaChon}"
+            CoKhong="{StaticResource OCoKhong}" NhieuLuaChon="{StaticResource ONhieuLuaChon}"/>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Thanh tiêu đề + nút lưu -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource NutPhu}" Content="Hủy" Command="{Binding HuyCommand}" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource NutChinh}" Command="{Binding LuuCommand}" IsDefault="True"
+                        AutomationProperties.Name="Lưu">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                        <TextBlock Text="Lưu"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock Text="{Binding TieuDe}" Style="{StaticResource TieuDeMuc}" FontSize="18" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <Border DockPanel.Dock="Top" Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1"
+                CornerRadius="6" Padding="12" Margin="0,0,0,16"
+                Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
+            <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="260"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Thông tin chung -->
+                    <Border Style="{StaticResource The}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Thông tin chung" Style="{StaticResource TieuDeMuc}"/>
+                                <TextBlock Text="Nhóm linh kiện *" Style="{StaticResource NhanO}"/>
+                                <ComboBox ItemsSource="{Binding Nhoms}" SelectedItem="{Binding NhomDangChon}"
+                                          DisplayMemberPath="TenNhom" IsEnabled="{Binding LaThemMoi}"
+                                          ToolTip="Không đổi được nhóm của linh kiện đã có (dùng Nhân bản)"/>
+                                <TextBlock Text="Tên linh kiện *" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding TenLK, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Giá bán (₫) *" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding GiaBan, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Bảo hành (tháng)" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding BaoHanhThang, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text=" " Style="{StaticResource TieuDeMuc}"/>
+                                <TextBlock Text="Hãng *" Style="{StaticResource NhanO}"/>
+                                <ComboBox ItemsSource="{Binding Hangs}" SelectedItem="{Binding HangDangChon}"
+                                          DisplayMemberPath="TenHang" IsEditable="False"/>
+                                <TextBlock Text="PartNumber (mã của hãng)" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding PartNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Giá nhập (₫) *" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding GiaNhap, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Số lượng tồn" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding SoLuongTon, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Ảnh -->
+                    <Border Grid.Column="1" Style="{StaticResource The}" Margin="16,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Ảnh" Style="{StaticResource TieuDeMuc}"/>
+                            <Border Height="180" Background="{StaticResource BrushNen}" CornerRadius="8" Margin="0,12,0,12">
+                                <Grid>
+                                    <TextBlock Text="&#xE950;" Style="{StaticResource Icon}" FontSize="48"
+                                               Foreground="#C5CBD8" HorizontalAlignment="Center"/>
+                                    <Image Source="{Binding AnhHienThi, Converter={StaticResource Anh}}" Margin="8"/>
+                                </Grid>
+                            </Border>
+                            <Button Style="{StaticResource NutPhu}" Content="Chọn ảnh…" Command="{Binding ChonAnhCommand}"/>
+                            <Button Style="{StaticResource NutPhu}" Content="Bỏ ảnh" Command="{Binding XoaAnhCommand}" Margin="0,8,0,0"
+                                    Visibility="{Binding AnhHienThi, Converter={StaticResource NullToVisibility}}"/>
+                            <CheckBox Content="Ẩn linh kiện này" IsChecked="{Binding DaAn}" Margin="0,16,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Thông số kỹ thuật (tự sinh theo nhóm) -->
+                <Border Style="{StaticResource The}" Margin="0,16,0,0"
+                        Visibility="{Binding CoThongSo, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Thông số kỹ thuật" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBlock Text="Dùng cho kiểm tra tương thích và đề xuất cấu hình – hãy nhập chính xác."
+                                   Style="{StaticResource ChuPhu}"/>
+                        <ItemsControl ItemsSource="{Binding Truongs}" ItemTemplateSelector="{StaticResource ChonOThongSo}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Margin" Value="0,0,16,0"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Ghi chú / thông số khác -->
+                <Border Style="{StaticResource The}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Ghi chú / thông số khác" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBox Text="{Binding ThongSoKhac, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 MinHeight="70" VerticalContentAlignment="Top" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
