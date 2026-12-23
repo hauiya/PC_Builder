@@ -60,7 +60,7 @@ public partial class KetNoiViewModel : BaseViewModel
     {
         if (!int.TryParse(Cong, NumberStyles.None, CultureInfo.InvariantCulture, out var cong))
             throw new ValidationException("Cổng phải là số (mặc định 1433).");
-        return new CauHinhKetNoi { Kieu = Kieu, TenServer = TenServer, DiaChi = DiaChi, Cong = cong, TaiKhoan = TaiKhoan, MatKhau = matKhau ?? "" };
+        return _kho.Doc() with { Kieu = Kieu, TenServer = TenServer, DiaChi = DiaChi, Cong = cong, TaiKhoan = TaiKhoan, MatKhau = matKhau ?? "" };
     }
 
     private async Task<CauHinhKetNoi> ThuAsync(string? matKhau)

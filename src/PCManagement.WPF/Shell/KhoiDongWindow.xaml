@@ -1,0 +1,34 @@
+<Window x:Class="PCManagement.WPF.Shell.KhoiDongWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Đang mở - Quản lý &amp; đề xuất linh kiện PC"
+        Width="440" SizeToContent="Height" ResizeMode="NoResize" WindowStyle="None"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource FontChinh}" FontSize="14"
+        Background="{StaticResource BrushNen}">
+    <!-- Dải tiêu đề giống màn Đăng nhập để hai cửa sổ nối tiếp nhau liền mạch -->
+    <Border BorderBrush="{StaticResource BrushVien}" BorderThickness="1">
+        <StackPanel>
+            <Border Height="150" Background="{StaticResource BrushSidebar}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FontIcon}" FontSize="40"
+                               Foreground="White" HorizontalAlignment="Center"/>
+                    <TextBlock Text="QUẢN LÝ &amp; ĐỀ XUẤT LINH KIỆN PC" Foreground="White" FontSize="17"
+                               FontWeight="SemiBold" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Margin="32,24">
+                <TextBlock x:Name="txtTrangThai" Text="Đang mở phần mềm…" TextWrapping="Wrap" MinHeight="40"
+                           Foreground="{StaticResource BrushChu}"/>
+                <ProgressBar IsIndeterminate="True" Height="4" BorderThickness="0" Margin="0,8,0,16"
+                             Foreground="{StaticResource BrushChinh}" Background="{StaticResource BrushVien}"/>
+                <DockPanel>
+                    <Button x:Name="nutThoat" DockPanel.Dock="Right" Content="Thoát" IsCancel="True"
+                            Style="{StaticResource NutPhu}" Click="Thoat_Click"/>
+                    <TextBlock x:Name="txtDaCho" Style="{StaticResource ChuPhu}" VerticalAlignment="Center"/>
+                </DockPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

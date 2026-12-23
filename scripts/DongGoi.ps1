@@ -1,8 +1,9 @@
 ﻿<#
 .SYNOPSIS
-  Đóng gói bản phát hành PC Advisor (self-contained win-x64 – máy cửa hàng KHÔNG cần cài .NET).
+  Đóng gói bản phát hành PC Advisor: một file PCManagement.exe, máy cửa hàng KHÔNG cần cài .NET.
+  Mở exe là phần mềm tự tìm và bật SQL Server trên máy, tạo CSDL rồi kết nối.
 .EXAMPLE
-  .\scripts\DongGoi.ps1                 # → publish\PCAdvisor_1.0.0_win-x64.zip
+  .\scripts\DongGoi.ps1                 # → publish\PCAdvisor_<phiên bản>_win-x64.zip
   .\scripts\DongGoi.ps1 -KhongNen       # chỉ tạo thư mục, không nén
 #>
 param(
@@ -23,6 +24,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Test thất bại – dừng đóng gói.' }
 Write-Host "==> Publish $ten" -ForegroundColor Cyan
 if (Test-Path $ra) { Remove-Item $ra -Recurse -Force }
 dotnet publish $csproj -c $CauHinh -r win-x64 --self-contained true -o $ra --nologo -v q `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:PublishReadyToRun=true -p:DebugType=none -p:SatelliteResourceLanguages=vi
 if ($LASTEXITCODE -ne 0) { throw 'Publish thất bại.' }
 

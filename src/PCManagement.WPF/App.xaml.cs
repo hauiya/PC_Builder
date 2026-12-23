@@ -51,6 +51,8 @@ public partial class App : System.Windows.Application
                 services.AddInfrastructure(ctx.Configuration);
                 services.AddWpf();
                 services.AddSingleton(khoKetNoi);
+                services.AddSingleton<ISqlTrenMay, SqlTrenMay>();
+                services.AddSingleton<TuDongKetNoi>();
             })
             .Build();
 
@@ -61,14 +63,25 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var cho = new KhoiDongWindow();
+        cho.Show();
         await _host.StartAsync();
 
         try
         {
-            await _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync();
+            // Task.Run: SqlClient và EF có đoạn chạy đồng bộ, không để treo cửa sổ chờ
+            await Task.Run(() => _host.Services.GetRequiredService<TuDongKetNoi>().ChuanBiAsync(cho, cho.Huy));
+            cho.KhongChoThoat("Đang mở cơ sở dữ liệu. Lần đầu có thể mất khoảng 30 giây…");
+            await Task.Run(() => _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync());
+        }
+        catch (OperationCanceledException) when (cho.Huy.IsCancellationRequested)
+        {
+            Shutdown();
+            return;
         }
         catch (Exception ex)
         {
+            cho.Dong();
             GhiLog(ex);
             // Chưa có CSDL thì không đăng nhập được → cho chọn lại kết nối ngay, đóng lại thì thoát.
             var loi = ex is BusinessException ? ex.Message
@@ -86,6 +99,8 @@ public partial class App : System.Windows.Application
         MainWindow = mainWindow;
         mainWindow.Show();
         mainWindow.Hide();
+        // Đóng cửa sổ chờ sau khi Đăng nhập đã hiện, nếu không Windows chuyển sang ứng dụng khác và Đăng nhập bị che
+        _ = Dispatcher.BeginInvoke(cho.Dong, DispatcherPriority.ApplicationIdle);
         await _host.Services.GetRequiredService<PhienLamViec>().YeuCauDangNhapAsync();
     }
 

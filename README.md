@@ -45,8 +45,8 @@ Mỗi project chia folder theo module: `Catalog`, `Compatibility`, `Recommendati
 1. Cài **Visual Studio 2022/2026** với workload **.NET desktop development** (+ *Data storage and processing* nếu muốn có LocalDB), **.NET 8 SDK**, **SSMS**, **Git**.
 2. Clone repo, mở `PCManagement.sln`.
 3. **Chuỗi kết nối:**
-   - Có LocalDB (`(localdb)\MSSQLLocalDB`) → không cần làm gì.
-   - Dùng SQL Server cài trên máy → copy `src/PCManagement.WPF/appsettings.Local.example.json` thành `appsettings.Local.json` (cùng thư mục) rồi sửa `Server=` cho đúng: `localhost` (bản mặc định) hoặc `localhost\\SQLEXPRESS` (bản Express; trong file JSON phải gõ hai dấu `\\`). File này **không được commit**.
+   - Thường không cần làm gì: app dùng LocalDB nếu máy có, không thì tự tìm SQL Server đã cài, bật lên và chờ tới khi dùng được (`TuDongKetNoi`).
+   - Muốn chỉ định server → copy `src/PCManagement.WPF/appsettings.Local.example.json` thành `appsettings.Local.json` (cùng thư mục) rồi sửa `Server=` cho đúng: `localhost` (bản mặc định) hoặc `localhost\\SQLEXPRESS` (bản Express; trong file JSON phải gõ hai dấu `\\`). File này **không được commit**.
 4. Chuột phải `PCManagement.WPF` → **Set as Startup Project** → **F5**.
    Ứng dụng tự tạo database `PCComponentDB` (chạy migration) và nạp dữ liệu nền (nhóm linh kiện, hãng, socket, hồ sơ nhu cầu, cài đặt) khi khởi động.
 5. Mở SSMS, kết nối tới server ở bước 3 để xem các bảng.
@@ -68,7 +68,7 @@ Máy quản lý chạy SQL Server Express, máy nhân viên nối thẳng vào �
 ```powershell
 .\scripts\DongGoi.ps1
 ```
-Script chạy toàn bộ test rồi publish bản self-contained win-x64 (máy cửa hàng không cần cài .NET) ra `publish\PCAdvisor_<phiên bản>_win-x64.zip`. Hướng dẫn cài cho cửa hàng nằm ở [docs/HuongDanCaiDat.md](docs/HuongDanCaiDat.md); bảng test case ở [docs/KiemThu.md](docs/KiemThu.md).
+Script chạy toàn bộ test rồi publish một file `PCManagement.exe` (win-x64, máy cửa hàng không cần cài .NET) ra `publish\PCAdvisor_<phiên bản>_win-x64.zip`. Hướng dẫn cài cho cửa hàng nằm ở [docs/HuongDanCaiDat.md](docs/HuongDanCaiDat.md); bảng test case ở [docs/KiemThu.md](docs/KiemThu.md).
 
 ## Migration (CHỈ Database Lead)
 

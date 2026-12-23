@@ -6,7 +6,7 @@ namespace PCManagement.Infrastructure.KetNoi;
 
 public enum KieuKetNoi
 {
-    /// <summary>Theo appsettings(.Local).json, mặc định LocalDB: chỉ máy này dùng được dữ liệu.</summary>
+    /// <summary>Theo appsettings(.Local).json, mặc định LocalDB; máy không có LocalDB thì <see cref="TuDongKetNoi"/> tìm SQL Server đã cài. Chỉ máy này dùng được dữ liệu.</summary>
     MotMay,
     /// <summary>CSDL nằm trên SQL Server của máy này, máy khác trong mạng nối vào.</summary>
     MayQuanLy,
@@ -21,6 +21,8 @@ public record CauHinhKetNoi
     public const string TenCSDLMacDinh = "PCComponentDB";
 
     public KieuKetNoi Kieu { get; init; } = KieuKetNoi.MotMay;
+    /// <summary>Một máy: SQL Server mà phần mềm đã tự tìm thấy và đang chứa dữ liệu. null khi dùng LocalDB hoặc server ghi trong appsettings.</summary>
+    public string? ServerMotMay { get; init; }
     /// <summary>Máy quản lý: tên SQL Server trên máy này, ví dụ .\SQLEXPRESS.</summary>
     public string TenServer { get; init; } = @".\SQLEXPRESS";
     /// <summary>Máy nhân viên: IP hoặc tên máy quản lý.</summary>
