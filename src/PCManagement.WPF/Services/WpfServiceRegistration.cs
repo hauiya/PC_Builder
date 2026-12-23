@@ -22,6 +22,7 @@ public static class WpfServiceRegistration
         services.AddSingleton<IPhienDangNhap>(sp => sp.GetRequiredService<NguoiDungHienTai>());
         services.AddSingleton<INguoiDungHienTai>(sp => sp.GetRequiredService<NguoiDungHienTai>());
         services.AddSingleton<PhienLamViec>();
+        services.AddSingleton<KetNoiDuLieu>();
         services.AddTransient<LoginViewModel>();
         services.AddTransient<LoginWindow>();
 

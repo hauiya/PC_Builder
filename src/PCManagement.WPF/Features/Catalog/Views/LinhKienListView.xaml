@@ -158,10 +158,30 @@
                                                   Command="{Binding DataContext.XemChiTietCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                                 </Border.InputBindings>
                                 <StackPanel>
-                                    <Border Height="130" Background="{StaticResource BrushNen}" CornerRadius="10,10,0,0">
+                                    <Border Height="130" CornerRadius="10,10,0,0">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="White"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Anh}" Value="{x:Null}">
+                                                        <Setter Property="Background" Value="{StaticResource BrushNen}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
                                         <Grid>
-                                            <TextBlock Text="&#xE950;" Style="{StaticResource Icon}" FontSize="40"
-                                                       Foreground="#C5CBD8" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="&#xE950;" FontSize="40" Foreground="#C5CBD8" HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Anh}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                             <Image Source="{Binding Anh, Converter={StaticResource Anh}}" Stretch="Uniform" Margin="8"/>
                                         </Grid>
                                     </Border>
@@ -198,6 +218,13 @@
                                   CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
                 </DataGrid.InputBindings>
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Ảnh" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Image Source="{Binding Anh, Converter={StaticResource Anh}}" Width="40" Height="40" Margin="4,2"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Mã" Binding="{Binding MaLK}" Width="Auto"/>
                     <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
                     <DataGridTextColumn Header="Nhóm" Binding="{Binding TenNhom}" Width="Auto"/>

@@ -58,6 +58,7 @@
                     <DataGridTextColumn Header="Ngày" Binding="{Binding NgayBaoGia, StringFormat='dd/MM/yyyy HH:mm'}" Width="Auto"/>
                     <DataGridTextColumn Header="Khách hàng" Binding="{Binding TenKhachHang}" Width="Auto"/>
                     <DataGridTextColumn Header="SĐT" Binding="{Binding SoDienThoai}" Width="Auto"/>
+                    <DataGridTextColumn Header="Người lập" Binding="{Binding NguoiLap}" Width="Auto"/>
                     <DataGridTextColumn Header="Phương án" Binding="{Binding PhuongAn}" Width="Auto"/>
                     <DataGridTextColumn Header="Số món" Binding="{Binding SoDong}" Width="Auto"/>
                     <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TongTien, Converter={StaticResource TienTe}}" Width="Auto"/>

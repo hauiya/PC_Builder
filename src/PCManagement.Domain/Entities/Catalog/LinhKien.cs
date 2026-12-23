@@ -19,6 +19,8 @@ public class LinhKien
     public bool DaAn { get; set; }
     public DateTime NgayCapNhatGia { get; set; } = DateTime.Now;
     public DateTime NgayTao { get; set; } = DateTime.Now;
+    /// <summary>Tăng 1 sau mỗi lần sửa. Dùng để phát hiện hai máy cùng sửa một bản ghi (concurrency token).</summary>
+    public int PhienBan { get; set; }
 
     public NhomLinhKien? NhomLinhKien { get; set; }
     public Hang? Hang { get; set; }

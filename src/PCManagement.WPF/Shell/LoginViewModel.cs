@@ -2,12 +2,19 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Settings.Abstractions;
 using PCManagement.WPF.Common;
+using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Shell;
 
-public partial class LoginViewModel(IAuthService auth) : BaseViewModel
+public partial class LoginViewModel(IAuthService auth, KetNoiDuLieu ketNoi) : BaseViewModel
 {
     [ObservableProperty] private string _tenDangNhap = "";
+
+    public bool CoKetNoi => ketNoi.CoHoTro;
+    public string MoTaKetNoi => ketNoi.MoTa;
+
+    [RelayCommand]
+    private void MoKetNoi() => ketNoi.MoManHinh();
 
     public event Action? DangNhapThanhCong;
     /// <summary>Đăng nhập sai: View xóa ô mật khẩu để gõ lại từ đầu.</summary>

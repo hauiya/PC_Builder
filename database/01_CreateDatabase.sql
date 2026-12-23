@@ -762,3 +762,50 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261222170316_DungChungNhieuMay'
+)
+BEGIN
+    ALTER TABLE [LinhKien] ADD [PhienBan] int NOT NULL DEFAULT 0;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261222170316_DungChungNhieuMay'
+)
+BEGIN
+    ALTER TABLE [BaoGia] ADD [PhienBan] int NOT NULL DEFAULT 0;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261222170316_DungChungNhieuMay'
+)
+BEGIN
+    CREATE TABLE [AnhLuuTru] (
+        [TenFile] nvarchar(260) NOT NULL,
+        [NoiDung] varbinary(max) NOT NULL,
+        CONSTRAINT [PK_AnhLuuTru] PRIMARY KEY ([TenFile])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261222170316_DungChungNhieuMay'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261222170316_DungChungNhieuMay', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+

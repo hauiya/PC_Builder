@@ -1,0 +1,69 @@
+<Window x:Class="PCManagement.WPF.Shell.KetNoiWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:PCManagement.WPF.Shell"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=shell:KetNoiViewModel}"
+        Title="Kết nối dữ liệu" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource FontChinh}" FontSize="14"
+        Background="{StaticResource BrushNen}">
+    <Border Style="{StaticResource The}" Margin="24" Padding="24">
+        <StackPanel>
+            <TextBlock Text="Dữ liệu của cửa hàng nằm ở đâu?" Style="{StaticResource TieuDeMuc}" FontSize="18" Margin="0,0,0,12"/>
+
+            <RadioButton Content="Chỉ dùng trên máy này" GroupName="kieu" IsChecked="{Binding LaMotMay}" Margin="0,0,0,8"/>
+            <RadioButton Content="Máy này là máy quản lý, máy khác cùng Wi-Fi nối vào" GroupName="kieu" IsChecked="{Binding LaMayQuanLy}" Margin="0,0,0,8"/>
+            <RadioButton Content="Máy này là máy nhân viên, nối tới máy quản lý" GroupName="kieu" IsChecked="{Binding LaMayNhanVien}" Margin="0,0,0,8"/>
+
+            <!-- Máy quản lý -->
+            <StackPanel Visibility="{Binding LaMayQuanLy, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="Tên SQL Server trên máy này" Style="{StaticResource NhanO}"/>
+                <TextBox Text="{Binding TenServer, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên SQL Server"/>
+                <TextBlock Text="{Binding DiaChiMayNay}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <TextBlock Style="{StaticResource ChuPhu}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Lần đầu cần cài SQL Server Express, bật TCP/IP và mở tường lửa. Các bước nằm trong file HuongDanKetNoiWifi.md."/>
+            </StackPanel>
+
+            <!-- Máy nhân viên -->
+            <StackPanel Visibility="{Binding LaMayNhanVien, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="110"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Địa chỉ máy quản lý (ví dụ 192.168.1.10)" Style="{StaticResource NhanO}"/>
+                        <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Địa chỉ máy quản lý"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Cổng" Style="{StaticResource NhanO}"/>
+                        <TextBox Text="{Binding Cong, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cổng"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="Tài khoản SQL (do máy quản lý tạo)" Style="{StaticResource NhanO}"/>
+                <TextBox Text="{Binding TaiKhoan, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tài khoản SQL"/>
+                <TextBlock Text="Mật khẩu SQL" Style="{StaticResource NhanO}"/>
+                <PasswordBox x:Name="oMatKhau" Padding="8,5" MinHeight="34" VerticalContentAlignment="Center"
+                             BorderBrush="{StaticResource BrushVien}" AutomationProperties.Name="Mật khẩu SQL"/>
+                <TextBlock Style="{StaticResource ChuPhu}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Đây là tài khoản của SQL Server, khác với tài khoản đăng nhập phần mềm. Mật khẩu được mã hóa và chỉ lưu trên máy này."/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap" Margin="0,14,0,0"
+                       Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}"/>
+            <TextBlock Text="{Binding ThongBaoThanhCong}" Foreground="#1E6B3E" TextWrapping="Wrap" Margin="0,14,0,0"
+                       Visibility="{Binding ThongBaoThanhCong, Converter={StaticResource NullToVisibility}}"/>
+            <TextBlock Text="Đang thử kết nối…" Style="{StaticResource ChuPhu}" Margin="0,14,0,0"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="Thử kết nối" Style="{StaticResource NutPhu}" Click="Thu_Click" Margin="0,0,8,0"/>
+                <Button Content="Đóng" Style="{StaticResource NutPhu}" IsCancel="True" Margin="0,0,8,0"/>
+                <Button Content="Lưu và mở lại" Style="{StaticResource NutChinh}" IsDefault="True" Click="Luu_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

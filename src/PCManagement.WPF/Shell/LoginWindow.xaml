@@ -69,6 +69,12 @@
 
                 <TextBlock Style="{StaticResource ChuPhu}" FontStyle="Italic" FontSize="12" Margin="0,14,0,0"
                            Text="Lần đầu dùng: tài khoản admin, mật khẩu admin123 – hãy đổi mật khẩu ngay sau khi đăng nhập."/>
+
+                <DockPanel Margin="0,12,0,0" Visibility="{Binding CoKetNoi, Converter={StaticResource BoolToVisibility}}">
+                    <Button DockPanel.Dock="Right" Content="Kết nối…" Style="{StaticResource NutPhu}" Command="{Binding MoKetNoiCommand}"
+                            Margin="8,0,0,0" AutomationProperties.Name="Kết nối dữ liệu"/>
+                    <TextBlock Text="{Binding MoTaKetNoi}" Style="{StaticResource ChuPhu}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
             </StackPanel>
         </Border>
     </Grid>

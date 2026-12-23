@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Common.Exceptions;
@@ -125,5 +126,76 @@ public sealed class SaoLuuServiceTests : IDisposable
 
         await using var kt = db.CreateDbContext();
         Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
+    }
+
+    [Fact]
+    public async Task KhoiPhuc_DuongDanAnhVuotThuMuc_BaoLoi_KhongDungDuLieu()
+    {
+        var (sv, db, _) = await TaoAsync();
+        var file = Path.Combine(_goc, "duong-dan-khong-hop-le.zip");
+        using (var zip = ZipFile.Open(file, ZipArchiveMode.Create))
+        {
+            await using (var thongTin = zip.CreateEntry("thongtin.json").Open())
+                await JsonSerializer.SerializeAsync(thongTin, new { PhienBan = 1, TaoLuc = DateTimeOffset.UtcNow });
+            await using (var duLieu = zip.CreateEntry("dulieu.json").Open())
+                await JsonSerializer.SerializeAsync(duLieu, new { PhienBan = 1, BanGhi = Array.Empty<object>() });
+            zip.CreateEntry("Images/../outside.txt");
+        }
+
+        await Assert.ThrowsAsync<ValidationException>(() => sv.KhoiPhucAsync(file));
+
+        await using var kt = db.CreateDbContext();
+        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
+        Assert.False(Directory.Exists(Path.Combine(_goc, "TuDong")));
+    }
+
+    private async Task<string> TaoZipAsync(string ten, string thongTin, string duLieu)
+    {
+        Directory.CreateDirectory(_goc);
+        var file = Path.Combine(_goc, ten);
+        using var zip = ZipFile.Open(file, ZipArchiveMode.Create);
+        await using (var w = new StreamWriter(zip.CreateEntry("thongtin.json").Open())) await w.WriteAsync(thongTin);
+        await using (var w = new StreamWriter(zip.CreateEntry("dulieu.json").Open())) await w.WriteAsync(duLieu);
+        return file;
+    }
+
+    [Fact]
+    public async Task KhoiPhuc_FileCuaBanCu_VanDocDuoc()
+    {
+        var (sv, db, _) = await TaoAsync();
+        var file = await TaoZipAsync("ban-cu.zip",
+            """{"PhienBan":1,"Migration":"20261208161352_ThemBaoHanhDen","ThoiGian":"2026-12-09T08:00:00","SoBanGhi":6,"SoAnh":0}""",
+            """
+            {"NhomLinhKien":[{"MaNhom":"MAIN","TenNhom":"Mainboard","CoKiemTraTuongThich":true,"ThuTu":2}],
+             "Hang":[{"MaHang":"ASUS","TenHang":"ASUS"}],
+             "Socket":[{"MaSocket":"AM5","TenSocket":"AM5"}],
+             "LinhKien":[{"$loai":"MAIN","MaSocket":"AM5","Chipset":"B650","SoKheRAM":4,"MaLK":"MAIN001","MaNhom":"MAIN","MaHang":"ASUS","TenLK":"Bo mạch cũ","GiaBan":3500000}],
+             "NguoiDung":[{"MaND":"ND001","TenDangNhap":"admin","MatKhauHash":"x","Salt":"y","HoTen":"Chủ","VaiTro":1,"DangHoatDong":true}],
+             "BaoGia":[],"TongBanGhi":5}
+            """);
+
+        await sv.KhoiPhucAsync(file);
+
+        await using var kt = db.CreateDbContext();
+        var main = Assert.IsType<Mainboard>(await kt.LinhKiens.SingleAsync());
+        Assert.Equal(("Bo mạch cũ", "B650", 4, 3_500_000m, 0), (main.TenLK, main.Chipset, main.SoKheRAM, main.GiaBan, main.PhienBan));
+        Assert.Equal(VaiTro.ChuCuaHang, (await kt.NguoiDungs.SingleAsync()).VaiTro);
+    }
+
+    [Theory]
+    [InlineData("""{"PhienBan":1,"BanGhi":[]}""")]
+    [InlineData("""{"PhienBan":1,"BanGhi":null}""")]
+    [InlineData("""{"NguoiDung":[]}""")]
+    [InlineData("[]")]
+    public async Task KhoiPhuc_FileKhongCoTaiKhoan_BaoLoi_DuLieuGiuNguyen(string duLieu)
+    {
+        var (sv, db, _) = await TaoAsync();
+        var file = await TaoZipAsync("rong.zip", """{"PhienBan":1,"TaoLuc":"2026-12-23T00:00:00+07:00"}""", duLieu);
+
+        await Assert.ThrowsAsync<ValidationException>(() => sv.KhoiPhucAsync(file));
+
+        await using var kt = db.CreateDbContext();
+        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
+        Assert.NotEqual(0, await kt.NguoiDungs.CountAsync());
     }
 }

@@ -30,6 +30,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Publish thất bại.' }
 Remove-Item (Join-Path $ra 'appsettings.Local.json') -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $goc 'src\PCManagement.WPF\appsettings.Local.example.json') $ra
 Copy-Item (Join-Path $goc 'docs\HuongDanCaiDat.md') $ra
+Copy-Item (Join-Path $goc 'docs\HuongDanKetNoiWifi.md') $ra
+Copy-Item (Join-Path $goc 'database\02_TaoTaiKhoanNhanVien.sql') $ra
 
 if (-not $KhongNen) {
     $zip = "$ra.zip"

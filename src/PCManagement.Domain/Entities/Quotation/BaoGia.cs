@@ -22,6 +22,8 @@ public class BaoGia
     public decimal TongTien { get; set; }
     public TrangThaiBaoGia TrangThai { get; set; } = TrangThaiBaoGia.Nhap;
     public string? GhiChu { get; set; }
+    /// <summary>Tăng 1 sau mỗi lần sửa. Dùng để phát hiện hai máy cùng sửa một bản ghi (concurrency token).</summary>
+    public int PhienBan { get; set; }
 
     public KhachHang? KhachHang { get; set; }
     public NguoiDung? NguoiDung { get; set; }

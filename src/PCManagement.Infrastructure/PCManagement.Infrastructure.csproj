@@ -26,6 +26,10 @@
     <ProjectReference Include="..\PCManagement.Domain\PCManagement.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Ảnh linh kiện mẫu, tên file = mã linh kiện (AnhMauSeeder chép ra thư mục ảnh khi mở app) -->
+    <EmbeddedResource Include="Persistence\Seed\AnhMau\*.jpg" LogicalName="AnhMau.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="PCManagement.Tests" />
   </ItemGroup>
 </Project>

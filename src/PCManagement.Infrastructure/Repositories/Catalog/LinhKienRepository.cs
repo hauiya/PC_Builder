@@ -5,6 +5,7 @@ using PCManagement.Application.Common.Exceptions;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
+using PCManagement.Infrastructure.KetNoi;
 using PCManagement.Infrastructure.Persistence;
 
 namespace PCManagement.Infrastructure.Repositories.Catalog;
@@ -79,7 +80,28 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
         return await q.OrderBy(l => l.GiaBan).ToListAsync(ct);
     }
 
-    public async Task<string> SinhMaMoiAsync(string maNhom, CancellationToken ct = default)
+    public async Task<string> ThemMoiAsync(LinhKien linhKien, CancellationToken ct = default)
+    {
+        for (var lan = 1; ; lan++)
+        {
+            linhKien.MaLK = await SinhMaMoiAsync(linhKien.MaNhom, ct);
+            try
+            {
+                await AddAsync(linhKien, ct);
+                return linhKien.MaLK;
+            }
+            catch (DbUpdateException ex) when (LoiKetNoi.LaTrungKhoaChinh(ex) && lan < TrungMa.SoLanThu)
+            {
+                await TrungMa.ChoAsync(ct);   // máy khác vừa lấy mã này → lấy mã kế tiếp
+            }
+            catch (DbUpdateException ex) when (LoiKetNoi.LaTrungKhoa(ex) && !LoiKetNoi.LaTrungKhoaChinh(ex))
+            {
+                throw new BusinessException($"PartNumber \"{linhKien.PartNumber}\" vừa được thêm ở máy khác.", ex);
+            }
+        }
+    }
+
+    private async Task<string> SinhMaMoiAsync(string maNhom, CancellationToken ct)
     {
         var tienTo = MaNhomLinhKien.TienToMa(maNhom);
         await using var db = await Factory.CreateDbContextAsync(ct);
@@ -99,6 +121,7 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
                      .Include(l => ((TanNhiet)l).TanNhietSockets)
                      .FirstOrDefaultAsync(l => l.MaLK == linhKien.MaLK, ct)
                  ?? throw new NotFoundException("linh kiện", linhKien.MaLK);
+        if (cu.PhienBan != linhKien.PhienBan) throw new XungDotException("Linh kiện");
 
         var bayGio = DateTime.Now;
         var doiGia = false;
@@ -113,6 +136,7 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
             doiGia = true;
         }
 
+        linhKien.PhienBan = cu.PhienBan + 1;
         linhKien.NgayTao = cu.NgayTao;
         linhKien.NgayCapNhatGia = doiGia ? bayGio : cu.NgayCapNhatGia;
         db.Entry(cu).CurrentValues.SetValues(linhKien);
@@ -126,7 +150,19 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
                 tanCu.TanNhietSockets.Add(new TanNhietSocket { MaLK = cu.MaLK, MaSocket = s });
         }
 
-        await db.SaveChangesAsync(ct);
+        await LuuAsync(db, ct);
+    }
+
+    private static async Task LuuAsync(AppDbContext db, CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new XungDotException("Linh kiện", ex);
+        }
     }
 
     public async Task DatTrangThaiAnAsync(string maLK, bool an, CancellationToken ct = default)
@@ -135,7 +171,8 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
         var lk = await db.LinhKiens.FirstOrDefaultAsync(l => l.MaLK == maLK, ct)
                  ?? throw new NotFoundException("linh kiện", maLK);
         lk.DaAn = an;
-        await db.SaveChangesAsync(ct);
+        lk.PhienBan++;
+        await LuuAsync(db, ct);
     }
 
     public async Task<IReadOnlyList<LichSuGia>> LayLichSuGiaAsync(string maLK, CancellationToken ct = default)

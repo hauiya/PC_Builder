@@ -43,4 +43,5 @@ public static class KhoaCaiDat
     public const string ThueVAT = "ThueVAT";                   // %, mặc định 10
     public const string HieuLucBaoGiaNgay = "HieuLucBaoGiaNgay"; // mặc định 7
     public const string LanSaoLuuCuoi = "LanSaoLuuCuoi";         // thời điểm sao lưu gần nhất (ISO 8601)
+    public const string DaGanAnhMau = "DaGanAnhMau";             // "1" = đã gắn ảnh cho linh kiện mẫu
 }

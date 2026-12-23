@@ -231,7 +231,7 @@ public partial class BaoGiaEditViewModel(
             MaBG = MaBG, SoBaoGia = SoBaoGia, MaKH = _goc.MaKH, TenKhachHang = TenKhachHang, SoDienThoai = SoDienThoai,
             Email = Email, DiaChi = DiaChi, MaHoSo = _goc.MaHoSo, MucCauHinh = _goc.MucCauHinh, NgayBaoGia = ngay,
             HieuLucDen = _hieuLucDen < NgayBaoGia.Value.Date ? NgayBaoGia.Value.Date : _hieuLucDen, BaoHanhDen = BaoHanhDen?.Date, ChietKhau = NhapLieu.DocTienTuyChon(ChietKhau) ?? 0, ThueVAT = vat, TrangThai = TrangThai,
-            GhiChu = GhiChu, NguoiLap = _goc.NguoiLap, Dong = Dongs.Select(d => d.SangDto()).ToList(),
+            GhiChu = GhiChu, NguoiLap = _goc.NguoiLap, PhienBan = _goc.PhienBan, Dong = Dongs.Select(d => d.SangDto()).ToList(),
         };
     }
 

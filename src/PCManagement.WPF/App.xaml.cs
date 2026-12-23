@@ -5,7 +5,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PCManagement.Application;
+using PCManagement.Application.Common.Exceptions;
 using PCManagement.Infrastructure;
+using PCManagement.Infrastructure.KetNoi;
 using PCManagement.Infrastructure.Persistence;
 using PCManagement.WPF.Services;
 using PCManagement.WPF.Shell;
@@ -30,6 +32,9 @@ public partial class App : System.Windows.Application
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
             new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN")));
 
+        // Lựa chọn ở màn "Kết nối dữ liệu" của máy này, ghi đè chuỗi kết nối trong appsettings
+        var khoKetNoi = new KhoCauHinhKetNoi(KhoCauHinhKetNoi.DuongDanMacDinh, new BaoVeDpapi());
+
         _host = Host.CreateDefaultBuilder()
             .UseContentRoot(AppContext.BaseDirectory)
             .ConfigureAppConfiguration(cfg =>
@@ -37,13 +42,15 @@ public partial class App : System.Windows.Application
                 cfg.Sources.Clear();
                 cfg.SetBasePath(AppContext.BaseDirectory)
                    .AddJsonFile("appsettings.json", optional: false)
-                   .AddJsonFile("appsettings.Local.json", optional: true);
+                   .AddJsonFile("appsettings.Local.json", optional: true)
+                   .AddInMemoryCollection(khoKetNoi.TaoGhiDe());
             })
             .ConfigureServices((ctx, services) =>
             {
                 services.AddApplication();
                 services.AddInfrastructure(ctx.Configuration);
                 services.AddWpf();
+                services.AddSingleton(khoKetNoi);
             })
             .Build();
 
@@ -63,11 +70,11 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             GhiLog(ex);
-            MessageBox.Show(
-                "Không kết nối hoặc khởi tạo được cơ sở dữ liệu.\n\n" +
-                "Kiểm tra SQL Server đang chạy và chuỗi kết nối trong appsettings.json / appsettings.Local.json.\n\n" +
-                $"Chi tiết: {ex.GetBaseException().Message}",
-                "Lỗi cơ sở dữ liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+            // Chưa có CSDL thì không đăng nhập được → cho chọn lại kết nối ngay, đóng lại thì thoát.
+            var loi = ex is BusinessException ? ex.Message
+                : LoiKetNoi.DienGiai(ex) ?? $"Không khởi tạo được cơ sở dữ liệu: {ex.GetBaseException().Message}";
+            if (!_host.Services.GetRequiredService<KetNoiDuLieu>().MoManHinh(loi)) Shutdown();
+            return;
         }
 
         // Cách khởi động (giống bản giao diện trước):

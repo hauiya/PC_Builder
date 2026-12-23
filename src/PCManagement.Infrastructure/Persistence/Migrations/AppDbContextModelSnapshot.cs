@@ -166,6 +166,10 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("PhienBan")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.Property<int>("SoLuongTon")
                         .HasColumnType("int");
 
@@ -256,6 +260,21 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("MaSocket");
 
                     b.ToTable("TanNhiet_Socket", (string)null);
+                });
+
+            modelBuilder.Entity("PCManagement.Domain.Entities.HeThong.AnhLuuTru", b =>
+                {
+                    b.Property<string>("TenFile")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<byte[]>("NoiDung")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.HasKey("TenFile");
+
+                    b.ToTable("AnhLuuTru", (string)null);
                 });
 
             modelBuilder.Entity("PCManagement.Domain.Entities.HeThong.CaiDat", b =>
@@ -427,6 +446,10 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("SYSDATETIME()");
+
+                    b.Property<int>("PhienBan")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.Property<string>("SoBaoGia")
                         .IsRequired()

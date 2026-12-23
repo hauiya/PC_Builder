@@ -1,21 +1,23 @@
 # Kiểm thử – PC Advisor
 
-## 1. Unit test (xUnit) – 168 test, chạy bằng `dotnet test`
+## 1. Unit test (xUnit) – 210 test, chạy bằng `dotnet test`
 
 Test chạy trên EF Core InMemory (`TestData/InMemoryDb.cs`), **không cần SQL Server**. Mọi file và thư mục tạm đều nằm trong `%TEMP%`, không ghi vào `%AppData%` thật.
 
 | Module | File test | Số test | Nội dung chính |
 |---|---|---:|---|
 | Catalog | `LinhKienServiceTests` | 13 | Thêm, sửa, ẩn, nhân bản; mã tự sinh; giá âm hoặc trùng mã → lỗi; lưu lịch sử giá khi đổi giá |
-| Catalog | `ThongSoMapperTests` | 7 | Ánh xạ thông số của 8 nhóm linh kiện |
+| Catalog | `ThongSoMapperTests` | 9 | Ánh xạ thông số của 8 nhóm linh kiện |
 | Compatibility | `QuyTacTests` | 37 | R1–R9: socket, chipset↔CPU, RAM DDR, khe RAM, công suất PSU, chiều dài VGA, form factor, tản nhiệt, M.2 |
 | Compatibility | `CompatibilityEngineTests`, `CauHinhThatTests` | 6 | Gộp kết quả, mức độ; cấu hình thật trong dữ liệu mẫu |
-| Import | `ChuanHoaTests`, `FileReaderTests`, `ImportServiceTests` | 21 | xlsx, xls, CSV UTF-8 và Windows-1258; chuẩn hóa NFC; ghép trùng; xem trước; lịch sử giá theo lần nhập |
-| Recommendation | `RecommendationServiceTests`, `HoSoNhuCauTests` | 13 | Khuyến nghị tương thích, ≤ và sát ngân sách; Nâng cấp khác rõ, +20–30%; ngân sách thấp → báo số tiền thiếu; đổi linh kiện |
-| Quotation | `BaoGiaServiceTests`, `BaoGiaTinhTienTests` | 14 | Chụp lại giá lúc lập; VAT, giảm giá; vòng đời trạng thái; nhân bản; xuất PDF và Excel |
-| Settings | `AuthServiceTests` | 9 | Đăng nhập đúng/sai; hash cũ (SHA256) tự nâng lên PBKDF2; đổi mật khẩu; quyền chủ / nhân viên; không khóa chủ cuối cùng |
-| Settings | `SaoLuuServiceTests` | 3 | Sao lưu → xóa dữ liệu → khôi phục ra đúng như cũ (kể cả TPT và ảnh); file sai định dạng → lỗi, dữ liệu giữ nguyên |
-| Infrastructure | `DataSeederTests`, `DuLieuMauTests` | 10 | Seed chạy lại nhiều lần không nhân đôi dữ liệu; 95 linh kiện mẫu hợp lệ; Dashboard đếm đúng |
+| Import | `ChuanHoaTests`, `FileReaderTests`, `ImportServiceTests` | 38 | xlsx, xls, CSV UTF-8 và Windows-1258; chuẩn hóa NFC; ghép trùng; xem trước; lịch sử giá theo lần nhập |
+| Recommendation | `RecommendationServiceTests`, `HoSoNhuCauTests` | 23 | Khuyến nghị tương thích, ≤ và sát ngân sách; Nâng cấp khác rõ, +20–30%; ngân sách thấp → báo số tiền thiếu; đổi linh kiện |
+| Quotation | `BaoGiaServiceTests`, `BaoGiaTinhTienTests` | 27 | Chụp lại giá lúc lập; VAT, giảm giá; vòng đời trạng thái; nhân bản; xuất PDF và Excel |
+| Settings | `AuthServiceTests` | 11 | Đăng nhập đúng/sai; hash cũ (SHA256) tự nâng lên PBKDF2; đổi mật khẩu; quyền chủ / nhân viên; không khóa chủ cuối cùng |
+| Settings | `SaoLuuServiceTests` | 9 | Sao lưu → xóa dữ liệu → khôi phục ra đúng như cũ (kể cả TPT và ảnh); file sai định dạng, không có tài khoản hoặc đường dẫn ảnh lạ → lỗi, dữ liệu giữ nguyên; đọc được file sao lưu của bản 1.0 |
+| Infrastructure | `KetNoiTests`, `DungChungNhieuMayTests` | 18 | Chuỗi kết nối máy quản lý / nhân viên, mật khẩu được mã hóa; hai máy cùng sửa → báo xung đột; ảnh dùng chung |
+| Infrastructure | `AnhMauSeederTests` | 2 | 95 linh kiện mẫu đều có ảnh; không gắn lại ảnh đã xóa |
+| Infrastructure | `DataSeederTests`, `DuLieuMauTests` | 17 | Seed chạy lại nhiều lần không nhân đôi dữ liệu; 95 linh kiện mẫu hợp lệ; Dashboard đếm đúng |
 
 ## 2. Kiểm thử giao diện (thủ công, có hỗ trợ UI Automation)
 
@@ -38,6 +40,6 @@ Thực hiện trên SQL Server thật (database `PCComponentDB`), với cả b�
 
 ## 3. Kiểm tra trước khi phát hành
 - [x] `dotnet build`: 0 lỗi, 0 cảnh báo
-- [x] `dotnet test`: 168/168 pass
+- [x] `dotnet test`: 210/210 pass (chạy lại 23/12/2026)
 - [x] `scripts\DongGoi.ps1` tạo `publish\PCAdvisor_1.0.0_win-x64.zip`, bản self-contained khoảng 90 MB
 - [x] Chạy được `PCManagement.exe` đã publish, giao diện tiếng Việt, xuất được PDF

@@ -8,15 +8,18 @@
 1. Giải nén `PCAdvisor_x.y.z_win-x64.zip` vào một thư mục cố định, ví dụ `C:\PCAdvisor`.
 2. Chọn chuỗi kết nối:
    - Dùng **LocalDB**: giữ nguyên, không cần làm gì.
-   - Dùng **SQL Server / Express**: đổi tên `appsettings.Local.example.json` thành `appsettings.Local.json`, sửa `Server=` cho đúng (ví dụ `Server=.\SQLEXPRESS`).
+   - Dùng **SQL Server / Express**: đổi tên `appsettings.Local.example.json` thành `appsettings.Local.json`, sửa `Server=` cho đúng (ví dụ `Server=.\\SQLEXPRESS`; trong file JSON phải gõ hai dấu `\\`).
 3. Chạy `PCManagement.exe`. Lần đầu chạy, ứng dụng tự tạo cơ sở dữ liệu `PCComponentDB` và nạp dữ liệu mẫu, mất khoảng 10–30 giây.
 4. Đăng nhập bằng **admin / admin123**, sau đó **đổi mật khẩu ngay**: bấm biểu tượng người dùng ở góc dưới bên trái.
+
+**Nhiều máy cùng dùng một dữ liệu qua Wi-Fi:** làm theo [HuongDanKetNoiWifi.md](HuongDanKetNoiWifi.md).
 
 ## 3. Dữ liệu nằm ở đâu
 | Nội dung | Vị trí |
 |---|---|
 | Cơ sở dữ liệu | SQL Server, database `PCComponentDB` |
-| Ảnh linh kiện | `%AppData%\PCManagement\Images` |
+| Ảnh linh kiện | Bảng `AnhLuuTru` trong CSDL, mỗi máy giữ một bản chép ở `%AppData%\PCManagement\Images` |
+| Lựa chọn kết nối của máy này (mật khẩu đã mã hóa) | `%AppData%\PCManagement\ketnoi.json` |
 | Bản tự sao lưu trước mỗi lần khôi phục | `%AppData%\PCManagement\SaoLuuTuDong` |
 | Nhật ký lỗi | `%AppData%\PCManagement\logs` |
 
@@ -30,5 +33,5 @@
 
 ## 6. Gặp lỗi "Không kết nối được cơ sở dữ liệu"
 - Kiểm tra dịch vụ SQL Server đang chạy (`services.msc` → *SQL Server (…)*).
-- Kiểm tra `Server=` trong `appsettings.Local.json`.
+- Màn **Kết nối dữ liệu** tự hiện khi không nối được. Nếu chọn "Chỉ dùng trên máy này" thì kiểm tra `Server=` trong `appsettings.Local.json`.
 - Xem chi tiết lỗi trong `%AppData%\PCManagement\logs`.

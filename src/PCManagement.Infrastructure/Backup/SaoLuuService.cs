@@ -1,276 +1,405 @@
-using System.Globalization;
 using System.IO.Compression;
+using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Application.Settings.Dtos;
 using PCManagement.Domain.Common;
-using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.HeThong;
-using PCManagement.Domain.Entities.Import;
-using PCManagement.Domain.Entities.Quotation;
-using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Infrastructure.Persistence;
+using PCManagement.Infrastructure.Storage;
 
 namespace PCManagement.Infrastructure.Backup;
 
-/// <summary>
-/// Sao lưu / khôi phục do ứng dụng tự làm: 1 file .zip = dulieu.json (toàn bộ bảng) + thongtin.json + Images/.
-/// Lý do không dùng BACKUP DATABASE: tài khoản dịch vụ SQL Server (NT Service\MSSQLSERVER) không ghi được vào
-/// thư mục của người dùng (lỗi hệ điều hành 5), và ứng dụng cũng không đọc được thư mục Backup của SQL Server.
-/// </summary>
-public class SaoLuuService(IDbContextFactory<AppDbContext> factory, IImageStorage anh, string? thuMucTuDong = null) : IBackupService
+public sealed class SaoLuuService(
+    IDbContextFactory<AppDbContext> factory,
+    IImageStorage imageStorage,
+    string? thuMucTuDong = null) : IBackupService
 {
     private const int PhienBanDinhDang = 1;
+    private const string TenDuLieu = "dulieu.json";
+    private const string TenThongTin = "thongtin.json";
+    private static readonly JsonSerializerOptions JsonOptions = new();
 
-    /// <summary>Mặc định %AppData%\PCManagement\SaoLuuTuDong (test truyền thư mục tạm).</summary>
-    public string ThuMucTuDong { get; } = thuMucTuDong
-        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "SaoLuuTuDong");
-
-    /// <summary>Toàn bộ dữ liệu – mỗi bảng 1 mảng. LinhKien đa hình (CPU, VGA…) có trường "$loai".</summary>
-    public class GoiDuLieu
-    {
-        public List<NhomLinhKien> NhomLinhKien { get; set; } = [];
-        public List<Hang> Hang { get; set; } = [];
-        public List<Socket> Socket { get; set; } = [];
-        public List<LinhKien> LinhKien { get; set; } = [];
-        public List<TanNhietSocket> TanNhietSocket { get; set; } = [];
-        public List<ChipsetDoiCPU> ChipsetDoiCPU { get; set; } = [];
-        public List<NguoiDung> NguoiDung { get; set; } = [];
-        public List<CaiDat> CaiDat { get; set; } = [];
-        public List<HoSoNhuCau> HoSoNhuCau { get; set; } = [];
-        public List<PhanBoNganSach> PhanBoNganSach { get; set; } = [];
-        public List<PhanMem> PhanMem { get; set; } = [];
-        public List<KhachHang> KhachHang { get; set; } = [];
-        public List<BaoGia> BaoGia { get; set; } = [];
-        public List<ChiTietBaoGia> ChiTietBaoGia { get; set; } = [];
-        public List<NhaPhanPhoi> NhaPhanPhoi { get; set; } = [];
-        public List<LanNhapFile> LanNhapFile { get; set; } = [];
-        public List<LichSuGia> LichSuGia { get; set; } = [];
-
-        public int TongBanGhi => NhomLinhKien.Count + Hang.Count + Socket.Count + LinhKien.Count + TanNhietSocket.Count
-            + ChipsetDoiCPU.Count + NguoiDung.Count + CaiDat.Count + HoSoNhuCau.Count + PhanBoNganSach.Count + PhanMem.Count
-            + KhachHang.Count + BaoGia.Count + ChiTietBaoGia.Count + NhaPhanPhoi.Count + LanNhapFile.Count + LichSuGia.Count;
-    }
-
-    public record ThongTinSaoLuu(int PhienBan, string? Migration, DateTime ThoiGian, int SoBanGhi, int SoAnh);
-
-    /// <summary>JSON chỉ chứa cột dữ liệu (bỏ thuộc tính điều hướng, thuộc tính tính toán) + đa hình LinhKien.</summary>
-    public static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = false,
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver
-        {
-            Modifiers =
-            {
-                ti =>
-                {
-                    if (ti.Kind != JsonTypeInfoKind.Object || ti.Type.Namespace?.StartsWith("PCManagement.Domain.Entities") != true) return;
-                    foreach (var p in ti.Properties.Where(p => p.Set is null || !LaCotDuLieu(p.PropertyType)).ToList())
-                        ti.Properties.Remove(p);
-                    if (ti.Type == typeof(LinhKien))
-                    {
-                        ti.PolymorphismOptions = new JsonPolymorphismOptions
-                        {
-                            TypeDiscriminatorPropertyName = "$loai",
-                            DerivedTypes =
-                            {
-                                new(typeof(CPU), "CPU"), new(typeof(Mainboard), "MAIN"), new(typeof(RAM), "RAM"),
-                                new(typeof(VGA), "VGA"), new(typeof(OCung), "OCUNG"), new(typeof(PSU), "PSU"),
-                                new(typeof(CaseMayTinh), "CASE"), new(typeof(TanNhiet), "TANNHIET"),
-                            },
-                        };
-                    }
-                },
-            },
-        },
-    };
-
-    private static bool LaCotDuLieu(Type t)
-    {
-        t = Nullable.GetUnderlyingType(t) ?? t;
-        return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime);
-    }
-
-    // ============================== SAO LƯU ==============================
+    public string ThuMucTuDong { get; } = thuMucTuDong ??
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "SaoLuuTuDong");
 
     public async Task<KetQuaSaoLuu> SaoLuuAsync(string thuMucDich, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(thuMucDich)) throw new ValidationException("Chưa chọn thư mục sao lưu.");
-        var ketQua = await GhiFileAsync(thuMucDich, ct).ConfigureAwait(false);
-        await GhiThoiDiemSaoLuuAsync(ct).ConfigureAwait(false);
-        return ketQua;
-    }
+        if (string.IsNullOrWhiteSpace(thuMucDich))
+            throw new ValidationException("Vui lòng chọn thư mục lưu bản sao lưu.");
 
-    private async Task<KetQuaSaoLuu> GhiFileAsync(string thuMucDich, CancellationToken ct)
-    {
-        await using var db = await factory.CreateDbContextAsync(ct);
-        var goi = new GoiDuLieu
-        {
-            NhomLinhKien = await db.NhomLinhKiens.AsNoTracking().ToListAsync(ct),
-            Hang = await db.Hangs.AsNoTracking().ToListAsync(ct),
-            Socket = await db.Sockets.AsNoTracking().ToListAsync(ct),
-            LinhKien = await db.LinhKiens.AsNoTracking().ToListAsync(ct),
-            TanNhietSocket = await db.TanNhietSockets.AsNoTracking().ToListAsync(ct),
-            ChipsetDoiCPU = await db.ChipsetDoiCPUs.AsNoTracking().ToListAsync(ct),
-            NguoiDung = await db.NguoiDungs.AsNoTracking().ToListAsync(ct),
-            CaiDat = await db.CaiDats.AsNoTracking().ToListAsync(ct),
-            HoSoNhuCau = await db.HoSoNhuCaus.AsNoTracking().ToListAsync(ct),
-            PhanBoNganSach = await db.PhanBoNganSachs.AsNoTracking().ToListAsync(ct),
-            PhanMem = await db.PhanMems.AsNoTracking().ToListAsync(ct),
-            KhachHang = await db.KhachHangs.AsNoTracking().ToListAsync(ct),
-            BaoGia = await db.BaoGias.AsNoTracking().ToListAsync(ct),
-            ChiTietBaoGia = await db.ChiTietBaoGias.AsNoTracking().ToListAsync(ct),
-            NhaPhanPhoi = await db.NhaPhanPhois.AsNoTracking().ToListAsync(ct),
-            LanNhapFile = await db.LanNhapFiles.AsNoTracking().ToListAsync(ct),
-            LichSuGia = await db.LichSuGias.AsNoTracking().ToListAsync(ct),
-        };
-        var anhs = Directory.Exists(anh.ThuMucAnh) ? Directory.GetFiles(anh.ThuMucAnh) : [];
-        var thongTin = new ThongTinSaoLuu(PhienBanDinhDang, MigrationHienTai(db), DateTime.Now, goi.TongBanGhi, anhs.Length);
+        var tenFile = $"PCManagement_SaoLuu_{DateTime.Now:yyyyMMdd_HHmmssfff}_{Guid.NewGuid():N}.zip";
+        var duongDan = Path.Combine(thuMucDich, tenFile);
+        var tam = duongDan + ".tmp";
 
-        var duongDan = Path.Combine(thuMucDich, $"PCManagement_SaoLuu_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
         try
         {
             Directory.CreateDirectory(thuMucDich);
-            await using (var fs = new FileStream(duongDan, FileMode.CreateNew, FileAccess.Write))
-            using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var banGhi = await DocDuLieuAsync(db, ct);
+            var soAnh = 0;
+
+            await using (var stream = new FileStream(tam, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: false))
             {
-                await GhiMucAsync(zip, "thongtin.json", s => JsonSerializer.SerializeAsync(s, thongTin, cancellationToken: ct));
-                await GhiMucAsync(zip, "dulieu.json", s => JsonSerializer.SerializeAsync(s, goi, Json, ct));
-                foreach (var f in anhs) zip.CreateEntryFromFile(f, "Images/" + Path.GetFileName(f));
+                await GhiJsonAsync(archive, TenDuLieu, new DuLieuLuuTru(PhienBanDinhDang, banGhi), ct);
+                await GhiJsonAsync(archive, TenThongTin, new ThongTinLuuTru(PhienBanDinhDang, DateTimeOffset.UtcNow, MigrationMoiNhat(db)), ct);
+                soAnh = await ThemAnhAsync(archive, db, ct);
             }
+
+            File.Move(tam, duongDan);
+            await CapNhatThoiDiemAsync(db, ct);
+            return new KetQuaSaoLuu(duongDan, new FileInfo(duongDan).Length, banGhi.Count, soAnh);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new BusinessException("Không ghi được file sao lưu vào thư mục đã chọn (thư mục chỉ đọc, hết dung lượng hoặc không có quyền).", ex);
         }
-        return new KetQuaSaoLuu(duongDan, new FileInfo(duongDan).Length, goi.TongBanGhi, anhs.Length);
+        finally
+        {
+            if (File.Exists(tam)) File.Delete(tam);
+        }
     }
-
-    private static async Task GhiMucAsync(ZipArchive zip, string ten, Func<Stream, Task> ghi)
-    {
-        await using var s = zip.CreateEntry(ten, CompressionLevel.Optimal).Open();
-        await ghi(s);
-    }
-
-    private static string? MigrationHienTai(AppDbContext db)
-        => db.Database.IsRelational() ? db.Database.GetMigrations().LastOrDefault() : null;
-
-    private async Task GhiThoiDiemSaoLuuAsync(CancellationToken ct)
-    {
-        await using var db = await factory.CreateDbContextAsync(ct);
-        var cd = await db.CaiDats.FirstOrDefaultAsync(c => c.Khoa == KhoaCaiDat.LanSaoLuuCuoi, ct);
-        var giaTri = DateTime.Now.ToString("o", CultureInfo.InvariantCulture);
-        if (cd is null) db.CaiDats.Add(new CaiDat { Khoa = KhoaCaiDat.LanSaoLuuCuoi, GiaTri = giaTri });
-        else cd.GiaTri = giaTri;
-        await db.SaveChangesAsync(ct);
-    }
-
-    // ============================== KHÔI PHỤC ==============================
 
     public async Task<KetQuaSaoLuu> KhoiPhucAsync(string fileSaoLuu, CancellationToken ct = default)
     {
-        if (!File.Exists(fileSaoLuu)) throw new ValidationException("Không tìm thấy file sao lưu.");
-
-        GoiDuLieu goi;
-        ThongTinSaoLuu thongTin;
-        try
-        {
-            using var zip = ZipFile.OpenRead(fileSaoLuu);
-            thongTin = await DocMucAsync<ThongTinSaoLuu>(zip, "thongtin.json", null, ct);
-            goi = await DocMucAsync<GoiDuLieu>(zip, "dulieu.json", Json, ct);
-        }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or KeyNotFoundException)
-        {
-            throw new ValidationException("File không phải bản sao lưu của PC Advisor hoặc đã bị hỏng.");
-        }
-
-        await using (var kt = await factory.CreateDbContextAsync(ct))
-        {
-            var hienTai = MigrationHienTai(kt);
-            if (thongTin.PhienBan != PhienBanDinhDang || (hienTai is not null && thongTin.Migration != hienTai))
-                throw new ValidationException(
-                    $"Bản sao lưu được tạo từ phiên bản dữ liệu khác ({thongTin.Migration ?? "?"}), không khôi phục được vào phiên bản hiện tại ({hienTai}).");
-        }
-        if (goi.NguoiDung.Count == 0) throw new ValidationException("Bản sao lưu không có tài khoản người dùng nào – không khôi phục để tránh bị khóa ngoài.");
-
-        // Lưới an toàn: sao lưu dữ liệu hiện tại trước khi xóa
-        await GhiFileAsync(ThuMucTuDong, ct).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(fileSaoLuu) || !File.Exists(fileSaoLuu))
+            throw new ValidationException("Không tìm thấy file sao lưu.");
 
         await using var db = await factory.CreateDbContextAsync(ct);
-        await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
-
-        // 1. Xóa theo thứ tự con → cha
-        db.ChiTietBaoGias.RemoveRange(await db.ChiTietBaoGias.ToListAsync(ct));
-        db.BaoGias.RemoveRange(await db.BaoGias.ToListAsync(ct));
-        db.KhachHangs.RemoveRange(await db.KhachHangs.ToListAsync(ct));
-        db.LichSuGias.RemoveRange(await db.LichSuGias.ToListAsync(ct));
-        db.LanNhapFiles.RemoveRange(await db.LanNhapFiles.ToListAsync(ct));
-        db.NhaPhanPhois.RemoveRange(await db.NhaPhanPhois.ToListAsync(ct));
-        db.PhanBoNganSachs.RemoveRange(await db.PhanBoNganSachs.ToListAsync(ct));
-        db.HoSoNhuCaus.RemoveRange(await db.HoSoNhuCaus.ToListAsync(ct));
-        db.PhanMems.RemoveRange(await db.PhanMems.ToListAsync(ct));
-        db.TanNhietSockets.RemoveRange(await db.TanNhietSockets.ToListAsync(ct));
-        db.LinhKiens.RemoveRange(await db.LinhKiens.ToListAsync(ct));
-        db.ChipsetDoiCPUs.RemoveRange(await db.ChipsetDoiCPUs.ToListAsync(ct));
-        db.Sockets.RemoveRange(await db.Sockets.ToListAsync(ct));
-        db.Hangs.RemoveRange(await db.Hangs.ToListAsync(ct));
-        db.NhomLinhKiens.RemoveRange(await db.NhomLinhKiens.ToListAsync(ct));
-        db.NguoiDungs.RemoveRange(await db.NguoiDungs.ToListAsync(ct));
-        db.CaiDats.RemoveRange(await db.CaiDats.ToListAsync(ct));
-        await db.SaveChangesAsync(ct);
-        db.ChangeTracker.Clear();
-
-        // 2. Thêm theo thứ tự cha → con
-        db.NhomLinhKiens.AddRange(goi.NhomLinhKien);
-        db.Hangs.AddRange(goi.Hang);
-        db.Sockets.AddRange(goi.Socket);
-        db.NguoiDungs.AddRange(goi.NguoiDung);
-        db.CaiDats.AddRange(goi.CaiDat);
-        db.ChipsetDoiCPUs.AddRange(goi.ChipsetDoiCPU);
-        db.LinhKiens.AddRange(goi.LinhKien);
-        db.TanNhietSockets.AddRange(goi.TanNhietSocket);
-        db.HoSoNhuCaus.AddRange(goi.HoSoNhuCau);
-        db.PhanBoNganSachs.AddRange(goi.PhanBoNganSach);
-        db.PhanMems.AddRange(goi.PhanMem);
-        db.NhaPhanPhois.AddRange(goi.NhaPhanPhoi);
-        db.LanNhapFiles.AddRange(goi.LanNhapFile);
-        foreach (var ls in goi.LichSuGia) ls.MaLS = 0;   // cột IDENTITY: để CSDL tự đánh số lại
-        db.LichSuGias.AddRange(goi.LichSuGia);
-        db.KhachHangs.AddRange(goi.KhachHang);
-        db.BaoGias.AddRange(goi.BaoGia);
-        db.ChiTietBaoGias.AddRange(goi.ChiTietBaoGia);
+        ZipArchive archive;
         try
         {
-            await db.SaveChangesAsync(ct);
-            if (tx is not null) await tx.CommitAsync(ct);
+            archive = ZipFile.OpenRead(fileSaoLuu);
         }
-        catch (DbUpdateException ex)
+        catch (InvalidDataException ex)
         {
-            throw new BusinessException("Dữ liệu trong bản sao lưu không hợp lệ – đã hủy, dữ liệu hiện tại giữ nguyên.", ex);
+            throw new ValidationException($"File sao lưu bị hỏng: {ex.Message}");
         }
 
-        // 3. Ảnh
-        var soAnh = 0;
-        using (var zip = ZipFile.OpenRead(fileSaoLuu))
+        using var archiveScope = archive;
+        var duLieu = await DocVaKiemTraLuuTruAsync(archive, db, ct);
+        var cacAnh = archive.Entries.Where(e => e.FullName.StartsWith("Images/", StringComparison.Ordinal)).ToList();
+        KiemTraDuongDanAnh(cacAnh);
+
+        Directory.CreateDirectory(ThuMucTuDong);
+        await SaoLuuAsync(ThuMucTuDong, ct);
+
+        var thuMucAnh = Path.GetFullPath(imageStorage.ThuMucAnh);
+        var thuMucCha = Path.GetDirectoryName(thuMucAnh)
+            ?? throw new InvalidOperationException("Không xác định được thư mục ảnh.");
+        Directory.CreateDirectory(thuMucCha);
+        var thuMucTam = Path.Combine(thuMucCha, ".pcmanagement-restore-" + Guid.NewGuid().ToString("N"));
+        var thuMucCu = thuMucAnh + ".previous-" + Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(thuMucTam);
+
+        var daChuyenThuMucCu = false;
+        var daDatThuMucMoi = false;
+        try
         {
-            Directory.CreateDirectory(anh.ThuMucAnh);
-            foreach (var e in zip.Entries.Where(e => e.FullName.StartsWith("Images/") && e.Name.Length > 0))
+            await GiaiNenAnhAsync(cacAnh, thuMucTam, ct);
+            await using var transaction = db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory"
+                ? null
+                : await db.Database.BeginTransactionAsync(ct);
+            await XoaDuLieuAsync(db, ct);
+            await GhiDuLieuAsync(db, duLieu.BanGhi, ct);
+            if (imageStorage.LuuTrongCSDL) await DatabaseInitializer.DuaAnhLenCSDLAsync(db, thuMucTam, ct);
+
+            if (Directory.Exists(thuMucAnh))
             {
-                e.ExtractToFile(Path.Combine(anh.ThuMucAnh, Path.GetFileName(e.Name)), overwrite: true);
+                Directory.Move(thuMucAnh, thuMucCu);
+                daChuyenThuMucCu = true;
+            }
+
+            Directory.Move(thuMucTam, thuMucAnh);
+            daDatThuMucMoi = true;
+            if (transaction is not null) await transaction.CommitAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            if (daDatThuMucMoi && Directory.Exists(thuMucAnh))
+                Directory.Delete(thuMucAnh, recursive: true);
+            if (daChuyenThuMucCu && Directory.Exists(thuMucCu))
+                Directory.Move(thuMucCu, thuMucAnh);
+            if (ex is DbUpdateException)
+                throw new BusinessException("Dữ liệu trong bản sao lưu không hợp lệ – đã hủy, dữ liệu hiện tại giữ nguyên.", ex);
+            throw;
+        }
+        finally
+        {
+            if (Directory.Exists(thuMucTam)) Directory.Delete(thuMucTam, recursive: true);
+        }
+
+        if (Directory.Exists(thuMucCu)) Directory.Delete(thuMucCu, recursive: true);
+        return new KetQuaSaoLuu(fileSaoLuu, new FileInfo(fileSaoLuu).Length, duLieu.BanGhi.Count, cacAnh.Count);
+    }
+
+    private async Task<List<BangGhiLuuTru>> DocDuLieuAsync(AppDbContext db, CancellationToken ct)
+    {
+        var ketQua = new List<BangGhiLuuTru>();
+        // Ảnh nằm trong thư mục Images của file zip, không ghi lặp vào dulieu.json
+        foreach (var goc in db.Model.GetEntityTypes().Where(e => e.BaseType is null && !e.IsOwned() && e.ClrType != typeof(AnhLuuTru)))
+        {
+            var setMethod = typeof(DbContext).GetMethods()
+                .Single(m => m.Name == nameof(DbContext.Set) && m.IsGenericMethodDefinition && m.GetParameters().Length == 0)
+                .MakeGenericMethod(goc.ClrType);
+            var query = (IQueryable)setMethod.Invoke(db, null)!;
+            var entities = await Queryable.Cast<object>(query).ToListAsync(ct);
+
+            foreach (var entity in entities)
+            {
+                var entry = db.Entry(entity);
+                var properties = entry.Metadata.GetProperties().ToDictionary(
+                    p => p.Name,
+                    p => JsonSerializer.SerializeToElement(entry.Property(p.Name).CurrentValue, p.ClrType, JsonOptions),
+                    StringComparer.Ordinal);
+                ketQua.Add(new BangGhiLuuTru(entry.Metadata.ClrType.FullName!, properties));
+            }
+        }
+
+        return ketQua;
+    }
+
+    private async Task<int> ThemAnhAsync(ZipArchive archive, AppDbContext db, CancellationToken ct)
+    {
+        var gocAnh = Path.GetFullPath(imageStorage.ThuMucAnh);
+        var cacFile = Directory.Exists(gocAnh) ? Directory.GetFiles(gocAnh, "*", SearchOption.AllDirectories) : [];
+        var soAnh = 0;
+
+        // Ảnh do máy khác thêm mà máy này chưa tải về thì chỉ có trong CSDL
+        if (imageStorage.LuuTrongCSDL)
+        {
+            var coSan = cacFile.Select(f => Path.GetRelativePath(gocAnh, f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var tenAnh = await db.AnhLuuTrus.Select(a => a.TenFile).ToListAsync(ct);
+            foreach (var ten in tenAnh.Where(t => !coSan.Contains(t) && ImageStorageService.LaTenFileAnToan(t)))
+            {
+                var noiDung = await db.AnhLuuTrus.Where(a => a.TenFile == ten).Select(a => a.NoiDung).FirstAsync(ct);
+                await using var dich = archive.CreateEntry("Images/" + ten, CompressionLevel.Optimal).Open();
+                await dich.WriteAsync(noiDung, ct);
                 soAnh++;
             }
         }
-        return new KetQuaSaoLuu(fileSaoLuu, new FileInfo(fileSaoLuu).Length, goi.TongBanGhi, soAnh);
+
+        foreach (var file in cacFile)
+        {
+            ct.ThrowIfCancellationRequested();
+            var tuongDoi = Path.GetRelativePath(gocAnh, file).Replace('\\', '/');
+            var entry = archive.CreateEntry("Images/" + tuongDoi, CompressionLevel.Optimal);
+            await using var dich = entry.Open();
+            await using var nguon = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+            await nguon.CopyToAsync(dich, ct);
+            soAnh++;
+        }
+
+        return soAnh;
     }
 
-    private static async Task<T> DocMucAsync<T>(ZipArchive zip, string ten, JsonSerializerOptions? opts, CancellationToken ct)
+    private static async Task GhiJsonAsync<T>(ZipArchive archive, string ten, T giaTri, CancellationToken ct)
     {
-        var muc = zip.GetEntry(ten) ?? throw new KeyNotFoundException(ten);
-        await using var s = muc.Open();
-        return await JsonSerializer.DeserializeAsync<T>(s, opts, ct) ?? throw new JsonException("Rỗng");
+        var entry = archive.CreateEntry(ten, CompressionLevel.Optimal);
+        await using var stream = entry.Open();
+        await JsonSerializer.SerializeAsync(stream, giaTri, JsonOptions, ct);
     }
+
+    private static async Task<DuLieuLuuTru> DocVaKiemTraLuuTruAsync(ZipArchive archive, AppDbContext db, CancellationToken ct)
+    {
+        var entryDuLieu = archive.GetEntry(TenDuLieu)
+            ?? throw new ValidationException("File sao lưu thiếu dữ liệu.");
+        var entryThongTin = archive.GetEntry(TenThongTin)
+            ?? throw new ValidationException("File sao lưu thiếu thông tin định dạng.");
+
+        try
+        {
+            await using var streamThongTin = entryThongTin.Open();
+            var thongTin = await JsonSerializer.DeserializeAsync<ThongTinLuuTru>(streamThongTin, JsonOptions, ct);
+            if (thongTin?.PhienBan != PhienBanDinhDang)
+                throw new ValidationException("Phiên bản file sao lưu không được hỗ trợ.");
+            // File từ phiên bản cũ hơn vẫn nhận (cột thiếu lấy giá trị mặc định); file từ phiên bản mới hơn thì không.
+            if (thongTin.Migration is { } migration && db.Database.IsRelational() && !db.Database.GetMigrations().Contains(migration))
+                throw new ValidationException($"File sao lưu được tạo từ phiên bản phần mềm mới hơn ({migration}). Hãy cập nhật phần mềm rồi khôi phục lại.");
+
+            await using var streamDuLieu = entryDuLieu.Open();
+            using var json = await JsonDocument.ParseAsync(streamDuLieu, cancellationToken: ct);
+            var goc = json.RootElement;
+            if (goc.ValueKind != JsonValueKind.Object)
+                throw new ValidationException("Dữ liệu trong file sao lưu không hợp lệ.");
+
+            var duLieu = goc.TryGetProperty(nameof(DuLieuLuuTru.BanGhi), out _)
+                ? goc.Deserialize<DuLieuLuuTru>(JsonOptions)
+                : DocDinhDangCu(goc, db);
+            if (duLieu?.BanGhi is null || duLieu.PhienBan != PhienBanDinhDang)
+                throw new ValidationException("Dữ liệu trong file sao lưu không hợp lệ.");
+
+            KiemTraBanGhi(duLieu.BanGhi, db);
+            if (!duLieu.BanGhi.Any(b => b.Loai == typeof(NguoiDung).FullName))
+                throw new ValidationException("Bản sao lưu không có tài khoản người dùng nào – không khôi phục để tránh bị khóa ngoài.");
+            return duLieu;
+        }
+        catch (JsonException ex)
+        {
+            throw new ValidationException($"Dữ liệu trong file sao lưu không hợp lệ: {ex.Message}");
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new ValidationException($"File sao lưu bị hỏng: {ex.Message}");
+        }
+    }
+
+    private static string? MigrationMoiNhat(AppDbContext db)
+        => db.Database.IsRelational() ? db.Database.GetMigrations().LastOrDefault() : null;
+
+    /// <summary>
+    /// File của bản 1.0 (trước khi dùng chung nhiều máy): mỗi bảng là một mảng mang tên lớp, ví dụ "Hang": [...];
+    /// riêng LinhKien có trường "$loai" cho biết lớp con. Đổi về dạng danh sách bản ghi đang dùng.
+    /// </summary>
+    private static DuLieuLuuTru DocDinhDangCu(JsonElement goc, AppDbContext db)
+    {
+        var loaiTheoTen = db.Model.GetEntityTypes().Where(e => !e.IsOwned()).ToDictionary(e => e.ClrType.Name, StringComparer.Ordinal);
+        var banGhi = new List<BangGhiLuuTru>();
+        foreach (var bang in goc.EnumerateObject())
+        {
+            if (bang.Value.ValueKind != JsonValueKind.Array) continue;   // số tổng "TongBanGhi"
+            if (!loaiTheoTen.ContainsKey(bang.Name))
+                throw new ValidationException("File sao lưu chứa loại dữ liệu không được hỗ trợ.");
+
+            foreach (var dong in bang.Value.EnumerateArray())
+            {
+                if (dong.ValueKind != JsonValueKind.Object)
+                    throw new ValidationException("Dữ liệu trong file sao lưu không hợp lệ.");
+                var tenLoai = dong.TryGetProperty("$loai", out var maLoai) ? TenLopLinhKien(maLoai.GetString()) : bang.Name;
+                if (!loaiTheoTen.TryGetValue(tenLoai, out var loai))
+                    throw new ValidationException("File sao lưu chứa loại dữ liệu không được hỗ trợ.");
+
+                var cot = loai.GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+                banGhi.Add(new BangGhiLuuTru(loai.ClrType.FullName!,
+                    dong.EnumerateObject().Where(p => cot.Contains(p.Name)).ToDictionary(p => p.Name, p => p.Value.Clone(), StringComparer.Ordinal)));
+            }
+        }
+        return new DuLieuLuuTru(PhienBanDinhDang, banGhi);
+    }
+
+    private static string TenLopLinhKien(string? maLoai) => maLoai switch
+    {
+        "MAIN" => "Mainboard",
+        "OCUNG" => "OCung",
+        "CASE" => "CaseMayTinh",
+        "TANNHIET" => "TanNhiet",
+        _ => maLoai ?? "",   // CPU, RAM, VGA, PSU trùng tên lớp
+    };
+
+    private static void KiemTraBanGhi(IEnumerable<BangGhiLuuTru> banGhi, AppDbContext db)
+    {
+        foreach (var dong in banGhi)
+        {
+            var entityType = db.Model.FindEntityType(dong.Loai)
+                ?? throw new ValidationException("File sao lưu chứa loại dữ liệu không được hỗ trợ.");
+            if (entityType.IsOwned() || entityType.ClrType.IsAbstract)
+                throw new ValidationException("File sao lưu chứa loại dữ liệu không hợp lệ.");
+
+            var tenThuocTinh = entityType.GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+            if (dong.ThuocTinh.Keys.Any(k => !tenThuocTinh.Contains(k)))
+                throw new ValidationException("File sao lưu chứa thuộc tính dữ liệu không được hỗ trợ.");
+        }
+    }
+
+    private static void KiemTraDuongDanAnh(IEnumerable<ZipArchiveEntry> entries)
+    {
+        foreach (var entry in entries)
+        {
+            var ten = entry.FullName.Replace('\\', '/');
+            var phan = ten.Split('/');
+            if (phan.Length < 2 || phan[0] != "Images" ||
+                phan.Skip(1).Any(p => p is "" or "." or "..") ||
+                Path.IsPathRooted(ten))
+                throw new ValidationException("File sao lưu chứa đường dẫn ảnh không hợp lệ.");
+        }
+    }
+
+    private static async Task GiaiNenAnhAsync(IEnumerable<ZipArchiveEntry> entries, string thuMucDich, CancellationToken ct)
+    {
+        var goc = Path.GetFullPath(thuMucDich) + Path.DirectorySeparatorChar;
+        foreach (var entry in entries)
+        {
+            ct.ThrowIfCancellationRequested();
+            var tuongDoi = entry.FullName.Replace('\\', '/').Substring("Images/".Length);
+            var dich = Path.GetFullPath(Path.Combine(thuMucDich, tuongDoi.Replace('/', Path.DirectorySeparatorChar)));
+            if (!dich.StartsWith(goc, StringComparison.OrdinalIgnoreCase))
+                throw new ValidationException("File sao lưu chứa đường dẫn ảnh không hợp lệ.");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(dich)!);
+            await using var nguon = entry.Open();
+            await using var streamDich = new FileStream(dich, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            await nguon.CopyToAsync(streamDich, ct);
+        }
+    }
+
+    private static async Task XoaDuLieuAsync(AppDbContext db, CancellationToken ct)
+    {
+        foreach (var goc in db.Model.GetEntityTypes().Where(e => e.BaseType is null && !e.IsOwned()))
+        {
+            var setMethod = typeof(DbContext).GetMethods()
+                .Single(m => m.Name == nameof(DbContext.Set) && m.IsGenericMethodDefinition && m.GetParameters().Length == 0)
+                .MakeGenericMethod(goc.ClrType);
+            var query = (IQueryable)setMethod.Invoke(db, null)!;
+            db.RemoveRange(await Queryable.Cast<object>(query).ToListAsync(ct));
+        }
+
+        await db.SaveChangesAsync(ct);
+        db.ChangeTracker.Clear();
+    }
+
+    private static async Task GhiDuLieuAsync(AppDbContext db, IEnumerable<BangGhiLuuTru> banGhi, CancellationToken ct)
+    {
+        foreach (var dong in banGhi)
+        {
+            var entityType = db.Model.FindEntityType(dong.Loai)!;
+            var entity = Activator.CreateInstance(entityType.ClrType, nonPublic: true)
+                ?? throw new ValidationException("Không thể khôi phục loại dữ liệu trong file sao lưu.");
+
+            foreach (var property in entityType.GetProperties())
+            {
+                if (!dong.ThuocTinh.TryGetValue(property.Name, out var jsonValue)) continue;
+                // Khóa tự tăng (LichSuGia): SQL Server không cho ghi giá trị cũ, và không bảng nào tham chiếu tới → để CSDL cấp số mới
+                if (property.IsPrimaryKey() && property.ValueGenerated == ValueGenerated.OnAdd && property.ClrType != typeof(string)) continue;
+                var value = jsonValue.Deserialize(property.ClrType, JsonOptions);
+                if (property.PropertyInfo is { CanWrite: true } propertyInfo)
+                    propertyInfo.SetValue(entity, value);
+                else if (property.FieldInfo is { } fieldInfo)
+                    fieldInfo.SetValue(entity, value);
+            }
+
+            db.Add(entity);
+            var entry = db.Entry(entity);
+            foreach (var property in entityType.GetProperties().Where(p => p.IsShadowProperty()))
+            {
+                if (dong.ThuocTinh.TryGetValue(property.Name, out var jsonValue))
+                    entry.Property(property.Name).CurrentValue = jsonValue.Deserialize(property.ClrType, JsonOptions);
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static async Task CapNhatThoiDiemAsync(AppDbContext db, CancellationToken ct)
+    {
+        var caiDat = await db.CaiDats.FindAsync([KhoaCaiDat.LanSaoLuuCuoi], ct);
+        if (caiDat is null)
+            db.CaiDats.Add(new Domain.Entities.HeThong.CaiDat
+            {
+                Khoa = KhoaCaiDat.LanSaoLuuCuoi,
+                GiaTri = DateTimeOffset.Now.ToString("O"),
+            });
+        else
+            caiDat.GiaTri = DateTimeOffset.Now.ToString("O");
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private sealed record DuLieuLuuTru(int PhienBan, List<BangGhiLuuTru> BanGhi);
+    private sealed record ThongTinLuuTru(int PhienBan, DateTimeOffset TaoLuc, string? Migration = null);
+    private sealed record BangGhiLuuTru(string Loai, Dictionary<string, JsonElement> ThuocTinh);
 }

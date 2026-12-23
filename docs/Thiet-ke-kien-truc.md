@@ -54,7 +54,7 @@ Giao diện (WPF/MVVM)  →  Nghiệp vụ (Application)  →  Lõi (Domain)
 Nhập ngân sách + nhu cầu (+ phần mềm)
    → RecommendationService.DeXuatAsync()        ← đọc HoSoNhuCau, PhanBoNganSach, LinhKien
         → với mỗi tổ hợp: CompatibilityEngine.KiemTra()
-   → 3 cấu hình (Tối thiểu / Khuyến nghị / Cao cấp) hoặc cảnh báo "thiếu X đồng"
+   → 2 phương án (Khuyến nghị / Nâng cấp đắt hơn 20–30%) hoặc cảnh báo "thiếu X đồng"
    → Nhân viên đổi linh kiện → KiemTra() lại + tính lại tổng tiền
    → QuotationService.TaoTuCauHinhAsync() → BaoGia + ChiTietBaoGia (lưu DB)
    → Xuất PDF (QuestPDF) / Excel (ClosedXML)
@@ -449,7 +449,7 @@ Ký hiệu vai trò (chi tiết ở mục 5): **LEAD** = Tech Lead/Integrator, *
 | Đề xuất | `HoSoNhuCau`, `PhanBoNganSach`, `PhanMem` | Dữ liệu thuật toán đề xuất (chỉnh được, không sửa code) |
 | Báo giá | `KhachHang`, `BaoGia`, `ChiTietBaoGia` | Báo giá và lịch sử báo giá |
 | Nhập dữ liệu | `NhaPhanPhoi`, `LanNhapFile`, `LichSuGia` | Nhập file NPP, lịch sử thay đổi giá |
-| Hệ thống | `NguoiDung`, `CaiDat` | Đăng nhập, cấu hình cửa hàng |
+| Hệ thống | `NguoiDung`, `CaiDat`, `AnhLuuTru` | Đăng nhập, cấu hình cửa hàng, ảnh dùng chung cho nhiều máy |
 
 ### 6.3. Quan hệ
 
@@ -468,6 +468,7 @@ Ký hiệu vai trò (chi tiết ở mục 5): **LEAD** = Tech Lead/Integrator, *
 | `LinhKien` – `LichSuGia` | 1 – n |
 | `NhaPhanPhoi` – `LanNhapFile` | 1 – n |
 | `LanNhapFile` – `LichSuGia` | 1 – n (tùy chọn; giá sửa tay thì NULL) |
+| `LinhKien.Anh` – `AnhLuuTru.TenFile` | Tham chiếu theo tên file, **không có khóa ngoại** |
 
 ### 6.4. ERD
 
@@ -499,6 +500,7 @@ erDiagram
     NhaPhanPhoi ||--o{ LanNhapFile : ""
     NguoiDung ||--o{ LanNhapFile : "thực hiện"
     LanNhapFile |o--o{ LichSuGia : ""
+    AnhLuuTru |o..o{ LinhKien : "theo tên file, không FK"
 ```
 
 ### 6.5. SQL CREATE TABLE
@@ -543,7 +545,8 @@ CREATE TABLE LinhKien (
     ThongSoKhac    NVARCHAR(MAX) NULL,                   -- mô tả thêm (màn hình, phụ kiện…)
     DaAn           BIT           NOT NULL DEFAULT 0,
     NgayCapNhatGia DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
-    NgayTao        DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+    NgayTao        DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
+    PhienBan       INT           NOT NULL DEFAULT 0      -- tăng 1 mỗi lần sửa, phát hiện hai máy cùng sửa
 );
 CREATE INDEX IX_LinhKien_Nhom_An  ON LinhKien(MaNhom, DaAn) INCLUDE (GiaBan, TenLK);
 CREATE INDEX IX_LinhKien_TenLK    ON LinhKien(TenLK);
@@ -653,6 +656,11 @@ CREATE TABLE CaiDat (                                    -- key-value
     GiaTri NVARCHAR(500) NOT NULL                        -- TyLeCaoCap, HeSoDuPhongNguon, ThueVAT, HieuLucBaoGiaNgay
 );
 
+CREATE TABLE AnhLuuTru (                                 -- ảnh dùng chung cho nhiều máy
+    TenFile NVARCHAR(260)  NOT NULL PRIMARY KEY,
+    NoiDung VARBINARY(MAX) NOT NULL
+);
+
 /* ===================== ĐỀ XUẤT ===================== */
 CREATE TABLE HoSoNhuCau (
     MaHoSo          NVARCHAR(20)  NOT NULL PRIMARY KEY,
@@ -707,7 +715,9 @@ CREATE TABLE BaoGia (
     ThueVAT    DECIMAL(5,2)  NOT NULL DEFAULT 0,
     TongTien   DECIMAL(18,0) NOT NULL,                   -- lưu lại để tra cứu nhanh
     TrangThai  NVARCHAR(20)  NOT NULL DEFAULT N'Nhap',   -- Nhap / DaGui / DaChot / Huy
-    GhiChu     NVARCHAR(500) NULL
+    GhiChu     NVARCHAR(500) NULL,
+    BaoHanhDen DATE          NULL,
+    PhienBan   INT           NOT NULL DEFAULT 0          -- như LinhKien.PhienBan
 );
 CREATE INDEX IX_BaoGia_Ngay ON BaoGia(NgayBaoGia DESC);
 CREATE INDEX IX_BaoGia_KH   ON BaoGia(MaKH);

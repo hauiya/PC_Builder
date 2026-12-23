@@ -46,13 +46,17 @@ Mỗi project chia folder theo module: `Catalog`, `Compatibility`, `Recommendati
 2. Clone repo, mở `PCManagement.sln`.
 3. **Chuỗi kết nối:**
    - Có LocalDB (`(localdb)\MSSQLLocalDB`) → không cần làm gì.
-   - Dùng SQL Server cài trên máy → copy `src/PCManagement.WPF/appsettings.Local.example.json` thành `appsettings.Local.json` (cùng thư mục) rồi sửa `Server=` cho đúng: `localhost` (bản mặc định) hoặc `localhost\SQLEXPRESS` (bản Express). File này **không được commit**.
+   - Dùng SQL Server cài trên máy → copy `src/PCManagement.WPF/appsettings.Local.example.json` thành `appsettings.Local.json` (cùng thư mục) rồi sửa `Server=` cho đúng: `localhost` (bản mặc định) hoặc `localhost\\SQLEXPRESS` (bản Express; trong file JSON phải gõ hai dấu `\\`). File này **không được commit**.
 4. Chuột phải `PCManagement.WPF` → **Set as Startup Project** → **F5**.
    Ứng dụng tự tạo database `PCComponentDB` (chạy migration) và nạp dữ liệu nền (nhóm linh kiện, hãng, socket, hồ sơ nhu cầu, cài đặt) khi khởi động.
 5. Mở SSMS, kết nối tới server ở bước 3 để xem các bảng.
 6. Chạy test: **Test → Test Explorer → Run All** (hoặc `dotnet test`).
 
 Tài khoản mặc định được seed sẵn: `admin` / `admin123` (Chủ cửa hàng). Sau khi đăng nhập, bấm biểu tượng người dùng ở góc dưới sidebar để đổi mật khẩu và thêm nhân viên. Nhân viên dùng được mọi màn trừ **Cài đặt**.
+
+## Nhiều máy cùng dùng một dữ liệu (cùng Wi-Fi)
+
+Máy quản lý chạy SQL Server Express, máy nhân viên nối thẳng vào đó qua màn **Kết nối…** ở cửa sổ Đăng nhập. Các bước cài đặt: [docs/HuongDanKetNoiWifi.md](docs/HuongDanKetNoiWifi.md). Lựa chọn kết nối lưu ở `%AppData%\PCManagement\ketnoi.json` trên từng máy (mật khẩu mã hóa bằng DPAPI), không nằm trong thư mục mã nguồn.
 
 ## Sao lưu dữ liệu
 

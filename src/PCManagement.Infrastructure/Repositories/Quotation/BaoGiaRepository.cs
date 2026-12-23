@@ -3,6 +3,7 @@ using PCManagement.Application.Common.Exceptions;
 using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Domain.Entities.Quotation;
 using PCManagement.Domain.Enums;
+using PCManagement.Infrastructure.KetNoi;
 using PCManagement.Infrastructure.Persistence;
 
 namespace PCManagement.Infrastructure.Repositories.Quotation;
@@ -24,7 +25,7 @@ public class BaoGiaRepository(IDbContextFactory<AppDbContext> factory) : IBaoGia
         CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        var q = db.BaoGias.AsNoTracking().Include(b => b.KhachHang).Include(b => b.ChiTietBaoGias).AsQueryable();
+        var q = db.BaoGias.AsNoTracking().Include(b => b.KhachHang).Include(b => b.NguoiDung).Include(b => b.ChiTietBaoGias).AsQueryable();
         if (!string.IsNullOrWhiteSpace(khach))
         {
             var tk = khach.Trim();
@@ -51,6 +52,29 @@ public class BaoGiaRepository(IDbContextFactory<AppDbContext> factory) : IBaoGia
     }
 
     public async Task<string> LuuAsync(BaoGia baoGia, KhachHang khachHang, CancellationToken ct = default)
+    {
+        // Hai máy cùng lưu báo giá mới có thể sinh ra cùng một mã → máy lưu sau lấy số kế tiếp rồi lưu lại.
+        var laMoi = string.IsNullOrEmpty(baoGia.MaBG);
+        for (var lan = 1; ; lan++)
+        {
+            try
+            {
+                return await LuuMotLanAsync(baoGia, khachHang, ct);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new XungDotException("Báo giá", ex);
+            }
+            catch (DbUpdateException ex) when (LoiKetNoi.LaTrungKhoa(ex) && lan < TrungMa.SoLanThu)
+            {
+                if (laMoi) baoGia.MaBG = baoGia.SoBaoGia = "";
+                baoGia.KhachHang = null;
+                await TrungMa.ChoAsync(ct);
+            }
+        }
+    }
+
+    private async Task<string> LuuMotLanAsync(BaoGia baoGia, KhachHang khachHang, CancellationToken ct)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
 
@@ -87,6 +111,8 @@ public class BaoGiaRepository(IDbContextFactory<AppDbContext> factory) : IBaoGia
         {
             var cu = await db.BaoGias.Include(b => b.ChiTietBaoGias).FirstOrDefaultAsync(b => b.MaBG == baoGia.MaBG, ct)
                      ?? throw new NotFoundException("báo giá", baoGia.MaBG);
+            if (cu.PhienBan != baoGia.PhienBan) throw new XungDotException("Báo giá");
+            cu.PhienBan++;
             cu.MaKH = baoGia.MaKH;
             cu.MaHoSo = baoGia.MaHoSo;
             cu.MucCauHinh = baoGia.MucCauHinh;
@@ -115,6 +141,14 @@ public class BaoGiaRepository(IDbContextFactory<AppDbContext> factory) : IBaoGia
         await using var db = await factory.CreateDbContextAsync(ct);
         var bg = await db.BaoGias.FirstOrDefaultAsync(b => b.MaBG == maBG, ct) ?? throw new NotFoundException("báo giá", maBG);
         bg.TrangThai = moi;
-        await db.SaveChangesAsync(ct);
+        bg.PhienBan++;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new XungDotException("Báo giá", ex);
+        }
     }
 }

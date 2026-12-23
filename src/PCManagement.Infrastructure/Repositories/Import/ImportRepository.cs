@@ -87,7 +87,11 @@ public class ImportRepository(IDbContextFactory<AppDbContext> factory) : IImport
                 lk.GiaBan = giaBan;
                 doi = true;
             }
-            if (doi) lk.NgayCapNhatGia = bayGio;
+            if (doi)
+            {
+                lk.NgayCapNhatGia = bayGio;
+                lk.PhienBan++;
+            }
         }
 
         // Linh kiện mới: sinh mã liên tiếp theo nhóm
@@ -111,6 +115,10 @@ public class ImportRepository(IDbContextFactory<AppDbContext> factory) : IImport
         try
         {
             await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new BusinessException("Có linh kiện vừa được sửa ở máy khác – hãy xem trước lại rồi ghi. Không có thay đổi nào được lưu.", ex);
         }
         catch (DbUpdateException ex)
         {

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using PCManagement.Application.Common.Exceptions;
+using PCManagement.Infrastructure.KetNoi;
 
 namespace PCManagement.WPF.Common;
 
@@ -31,7 +32,7 @@ public abstract partial class BaseViewModel : ObservableObject
         catch (Exception ex)
         {
             App.GhiLog(ex);
-            ThongBaoLoi = "Đã xảy ra lỗi: " + ex.GetBaseException().Message;
+            ThongBaoLoi = LoiKetNoi.DienGiai(ex) ?? "Đã xảy ra lỗi: " + ex.GetBaseException().Message;
         }
         finally
         {

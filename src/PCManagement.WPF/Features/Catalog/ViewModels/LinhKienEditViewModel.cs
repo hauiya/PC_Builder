@@ -24,6 +24,7 @@ public partial class LinhKienEditViewModel(
 {
     private Dictionary<string, string> _thongSoHienTai = new();
     private bool _dangNap;
+    private int _phienBan;
 
     public ObservableCollection<NhomLinhKien> Nhoms { get; } = [];
     public ObservableCollection<Hang> Hangs { get; } = [];
@@ -73,6 +74,7 @@ public partial class LinhKienEditViewModel(
                 SoLuongTon = lk.SoLuongTon.ToString();
                 ThongSoKhac = lk.ThongSoKhac;
                 DaAn = lk.DaAn;
+                _phienBan = lk.PhienBan;
                 Anh = lk.Anh;
                 AnhHienThi = lk.AnhHienThi;
                 HangDangChon = Hangs.FirstOrDefault(h => h.MaHang == lk.MaHang);
@@ -83,6 +85,7 @@ public partial class LinhKienEditViewModel(
             {
                 LaThemMoi = true;
                 MaLK = "";
+                _phienBan = 0;
                 _thongSoHienTai = new();
                 var maNhom = (thamSo as ThemLinhKienMoi)?.MaNhom;
                 NhomDangChon = Nhoms.FirstOrDefault(n => n.MaNhom == maNhom) ?? Nhoms.FirstOrDefault();
@@ -151,6 +154,7 @@ public partial class LinhKienEditViewModel(
             SoLuongTon = NhapLieu.DocSoNguyen(SoLuongTon, "Số lượng tồn"),
             ThongSoKhac = ThongSoKhac,
             DaAn = DaAn,
+            PhienBan = _phienBan,
             Anh = Anh,
             ThongSo = Truongs.ToDictionary(t => t.Truong.Khoa, t => t.LayGiaTri()),
         };

@@ -43,6 +43,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     // Hệ thống
     public DbSet<NguoiDung> NguoiDungs => Set<NguoiDung>();
     public DbSet<CaiDat> CaiDats => Set<CaiDat>();
+    public DbSet<AnhLuuTru> AnhLuuTrus => Set<AnhLuuTru>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -7,7 +7,7 @@
 
         <!-- System Boundary -->
         <mxCell id="sys_boundary" value="Hệ thống Quản lý &amp; Đề xuất Linh kiện PC (Windows App)" style="shape=rect;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontStyle=1;fontSize=15;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=2;spacingTop=10;" vertex="1" parent="1">
-          <mxGeometry x="250" y="40" width="710" height="840" as="geometry" />
+          <mxGeometry x="250" y="40" width="710" height="1030" as="geometry" />
         </mxCell>
 
         <!-- Actors -->
@@ -16,7 +16,7 @@
         </mxCell>
 
         <mxCell id="actor_owner" value="Chủ cửa hàng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="85" y="650" width="40" height="80" as="geometry" />
+          <mxGeometry x="85" y="745" width="40" height="80" as="geometry" />
         </mxCell>
 
         <!-- Generalization: Chủ cửa hàng inherits Nhân viên tư vấn -->
@@ -42,11 +42,11 @@
         </mxCell>
 
         <!-- Use Cases: Zone 2 - Đề xuất & Kiểm tra tương thích -->
-        <mxCell id="uc_recommend" value="Đề xuất cấu hình tự động&#xa;(3 mức: Tối thiểu / Khuyến nghị / Cao cấp)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="uc_recommend" value="Đề xuất cấu hình tự động&#xa;(2 phương án: Khuyến nghị / Nâng cấp)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="320" y="305" width="240" height="70" as="geometry" />
         </mxCell>
 
-        <mxCell id="uc_low_budget" value="Cảnh báo ngân sách thấp&#xa;&amp; Gợi ý mức tối thiểu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="uc_low_budget" value="Cảnh báo ngân sách thấp&#xa;&amp; Báo số tiền còn thiếu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="680" y="250" width="230" height="60" as="geometry" />
         </mxCell>
 
@@ -67,21 +67,21 @@
           <mxGeometry x="680" y="480" width="220" height="55" as="geometry" />
         </mxCell>
 
-        <mxCell id="uc_convert_order" value="Chuyển báo giá thành&#xa;đơn đặt hàng" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="uc_convert_order" value="Đổi trạng thái báo giá&#xa;(Nháp / Đã gửi / Đã chốt / Hủy)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="680" y="555" width="220" height="55" as="geometry" />
         </mxCell>
 
         <!-- Use Cases: Zone 4 - Quản trị & Cài đặt (Chủ cửa hàng) -->
-        <mxCell id="uc_profiles" value="Quản lý hồ sơ nhu cầu&#xa;&amp; Tỷ lệ mức Cao cấp" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="330" y="625" width="220" height="60" as="geometry" />
+        <mxCell id="uc_profiles" value="Quản lý hồ sơ nhu cầu&#xa;&amp; Tỷ lệ mức Nâng cấp" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="720" width="220" height="60" as="geometry" />
         </mxCell>
 
         <mxCell id="uc_settings" value="Cài đặt thông tin cửa hàng&#xa;(Logo, Địa chỉ in báo giá)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="330" y="705" width="220" height="60" as="geometry" />
+          <mxGeometry x="330" y="800" width="220" height="60" as="geometry" />
         </mxCell>
 
-        <mxCell id="uc_backup" value="Sao lưu dữ liệu&#xa;(SQLite &amp; Thư mục ảnh)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="330" y="785" width="220" height="60" as="geometry" />
+        <mxCell id="uc_backup" value="Sao lưu &amp; Khôi phục&#xa;(CSDL SQL Server &amp; Ảnh)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="880" width="220" height="60" as="geometry" />
         </mxCell>
 
         <!-- Associations: Nhân viên tư vấn -->
@@ -157,7 +157,25 @@
           <mxGeometry x="1000" y="275" width="230" height="30" as="geometry" />
         </mxCell>
 
-      </root>
+      <mxCell id="uc_connect" value="Kết nối dữ liệu dùng chung&#xa;nhiều máy (cùng Wi-Fi)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="615" width="220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_conflict" value="Cảnh báo khi hai máy cùng sửa&#xa;một báo giá / linh kiện" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="640" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_accounts" value="Quản lý tài khoản&#xa;nhân viên" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="960" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_staff_connect" value="" style="endArrow=none;html=1;entryX=0;entryY=0.5;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_staff" target="uc_connect">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc_owner_accounts" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="actor_owner" target="uc_accounts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_conflict_quote" value="&amp;laquo;extend&amp;raquo;" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#7e22ce;fontColor=#7e22ce;fontSize=11;fontStyle=2;" edge="1" parent="1" source="uc_conflict" target="uc_quote">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

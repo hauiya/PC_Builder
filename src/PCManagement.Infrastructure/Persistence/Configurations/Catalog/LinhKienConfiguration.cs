@@ -25,6 +25,7 @@ public class LinhKienConfiguration : IEntityTypeConfiguration<LinhKien>
         b.Property(x => x.BaoHanhThang).HasDefaultValue(36);
         b.Property(x => x.NgayCapNhatGia).HasDefaultValueSql("SYSDATETIME()");
         b.Property(x => x.NgayTao).HasDefaultValueSql("SYSDATETIME()");
+        b.Property(x => x.PhienBan).IsConcurrencyToken();
         b.Ignore(x => x.ConHang);
 
         b.HasOne(x => x.NhomLinhKien).WithMany(n => n.LinhKiens).HasForeignKey(x => x.MaNhom).OnDelete(DeleteBehavior.Restrict);

@@ -61,7 +61,7 @@ internal sealed class DemoDbFactory(DbContextOptions<AppDbContext> options) : ID
 }
 
 /// <summary>Mở app: nạp file XML (nếu có) vào bộ nhớ, rồi seed dữ liệu nền còn thiếu.</summary>
-internal sealed class KhoiTaoTuFileXml(KhoFileXml kho, IDbContextFactory<AppDbContext> factory) : IDatabaseInitializer
+internal sealed class KhoiTaoTuFileXml(KhoFileXml kho, IDbContextFactory<AppDbContext> factory, IImageStorage anh) : IDatabaseInitializer
 {
     public async Task KhoiTaoAsync(CancellationToken ct = default)
     {
@@ -69,6 +69,7 @@ internal sealed class KhoiTaoTuFileXml(KhoFileXml kho, IDbContextFactory<AppDbCo
         await db.Database.EnsureCreatedAsync(ct);
         kho.Nap(db);
         await DataSeeder.SeedAsync(db, ct);   // lần đầu: tạo 95 linh kiện mẫu + admin/admin123; các lần sau: không đổi gì
+        await AnhMauSeeder.GanAnhAsync(db, anh.ThuMucAnh, ct);
         kho.Ghi();
     }
 }

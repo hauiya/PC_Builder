@@ -18,7 +18,8 @@ public partial class CaiDatViewModel(
     IImageStorage imageStorage,
     IFilePickerService filePicker,
     IDialogService dialog,
-    INavigationService navigation) : BaseViewModel, INavigationAware
+    INavigationService navigation,
+    KetNoiDuLieu ketNoi) : BaseViewModel, INavigationAware
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -84,6 +85,13 @@ public partial class CaiDatViewModel(
 
     [RelayCommand]
     private Task MoHoSoNhuCauAsync() => navigation.NavigateToAsync<HoSoNhuCauViewModel>();
+
+    // ================= Kết nối nhiều máy =================
+    public bool CoKetNoi => ketNoi.CoHoTro;
+    public string MoTaKetNoi => ketNoi.MoTa;
+
+    [RelayCommand]
+    private void MoKetNoi() => ketNoi.MoManHinh();
 
     // ================= Sao lưu & khôi phục =================
     [ObservableProperty] private string? _ketQuaSaoLuu;

@@ -65,7 +65,7 @@
                             <TextBox Text="{Binding HieuLucNgay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="Mức Nâng cấp đắt hơn Khuyến nghị (%, 20–30)" Style="{StaticResource NhanO}"/>
+                            <TextBlock Text="Nâng cấp đắt hơn (%, 20–30)" Style="{StaticResource NhanO}"/>
                             <TextBox Text="{Binding TyLeCaoCap, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
@@ -90,6 +90,17 @@
                     <StackPanel>
                         <TextBlock Text="Hồ sơ nhu cầu &amp; phần mềm" Style="{StaticResource TieuDeMuc}"/>
                         <TextBlock Text="Phân bổ ngân sách, yêu cầu tối thiểu cho từng nhu cầu và yêu cầu của phần mềm." Style="{StaticResource ChuPhu}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource The}" Margin="0,0,0,16" Visibility="{Binding CoKetNoi, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Thiết lập…" Command="{Binding MoKetNoiCommand}"
+                            VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="Thiết lập kết nối nhiều máy"/>
+                    <StackPanel>
+                        <TextBlock Text="Dùng chung dữ liệu trên nhiều máy" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBlock Text="{Binding MoTaKetNoi}" Style="{StaticResource ChuPhu}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
