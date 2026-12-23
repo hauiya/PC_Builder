@@ -21,7 +21,7 @@ using PCManagement.Infrastructure.Storage;
 namespace PCManagement.Infrastructure;
 
 /// <summary>
-/// ★ LEAD + DB. Đăng ký hạ tầng. Repository/Exporter/Reader riêng của module được thêm
+/// Đăng ký hạ tầng. Repository/Exporter/Reader riêng của module được thêm
 /// vào khối tương ứng bên dưới (mỗi người chỉ sửa đúng khối của mình).
 /// </summary>
 public static class DependencyInjection
@@ -31,8 +31,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
     {
-        var cs = config.GetConnectionString("Default") ?? ConnectionStringMacDinh;
-        services.AddDbContextFactory<AppDbContext>(o => o.UseSqlServer(cs));
+        // Đọc chuỗi kết nối bên trong lambda (chạy khi mở CSDL lần đầu), vì TuDongKetNoi có thể đổi server trước lúc đó
+        services.AddDbContextFactory<AppDbContext>(o => o.UseSqlServer(config.GetConnectionString("Default") ?? ConnectionStringMacDinh));
         services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
         services.AddTransient(typeof(IRepository<>), typeof(Repository<>));
 

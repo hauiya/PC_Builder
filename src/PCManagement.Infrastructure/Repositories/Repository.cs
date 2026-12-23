@@ -58,6 +58,16 @@ public class Repository<T>(IDbContextFactory<AppDbContext> factory) : IRepositor
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task<T?> SuaAsync(object[] khoa, Action<T> sua, CancellationToken ct = default)
+    {
+        await using var db = await Factory.CreateDbContextAsync(ct);
+        var entity = await db.Set<T>().FindAsync(khoa, ct);
+        if (entity is null) return null;
+        sua(entity);
+        await db.SaveChangesAsync(ct);
+        return entity;
+    }
+
     public async Task DeleteAsync(T entity, CancellationToken ct = default)
     {
         await using var db = await Factory.CreateDbContextAsync(ct);

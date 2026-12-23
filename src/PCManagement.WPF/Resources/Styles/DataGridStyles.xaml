@@ -18,7 +18,8 @@
         <Setter Property="CanUserReorderColumns" Value="False"/>
         <Setter Property="CanUserResizeRows" Value="False"/>
         <!-- Cột Width="Auto": tự vừa chữ dài nhất (kể cả tiêu đề), không cắt chữ / giá.
-             Bảng rộng hơn khung thì hiện thanh cuộn ngang. -->
+             Bảng rộng hơn khung thì hiện thanh cuộn ngang.
+             Không trộn thêm cột Width="*": khi đó WPF chỉ cho cột Auto rộng bằng tiêu đề và cắt mất nội dung. -->
         <Setter Property="ColumnWidth" Value="Auto"/>
         <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
@@ -32,13 +33,21 @@
         <Setter Property="Background" Value="{StaticResource BrushNen}"/>
         <Setter Property="Foreground" Value="{StaticResource BrushChuPhu}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Padding" Value="12,8"/>
         <Setter Property="BorderBrush" Value="{StaticResource BrushVien}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    </Style>
+    <Style TargetType="DataGridRow">
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource BrushNen}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style TargetType="DataGridCell">
         <Setter Property="Padding" Value="10,0"/>
         <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridCell">
@@ -50,9 +59,18 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="#E8F0FB"/>
+                <Setter Property="Background" Value="{StaticResource BrushNenChon}"/>
                 <Setter Property="Foreground" Value="{StaticResource BrushChu}"/>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Cột số, cột tiền: canh phải cả tiêu đề (HeaderStyle) lẫn nội dung (ElementStyle) -->
+    <Style x:Key="TieuDeCotSo" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter Property="HorizontalContentAlignment" Value="Right"/>
+    </Style>
+    <Style x:Key="OCotSo" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="2,0"/>
     </Style>
 </ResourceDictionary>

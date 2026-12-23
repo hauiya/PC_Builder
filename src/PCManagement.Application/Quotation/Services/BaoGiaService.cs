@@ -83,7 +83,7 @@ public class BaoGiaService(
         {
             MaBG = dto.MaBG, SoBaoGia = dto.SoBaoGia, MaND = nguoiDung.MaND, MaHoSo = dto.MaHoSo, MucCauHinh = dto.MucCauHinh,
             NgayBaoGia = dto.NgayBaoGia, HieuLucDen = dto.HieuLucDen.Date, BaoHanhDen = dto.BaoHanhDen?.Date, ChietKhau = dto.ChietKhau, ThueVAT = dto.ThueVAT,
-            TrangThai = dto.TrangThai, GhiChu = string.IsNullOrWhiteSpace(dto.GhiChu) ? null : dto.GhiChu.Trim(),
+            TrangThai = dto.TrangThai, PhienBan = dto.PhienBan, GhiChu = string.IsNullOrWhiteSpace(dto.GhiChu) ? null : dto.GhiChu.Trim(),
             ChiTietBaoGias = dto.Dong.GroupBy(d => d.MaLK).Select(g => new ChiTietBaoGia
             {
                 MaLK = g.Key, TenLKLuuLai = g.First().TenLK, DonGia = g.First().DonGia,
@@ -123,7 +123,7 @@ public class BaoGiaService(
         MaBG = bg.MaBG, SoBaoGia = bg.SoBaoGia.Trim(), MaKH = bg.MaKH, TenKhachHang = bg.KhachHang?.HoTen ?? "",
         SoDienThoai = bg.KhachHang?.SoDienThoai, Email = bg.KhachHang?.Email, DiaChi = bg.KhachHang?.DiaChi,
         MaHoSo = bg.MaHoSo, MucCauHinh = bg.MucCauHinh, NgayBaoGia = bg.NgayBaoGia, HieuLucDen = bg.HieuLucDen, BaoHanhDen = bg.BaoHanhDen,
-        ChietKhau = bg.ChietKhau, ThueVAT = bg.ThueVAT, TrangThai = bg.TrangThai, GhiChu = bg.GhiChu, NguoiLap = bg.NguoiDung?.HoTen,
+        ChietKhau = bg.ChietKhau, ThueVAT = bg.ThueVAT, TrangThai = bg.TrangThai, GhiChu = bg.GhiChu, NguoiLap = bg.NguoiDung?.HoTen, PhienBan = bg.PhienBan,
         // CSDL trả chi tiết theo khóa (mã linh kiện) → sắp lại theo thứ tự nhóm cho dễ đọc
         Dong = bg.ChiTietBaoGias.OrderBy(c => ThuTuNhom(c.LinhKien?.MaNhom)).ThenBy(c => c.TenLKLuuLai).Select(c => new DongBaoGiaDto
         {

@@ -1,0 +1,15 @@
+name: Báo lỗi
+description: Phần mềm chạy sai hoặc bị dừng
+labels: [bug]
+body:
+  - type: input
+    attributes: { label: Phiên bản, placeholder: "2.4.0" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Các bước gây lỗi, placeholder: "1. Mở màn…\n2. Bấm…" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Kết quả mong muốn và kết quả thực tế }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Nhật ký lỗi, description: "Trong %AppData%\\PCManagement\\logs. Xóa thông tin riêng trước khi dán.", render: text }

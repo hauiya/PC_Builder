@@ -174,7 +174,6 @@ public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucT
     [ObservableProperty] private bool _coDuLieu;
     [ObservableProperty] private string? _thongBaoTrong;
     [ObservableProperty] private decimal _tongTien;
-    [ObservableProperty] private int _tongDiem;
     [ObservableProperty] private MucDoLoi? _trangThai;
     [ObservableProperty] private string? _tenTrangThai;
     [ObservableProperty] private string? _chenhLech;
@@ -192,7 +191,6 @@ public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucT
         if (pa is null) return;
 
         TongTien = pa.TongTien;
-        if (pa.TongDiem > 0) TongDiem = pa.TongDiem;
         TrangThai = pa.TrangThai;
         TenTrangThai = pa.TrangThai switch
         {

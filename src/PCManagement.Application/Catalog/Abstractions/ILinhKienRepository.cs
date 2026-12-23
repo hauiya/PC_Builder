@@ -14,8 +14,8 @@ public interface ILinhKienRepository : IRepository<LinhKien>
 
     Task<IReadOnlyList<LinhKien>> LayUngVienAsync(string maNhom, decimal giaToiDa, CancellationToken ct = default);
 
-    /// <summary>Mã tiếp theo của nhóm, ví dụ CPU013.</summary>
-    Task<string> SinhMaMoiAsync(string maNhom, CancellationToken ct = default);
+    /// <summary>Thêm linh kiện với mã tiếp theo của nhóm (ví dụ CPU013); trả về mã. Hai máy thêm cùng lúc vẫn ra hai mã khác nhau.</summary>
+    Task<string> ThemMoiAsync(LinhKien linhKien, CancellationToken ct = default);
 
     /// <summary>Cập nhật linh kiện; nếu giá bán/giá nhập đổi thì ghi LichSuGia trong cùng transaction.</summary>
     Task CapNhatAsync(LinhKien linhKien, string maND, CancellationToken ct = default);

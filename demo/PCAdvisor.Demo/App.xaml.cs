@@ -35,6 +35,7 @@ public partial class App : System.Windows.Application
                 cfg.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["App:ImageFolder"] = Path.Combine(_thuMucDuLieu, "Images"),
+                    ["App:AnhTrongCSDL"] = "false",   // bản một máy: ảnh chỉ cần nằm trong thư mục, không ghi vào XML
                 });
             })
             .ConfigureServices((ctx, services) =>

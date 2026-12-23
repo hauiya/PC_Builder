@@ -42,7 +42,7 @@ public class AuthServiceTests
 
         Assert.True(await auth.DangNhapAsync("ADMIN ", "admin123"));   // không phân biệt hoa thường, bỏ khoảng trắng
         Assert.True(phien.DaDangNhap);
-        Assert.True(phien.LaChuCuaHang);
+        Assert.Equal(VaiTro.QuanLy, phien.VaiTro);
         Assert.Equal("ND001", phien.MaND);
         Assert.True(await auth.DangDungMatKhauMacDinhAsync());
     }
@@ -94,67 +94,167 @@ public class AuthServiceTests
         Assert.True(await auth.DangNhapAsync("admin", "matkhaumoi"));
     }
 
+    /// <summary>Tạo sẵn Chủ cửa hàng "chu" / "chu12345" và nhân viên "nv01" / "nv123456"; kết thúc với phiên của Chủ cửa hàng.</summary>
+    private static async Task<(AuthService Auth, PhienGia Phien, InMemoryDbFactory Db, string MaChu, string MaNV)> TaoCuaHangAsync()
+    {
+        var (auth, phien, db) = await TaoAsync();
+        await auth.DangNhapAsync("admin", "admin123");
+        var maChu = await auth.TaoChuCuaHangAsync("chu", "Chủ", "chu12345");
+        await auth.DangNhapAsync("chu", "chu12345");
+        var maNV = await auth.ThemNguoiDungAsync("nv01", "Trần Bình", "nv123456", VaiTro.NhanVien);
+        return (auth, phien, db, maChu, maNV);
+    }
+
+    /// <summary>Máy khác cùng nối vào CSDL đó.</summary>
+    private static async Task<(AuthService Auth, PhienGia Phien)> MayKhacAsync(InMemoryDbFactory db, string ten, string matKhau)
+    {
+        var phien = new PhienGia();
+        var auth = new AuthService(new Repository<NguoiDung>(db), phien);
+        Assert.True(await auth.DangNhapAsync(ten, matKhau));
+        return (auth, phien);
+    }
+
     [Fact]
-    public async Task QuanLyTaiKhoan_ThemKhoaMoKhoa()
+    public async Task KhoaTaiKhoan_NguoiDangDungOMayKhac_PhaiDangXuat()
+    {
+        var (chu, _, db, _, maNV) = await TaoCuaHangAsync();
+        var (nv, _) = await MayKhacAsync(db, "nv01", "nv123456");
+        Assert.Null((await nv.KiemTraPhienAsync()).LyDoDangXuat);
+
+        await chu.DatTrangThaiAsync(maNV, false);
+
+        Assert.Contains("bị khóa", (await nv.KiemTraPhienAsync()).LyDoDangXuat);
+        Assert.Null((await chu.KiemTraPhienAsync()).LyDoDangXuat);
+        nv.DangXuat();
+        Assert.False(await nv.DangNhapAsync("nv01", "nv123456"));
+        await chu.DatTrangThaiAsync(maNV, true);
+        Assert.True(await nv.DangNhapAsync("nv01", "nv123456"));
+    }
+
+    [Fact]
+    public async Task DoiQuyen_NguoiDangDung_PhaiDangNhapLai_VaMatQuyenNgay()
+    {
+        var (chu, _, db, _, _) = await TaoCuaHangAsync();
+        var (admin, _) = await MayKhacAsync(db, "admin", "admin123");
+        await chu.SuaNguoiDungAsync("ND001", "Admin cũ", VaiTro.NhanVien);
+        Assert.Contains("Nhân viên", (await admin.KiemTraPhienAsync()).LyDoDangXuat);
+        await Assert.ThrowsAsync<BusinessException>(() => admin.LayDanhSachAsync());   // chưa kịp đăng xuất cũng không còn quyền
+    }
+
+    [Fact]
+    public async Task ChuaDangNhap_KhongBiBaoDangXuat()
     {
         var (auth, _, _) = await TaoAsync();
+        Assert.Equal(new(null, 0), await auth.KiemTraPhienAsync());
+    }
+
+    [Fact]
+    public async Task ChuCuaHang_ChiCoMotNguoi()
+    {
+        var (auth, phien, _) = await TaoAsync();
+        await Assert.ThrowsAsync<BusinessException>(() => auth.TaoChuCuaHangAsync("chu", "Chủ", "chu12345"));   // chưa đăng nhập
         await auth.DangNhapAsync("admin", "admin123");
+        Assert.False(await auth.CoChuCuaHangAsync());
+        await auth.TaoChuCuaHangAsync("chu", "Chủ", "chu12345");
+        await Assert.ThrowsAsync<BusinessException>(() => auth.TaoChuCuaHangAsync("chu2", "Chủ 2", "chu12345"));
 
-        var ma = await auth.ThemNguoiDungAsync("Nhanvien1", "Trần Bình", "nv123456", laChuCuaHang: false);
-        Assert.Equal("ND002", ma);
-        await Assert.ThrowsAsync<ValidationException>(() => auth.ThemNguoiDungAsync("nhanvien1", "Trùng", "nv123456", false));
-        await Assert.ThrowsAsync<ValidationException>(() => auth.ThemNguoiDungAsync("có dấu", "Sai tên", "nv123456", false));
+        await auth.DangNhapAsync("chu", "chu12345");
+        Assert.Equal(VaiTro.ChuCuaHang, phien.VaiTro);
+        await Assert.ThrowsAsync<ValidationException>(() => auth.ThemNguoiDungAsync("chu3", "Chủ 3", "chu12345", VaiTro.ChuCuaHang));
+        await Assert.ThrowsAsync<ValidationException>(() => auth.SuaNguoiDungAsync("ND001", "Admin", VaiTro.ChuCuaHang));
+        Assert.Single(await auth.LayDanhSachAsync(), n => n.VaiTro == VaiTro.ChuCuaHang);
+    }
 
-        await auth.DatTrangThaiAsync(ma, false);
-        Assert.False((await auth.LayDanhSachAsync()).Single(n => n.MaND == ma).DangHoatDong);
-        auth.DangXuat();
-        Assert.False(await auth.DangNhapAsync("nhanvien1", "nv123456"));   // bị khóa
+    [Fact]
+    public async Task ChuCuaHang_ThemSuaKhoa_NhungKhongTuKhoaMinh_VaKhongMatQuyen()
+    {
+        var (auth, _, _, maChu, maNV) = await TaoCuaHangAsync();
+        Assert.Equal("ND003", maNV);
+        await Assert.ThrowsAsync<ValidationException>(() => auth.ThemNguoiDungAsync("NV01 ", "Trùng", "nv123456", VaiTro.NhanVien));
+        await Assert.ThrowsAsync<ValidationException>(() => auth.ThemNguoiDungAsync("có dấu", "Sai tên", "nv123456", VaiTro.NhanVien));
+        await Assert.ThrowsAsync<ValidationException>(() => auth.DatTrangThaiAsync(maChu, false));
 
-        await auth.DangNhapAsync("admin", "admin123");
-        await auth.DatTrangThaiAsync(ma, true);
-        auth.DangXuat();
-        Assert.True(await auth.DangNhapAsync("nhanvien1", "nv123456"));
+        await auth.SuaNguoiDungAsync(maNV, " Trần Bình An ", VaiTro.QuanLy);
+        await auth.SuaNguoiDungAsync(maChu, "Bà chủ", VaiTro.NhanVien);
+        var ds = await auth.LayDanhSachAsync();
+        Assert.Equal(("Trần Bình An", "Quản lý"), (ds.Single(n => n.MaND == maNV).HoTen, ds.Single(n => n.MaND == maNV).TenVaiTro));
+        Assert.Equal(("Bà chủ", VaiTro.ChuCuaHang, true), (ds.Single(n => n.LaToi).HoTen, ds.Single(n => n.LaToi).VaiTro, ds.Single(n => n.LaToi).DangHoatDong));
+        await Assert.ThrowsAsync<NotFoundException>(() => auth.DatTrangThaiAsync("ND999", false));
+    }
+
+    [Fact]
+    public async Task QuanLy_XemDuocDanhSach_NhungKhongThemSuaKhoa()
+    {
+        var (_, _, db, maChu, maNV) = await TaoCuaHangAsync();
+        var (ql, _) = await MayKhacAsync(db, "admin", "admin123");
+        Assert.Equal([maNV], (await ql.LayDanhSachAsync()).Where(n => n.DuocCapMatKhau).Select(n => n.MaND));
+        await Assert.ThrowsAsync<BusinessException>(() => ql.ThemNguoiDungAsync("moi", "Mới", "moi12345", VaiTro.NhanVien));
+        await Assert.ThrowsAsync<BusinessException>(() => ql.SuaNguoiDungAsync(maNV, "Đổi tên", VaiTro.NhanVien));
+        await Assert.ThrowsAsync<BusinessException>(() => ql.DatTrangThaiAsync(maNV, false));
+        await Assert.ThrowsAsync<BusinessException>(() => ql.DatLaiMatKhauAsync(maChu, "cuopquyen1"));
+        await Assert.ThrowsAsync<BusinessException>(() => ql.YeuCauDuocKhoiPhucAsync());
     }
 
     [Fact]
     public async Task NhanVien_KhongDuocQuanLyTaiKhoan()
     {
-        var (auth, phien, _) = await TaoAsync();
-        await auth.DangNhapAsync("admin", "admin123");
-        await auth.ThemNguoiDungAsync("nv01", "Nhân viên", "nv123456", false);
-        auth.DangXuat();
-        await auth.DangNhapAsync("nv01", "nv123456");
-
-        Assert.False(phien.LaChuCuaHang);
-        await Assert.ThrowsAsync<BusinessException>(() => auth.LayDanhSachAsync());
-        await Assert.ThrowsAsync<BusinessException>(() => auth.ThemNguoiDungAsync("nv2", "X", "nv123456", true));
+        var (_, _, db, _, _) = await TaoCuaHangAsync();
+        var (nv, _) = await MayKhacAsync(db, "nv01", "nv123456");
+        await Assert.ThrowsAsync<BusinessException>(() => nv.LayDanhSachAsync());
+        await Assert.ThrowsAsync<BusinessException>(() => nv.DatLaiMatKhauAsync("ND001", "cuopquyen1"));
+        await Assert.ThrowsAsync<BusinessException>(() => nv.TaoChuCuaHangAsync("chu9", "X", "chu12345"));
     }
 
     [Fact]
-    public async Task KhongTuKhoaMinh_VaPhaiConMotChuCuaHang()
+    public async Task KhoiPhuc_QuanLyDuocLamKhiChuaCoChu_SauDoChiChuCuaHang()
     {
         var (auth, _, _) = await TaoAsync();
         await auth.DangNhapAsync("admin", "admin123");
-        await Assert.ThrowsAsync<ValidationException>(() => auth.DatTrangThaiAsync("ND001", false));
-
-        var chu2 = await auth.ThemNguoiDungAsync("chu2", "Chủ 2", "chu2pass", true);
-        auth.DangXuat();
-        await auth.DangNhapAsync("chu2", "chu2pass");
-        await auth.DatTrangThaiAsync("ND001", false);                                  // còn chu2 → được
-        await Assert.ThrowsAsync<ValidationException>(() => auth.DatTrangThaiAsync(chu2, false)); // tự khóa
+        await auth.YeuCauDuocKhoiPhucAsync();   // máy mới cài: chưa có ai để chiếm quyền
+        await auth.TaoChuCuaHangAsync("chu", "Chủ", "chu12345");
+        await Assert.ThrowsAsync<BusinessException>(() => auth.YeuCauDuocKhoiPhucAsync());
+        await auth.DangNhapAsync("chu", "chu12345");
+        await auth.YeuCauDuocKhoiPhucAsync();
     }
 
     [Fact]
-    public async Task DatLaiMatKhau_NhanVienDangNhapBangMatKhauMoi()
+    public async Task QuenMatKhau_BaoChoQuanLy_CapMatKhauMoi_ThiHetCho()
     {
-        var (auth, _, _) = await TaoAsync();
-        await auth.DangNhapAsync("admin", "admin123");
-        var ma = await auth.ThemNguoiDungAsync("nv01", "Nhân viên", "nv123456", false);
+        var (chu, _, db, _, maNV) = await TaoCuaHangAsync();
+        var (ql, _) = await MayKhacAsync(db, "admin", "admin123");
+        var dangNhap = new AuthService(new Repository<NguoiDung>(db), new PhienGia());
+        await dangNhap.YeuCauCapLaiMatKhauAsync(" NV01 ");
+        Assert.Equal((1, 1), ((await ql.KiemTraPhienAsync()).SoYeuCauMatKhau, (await chu.KiemTraPhienAsync()).SoYeuCauMatKhau));
+        Assert.True((await ql.LayDanhSachAsync()).Single(n => n.MaND == maNV).DangChoMatKhau);
 
-        await auth.DatLaiMatKhauAsync(ma, "tam7890x");
-        auth.DangXuat();
+        await ql.DatLaiMatKhauAsync(maNV, "tam7890x");
 
-        Assert.False(await auth.DangNhapAsync("nv01", "nv123456"));
-        Assert.True(await auth.DangNhapAsync("nv01", "tam7890x"));
+        Assert.Equal(0, (await ql.KiemTraPhienAsync()).SoYeuCauMatKhau);
+        Assert.False(await dangNhap.DangNhapAsync("nv01", "nv123456"));
+        Assert.True(await dangNhap.DangNhapAsync("nv01", "tam7890x"));
+    }
+
+    [Fact]
+    public async Task QuenMatKhau_CuaQuanLy_ChiChuCuaHangThay_VaTuDangNhapDuocThiHetCho()
+    {
+        var (chu, _, db, _, _) = await TaoCuaHangAsync();
+        var (ql, _) = await MayKhacAsync(db, "admin", "admin123");
+        await ql.YeuCauCapLaiMatKhauAsync("admin");
+        Assert.Equal((0, 1), ((await ql.KiemTraPhienAsync()).SoYeuCauMatKhau, (await chu.KiemTraPhienAsync()).SoYeuCauMatKhau));
+        Assert.True(await ql.DangNhapAsync("admin", "admin123"));
+        Assert.Equal(0, (await chu.KiemTraPhienAsync()).SoYeuCauMatKhau);
+    }
+
+    [Theory]
+    [InlineData("khongco")]
+    [InlineData("chu")]    // không ai cấp lại được mật khẩu của Chủ cửa hàng
+    [InlineData("nvkhoa")]
+    public async Task QuenMatKhau_TaiKhoanKhongCapLaiDuoc_KhongBaoGi_KhongLoRaTenNaoCoThat(string ten)
+    {
+        var (chu, _, _, _, _) = await TaoCuaHangAsync();
+        await chu.DatTrangThaiAsync(await chu.ThemNguoiDungAsync("nvkhoa", "Đã nghỉ", "nv123456", VaiTro.NhanVien), false);
+        await chu.YeuCauCapLaiMatKhauAsync(ten);
+        Assert.Equal(0, (await chu.KiemTraPhienAsync()).SoYeuCauMatKhau);
+        await Assert.ThrowsAsync<ValidationException>(() => chu.YeuCauCapLaiMatKhauAsync("  "));
     }
 }

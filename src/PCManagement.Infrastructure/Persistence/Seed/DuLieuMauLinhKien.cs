@@ -5,7 +5,7 @@ using PCManagement.Domain.Enums;
 namespace PCManagement.Infrastructure.Persistence.Seed;
 
 /// <summary>
-/// ★ DB Lead. Dữ liệu linh kiện mẫu để phát triển và demo (giá tham khảo, không phải báo giá thật).
+/// Dữ liệu linh kiện mẫu để phát triển và demo (giá tham khảo, không phải báo giá thật).
 /// Mỗi nhóm có ≥ 10 linh kiện với đủ thông số cho kiểm tra tương thích và đề xuất.
 /// Mã hãng = tên hãng viết hoa bỏ ký tự đặc biệt (xem DataSeeder.TaoMa): "G.Skill" → "GSKILL".
 /// </summary>

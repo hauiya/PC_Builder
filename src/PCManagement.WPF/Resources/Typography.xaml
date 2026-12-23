@@ -3,29 +3,48 @@
     <FontFamily x:Key="FontChinh">Segoe UI</FontFamily>
     <FontFamily x:Key="FontIcon">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
+    <!-- Chữ nội dung cỡ 14, đặt ở Window. Các cỡ khác lấy từ style dưới đây, View không tự đặt FontSize. -->
     <Style x:Key="TieuDeTrang" TargetType="TextBlock">
         <Setter Property="FontSize" Value="24"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource BrushChu}"/>
     </Style>
-    <Style x:Key="TieuDeMuc" TargetType="TextBlock">
+    <Style x:Key="TieuDeCon" TargetType="TextBlock" BasedOn="{StaticResource TieuDeTrang}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="TieuDeMuc" TargetType="TextBlock" BasedOn="{StaticResource TieuDeTrang}">
         <Setter Property="FontSize" Value="16"/>
+    </Style>
+    <!-- Con số cần nổi bật: tổng tiền, số liệu -->
+    <Style x:Key="SoLon" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushChu}"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushChinh}"/>
     </Style>
     <Style x:Key="ChuPhu" TargetType="TextBlock">
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Foreground" Value="{StaticResource BrushChuPhu}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
-    <Style x:Key="SoLon" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="32"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushChu}"/>
+    <Style x:Key="ChuNho" TargetType="TextBlock" BasedOn="{StaticResource ChuPhu}">
+        <Setter Property="FontSize" Value="12"/>
     </Style>
+    <!-- Nhãn phía trên ô nhập -->
+    <Style x:Key="NhanO" TargetType="TextBlock" BasedOn="{StaticResource ChuNho}">
+        <Setter Property="Margin" Value="0,10,0,4"/>
+    </Style>
+
     <Style x:Key="Icon" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontIcon}"/>
         <Setter Property="FontSize" Value="16"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <!-- Hình thay thế khi linh kiện chưa có ảnh -->
+    <Style x:Key="IconAnhTrong" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+        <Setter Property="Text" Value="&#xE950;"/>
+        <Setter Property="FontSize" Value="40"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushVienDam}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
     </Style>
 </ResourceDictionary>

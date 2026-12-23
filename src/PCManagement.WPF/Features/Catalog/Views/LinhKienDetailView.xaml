@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Catalog.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:LinhKienDetailViewModel}"
              d:DesignWidth="1000" d:DesignHeight="700">
     <UserControl.Resources>
@@ -17,50 +18,36 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer Style="{StaticResource CuonTrang}">
         <StackPanel>
             <!-- Thanh tiêu đề -->
             <DockPanel Margin="0,0,0,16">
-                <Button DockPanel.Dock="Left" Style="{StaticResource NutPhu}" Command="{Binding QuayLaiCommand}" Margin="0,0,12,0"
-                        AutomationProperties.Name="Về danh sách">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE72B;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
-                        <TextBlock Text="Danh sách"/>
-                    </StackPanel>
-                </Button>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Style="{StaticResource NutPhu}" Command="{Binding AnHienCommand}" Margin="0,0,8,0">
-                        <Button.Content>
-                            <TextBlock>
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="Ẩn linh kiện"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding LinhKien.DaAn}" Value="True">
-                                                <Setter Property="Text" Value="Hiện lại"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Button.Content>
+                <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xE72B;" Content="Danh sách" DockPanel.Dock="Left" Command="{Binding QuayLaiCommand}" Margin="0,0,12,0" AutomationProperties.Name="Về danh sách"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Command="{Binding AnHienCommand}" Margin="0,0,8,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource NutPhu}">
+                                <Setter Property="Content" Value="Ẩn linh kiện"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding LinhKien.DaAn}" Value="True">
+                                        <Setter Property="Content" Value="Hiện lại"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                     </Button>
                     <Button Style="{StaticResource NutPhu}" Content="Nhân bản" Command="{Binding NhanBanCommand}" Margin="0,0,8,0"/>
                     <Button Style="{StaticResource NutChinh}" Content="Sửa" Command="{Binding SuaCommand}"/>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding LinhKien.TenLK}" Style="{StaticResource TieuDeMuc}" FontSize="18" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding LinhKien.TenLK}" Style="{StaticResource TieuDeCon}" TextWrapping="Wrap"/>
                     <TextBlock Style="{StaticResource ChuPhu}">
                         <Run Text="{Binding LinhKien.MaLK, Mode=OneWay}"/> · <Run Text="{Binding LinhKien.TenNhom, Mode=OneWay}"/> · <Run Text="{Binding LinhKien.TenHang, Mode=OneWay}"/>
                     </TextBlock>
                 </StackPanel>
             </DockPanel>
 
-            <Border Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1" CornerRadius="6"
-                    Padding="12" Margin="0,0,0,16"
-                    Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
-                <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
-            </Border>
+            <c:HopThongBao NoiDung="{Binding ThongBaoLoi}" Margin="0,0,0,16"/>
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -73,14 +60,12 @@
                     <StackPanel>
                         <Border Height="220" Background="{StaticResource BrushNen}" CornerRadius="8">
                             <Grid>
-                                <TextBlock Text="&#xE950;" Style="{StaticResource Icon}" FontSize="56"
-                                           Foreground="#C5CBD8" HorizontalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource IconAnhTrong}"/>
                                 <Image Source="{Binding LinhKien.AnhHienThi, Converter={StaticResource Anh}}" Margin="10"/>
                             </Grid>
                         </Border>
                         <TextBlock Text="Giá bán" Style="{StaticResource ChuPhu}" Margin="0,16,0,0"/>
-                        <TextBlock Text="{Binding LinhKien.GiaBan, Converter={StaticResource TienTe}}"
-                                   FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource BrushChinh}"/>
+                        <TextBlock Text="{Binding LinhKien.GiaBan, Converter={StaticResource TienTe}}" Style="{StaticResource SoLon}"/>
                         <TextBlock Style="{StaticResource ChuPhu}">
                             <Run Text="Giá nhập:"/> <Run Text="{Binding LinhKien.GiaNhap, Converter={StaticResource TienTe}, Mode=OneWay}"/>
                         </TextBlock>
@@ -90,9 +75,9 @@
                     </StackPanel>
                 </Border>
 
-                <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                <StackPanel Grid.Column="1" Margin="12,0,0,0">
                     <!-- Thông tin chung -->
-                    <Border Style="{StaticResource The}" Margin="0,0,0,16">
+                    <Border Style="{StaticResource The}" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Thông tin chung" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
                             <Grid>
@@ -134,21 +119,11 @@
                     </Border>
 
                     <!-- Thông số kỹ thuật -->
-                    <Border Style="{StaticResource The}" Margin="0,0,0,16">
+                    <Border Style="{StaticResource The}" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Thông số kỹ thuật" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
-                            <TextBlock Text="Nhóm này không có thông số riêng – xem phần Ghi chú.">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource ChuPhu}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding ThongSos.Count}" Value="0">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <TextBlock Text="Nhóm này không có thông số riêng – xem phần Ghi chú." Style="{StaticResource ChuPhu}"
+                                       Visibility="{Binding ThongSos.Count, Converter={StaticResource SoKhongThanhHien}}"/>
                             <ItemsControl ItemsSource="{Binding ThongSos}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
@@ -169,18 +144,8 @@
                     <Border Style="{StaticResource The}">
                         <StackPanel>
                             <TextBlock Text="Lịch sử giá" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
-                            <TextBlock Text="Chưa có thay đổi giá nào.">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource ChuPhu}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding LichSuGias.Count}" Value="0">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <TextBlock Text="Chưa có thay đổi giá nào." Style="{StaticResource ChuPhu}"
+                                       Visibility="{Binding LichSuGias.Count, Converter={StaticResource SoKhongThanhHien}}"/>
                             <DataGrid ItemsSource="{Binding LichSuGias}" MaxHeight="280">
                                 <DataGrid.Style>
                                     <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
@@ -194,9 +159,12 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Thời gian" Binding="{Binding NgayThayDoi, StringFormat='dd/MM/yyyy HH:mm'}" Width="Auto"/>
                                     <DataGridTextColumn Header="Loại" Binding="{Binding LoaiGia}" Width="Auto"/>
-                                    <DataGridTextColumn Header="Giá cũ" Binding="{Binding GiaCu, Converter={StaticResource TienTe}}" Width="Auto"/>
-                                    <DataGridTextColumn Header="Giá mới" Binding="{Binding GiaMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
-                                    <DataGridTextColumn Header="Chênh lệch" Binding="{Binding ChenhLech, Converter={StaticResource TienTe}}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Giá cũ" Binding="{Binding GiaCu, Converter={StaticResource TienTe}}" Width="Auto"
+                                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                                    <DataGridTextColumn Header="Giá mới" Binding="{Binding GiaMoi, Converter={StaticResource TienTe}}" Width="Auto"
+                                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                                    <DataGridTextColumn Header="Chênh lệch" Binding="{Binding ChenhLech, Converter={StaticResource TienTe}}" Width="Auto"
+                                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
                                     <DataGridTextColumn Header="Nguồn" Binding="{Binding Nguon}" Width="Auto"/>
                                 </DataGrid.Columns>
                             </DataGrid>

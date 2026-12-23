@@ -43,6 +43,8 @@ public class LinhKienChiTietDto
     public string? ThongSoKhac { get; set; }
     public bool DaAn { get; set; }
     public Dictionary<string, string> ThongSo { get; set; } = new();
+    /// <summary>Phiên bản lúc mở form; khi lưu mà CSDL đã khác thì báo xung đột.</summary>
+    public int PhienBan { get; set; }
 
     // Chỉ để hiển thị (service điền khi đọc)
     public string? AnhHienThi { get; set; }

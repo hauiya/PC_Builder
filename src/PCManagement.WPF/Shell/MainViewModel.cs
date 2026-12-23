@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Common.Abstractions;
+using PCManagement.Domain.Enums;
 using PCManagement.WPF.Features.Advisor.ViewModels;
 using PCManagement.WPF.Features.Catalog.ViewModels;
 using PCManagement.WPF.Features.Dashboard;
@@ -12,7 +13,7 @@ using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Shell;
 
-/// <summary>★ LEAD. ViewModel cửa sổ chính: sidebar (theo quyền) + vùng nội dung + phiên đăng nhập.</summary>
+/// <summary>ViewModel cửa sổ chính: sidebar (theo quyền) + vùng nội dung + phiên đăng nhập.</summary>
 public partial class MainViewModel : ObservableObject
 {
     // Glyph của font Segoe Fluent Icons / Segoe MDL2 Assets
@@ -48,6 +49,8 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private string _tenNguoiDung = "";
     [ObservableProperty] private string _vaiTro = "";
+    /// <summary>Số người chờ cấp lại mật khẩu, hiện trên nút Tài khoản. PhienLamViec cập nhật.</summary>
+    [ObservableProperty] private int _soYeuCauMatKhau;
     [ObservableProperty] private MucDieuHuong? _mucDangChon;
 
     public object? CurrentViewModel => _navigation.CurrentViewModel;
@@ -104,11 +107,12 @@ public partial class MainViewModel : ObservableObject
     public Task KhoiDongAsync()
     {
         TenNguoiDung = _phien.HoTen;
-        VaiTro = _phien.LaChuCuaHang ? "Chủ cửa hàng" : "Nhân viên";
+        VaiTro = _phien.VaiTro.Ten();
+        SoYeuCauMatKhau = 0;
         _dangDongBo = true;
         MucDangChon = null;
         MucDieuHuongs.Clear();
-        foreach (var m in TatCaMuc.Where(m => _phien.LaChuCuaHang || m.ViewModelType != typeof(CaiDatViewModel)))
+        foreach (var m in TatCaMuc.Where(m => _phien.VaiTro.TuQuanLyTroLen() || m.ViewModelType != typeof(CaiDatViewModel)))
             MucDieuHuongs.Add(m);
         _dangDongBo = false;
         MucDangChon = MucDieuHuongs[0];

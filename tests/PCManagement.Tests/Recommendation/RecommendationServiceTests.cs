@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace PCManagement.Tests.Recommendation;
 
 /// <summary>
-/// Tiêu chí nghiệm thu GĐ5: với dữ liệu mẫu, mọi hồ sơ × nhiều mức ngân sách đều ra cấu hình
+/// Tiêu chí nghiệm thu: với dữ liệu mẫu, mọi hồ sơ × nhiều mức ngân sách đều ra cấu hình
 /// không lỗi đỏ, ≤ ngân sách, đạt yêu cầu tối thiểu; ngân sách thấp báo đúng số tiền thiếu; chạy &lt; 3 giây.
 /// </summary>
 public class RecommendationServiceTests(ITestOutputHelper output)
@@ -40,7 +40,6 @@ public class RecommendationServiceTests(ITestOutputHelper output)
     {
         public string MaND => "ND001";
         public string HoTen => "Test";
-        public bool LaChuCuaHang => true;
     }
 
     private static readonly ICompatibilityEngine Engine =

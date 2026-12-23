@@ -5,7 +5,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PCManagement.Application;
+using PCManagement.Application.Common.Exceptions;
 using PCManagement.Infrastructure;
+using PCManagement.Infrastructure.KetNoi;
 using PCManagement.Infrastructure.Persistence;
 using PCManagement.WPF.Services;
 using PCManagement.WPF.Shell;
@@ -13,7 +15,7 @@ using PCManagement.WPF.Shell;
 namespace PCManagement.WPF;
 
 /// <summary>
-/// ★ LEAD. Composition Root: nơi DUY NHẤT nối các tầng lại với nhau.
+/// Composition Root: nơi duy nhất nối các tầng lại với nhau.
 /// Lưu ý: trong namespace PCManagement.*, chữ "Application" trỏ tới project PCManagement.Application,
 /// nên lớp WPF phải viết đầy đủ System.Windows.Application.
 /// </summary>
@@ -30,6 +32,9 @@ public partial class App : System.Windows.Application
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
             new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN")));
 
+        // Lựa chọn ở màn "Kết nối dữ liệu" của máy này, ghi đè chuỗi kết nối trong appsettings
+        var khoKetNoi = new KhoCauHinhKetNoi(KhoCauHinhKetNoi.DuongDanMacDinh, new BaoVeDpapi());
+
         _host = Host.CreateDefaultBuilder()
             .UseContentRoot(AppContext.BaseDirectory)
             .ConfigureAppConfiguration(cfg =>
@@ -37,13 +42,17 @@ public partial class App : System.Windows.Application
                 cfg.Sources.Clear();
                 cfg.SetBasePath(AppContext.BaseDirectory)
                    .AddJsonFile("appsettings.json", optional: false)
-                   .AddJsonFile("appsettings.Local.json", optional: true);
+                   .AddJsonFile("appsettings.Local.json", optional: true)
+                   .AddInMemoryCollection(khoKetNoi.TaoGhiDe());
             })
             .ConfigureServices((ctx, services) =>
             {
                 services.AddApplication();
                 services.AddInfrastructure(ctx.Configuration);
                 services.AddWpf();
+                services.AddSingleton(khoKetNoi);
+                services.AddSingleton<ISqlTrenMay, SqlTrenMay>();
+                services.AddSingleton<TuDongKetNoi>();
             })
             .Build();
 
@@ -54,20 +63,31 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var cho = new KhoiDongWindow();
+        cho.Show();
         await _host.StartAsync();
 
         try
         {
-            await _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync();
+            // Task.Run: SqlClient và EF có đoạn chạy đồng bộ, không để treo cửa sổ chờ
+            await Task.Run(() => _host.Services.GetRequiredService<TuDongKetNoi>().ChuanBiAsync(cho, cho.HoiCaiLocalDbAsync, cho.Huy));
+            cho.KhongChoThoat("Đang mở cơ sở dữ liệu. Lần đầu có thể mất khoảng 30 giây…");
+            await Task.Run(() => _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync());
+        }
+        catch (OperationCanceledException) when (cho.Huy.IsCancellationRequested)
+        {
+            Shutdown();
+            return;
         }
         catch (Exception ex)
         {
+            cho.Dong();
             GhiLog(ex);
-            MessageBox.Show(
-                "Không kết nối hoặc khởi tạo được cơ sở dữ liệu.\n\n" +
-                "Kiểm tra SQL Server đang chạy và chuỗi kết nối trong appsettings.json / appsettings.Local.json.\n\n" +
-                $"Chi tiết: {ex.GetBaseException().Message}",
-                "Lỗi cơ sở dữ liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+            // Chưa có CSDL thì không đăng nhập được → cho chọn lại kết nối ngay, đóng lại thì thoát.
+            var loi = ex is BusinessException ? ex.Message
+                : LoiKetNoi.DienGiai(ex) ?? $"Không khởi tạo được cơ sở dữ liệu: {ex.GetBaseException().Message}";
+            if (!_host.Services.GetRequiredService<KetNoiDuLieu>().MoManHinh(loi)) Shutdown();
+            return;
         }
 
         // Cách khởi động (giống bản giao diện trước):
@@ -79,6 +99,8 @@ public partial class App : System.Windows.Application
         MainWindow = mainWindow;
         mainWindow.Show();
         mainWindow.Hide();
+        // Đóng cửa sổ chờ sau khi Đăng nhập đã hiện, nếu không Windows chuyển sang ứng dụng khác và Đăng nhập bị che
+        _ = Dispatcher.BeginInvoke(cho.Dong, DispatcherPriority.ApplicationIdle);
         await _host.Services.GetRequiredService<PhienLamViec>().YeuCauDangNhapAsync();
     }
 

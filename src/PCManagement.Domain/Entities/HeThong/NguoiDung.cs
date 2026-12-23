@@ -12,4 +12,6 @@ public class NguoiDung
     public string HoTen { get; set; } = "";
     public VaiTro VaiTro { get; set; } = VaiTro.NhanVien;
     public bool DangHoatDong { get; set; } = true;
+    /// <summary>Lúc người này bấm "Quên mật khẩu". null khi không chờ cấp lại.</summary>
+    public DateTime? YeuCauMatKhauLuc { get; set; }
 }

@@ -1,6 +1,6 @@
 namespace PCManagement.Application.Catalog.Abstractions;
 
-/// <summary>Lưu ảnh linh kiện vào thư mục ảnh của ứng dụng. Cài đặt ở Infrastructure/Storage.</summary>
+/// <summary>Lưu ảnh linh kiện vào thư mục ảnh của ứng dụng và CSDL dùng chung. Cài đặt ở Infrastructure/Storage.</summary>
 public interface IImageStorage
 {
     string ThuMucAnh { get; }
@@ -10,4 +10,7 @@ public interface IImageStorage
 
     /// <summary>Đường dẫn đầy đủ để hiển thị; null nếu không có ảnh hoặc file đã bị xóa.</summary>
     string? LayDuongDanDayDu(string? tenFile);
+
+    /// <summary>true = nội dung ảnh còn được lưu trong CSDL để các máy khác dùng chung.</summary>
+    bool LuuTrongCSDL => false;
 }

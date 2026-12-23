@@ -18,7 +18,9 @@ public partial class CaiDatViewModel(
     IImageStorage imageStorage,
     IFilePickerService filePicker,
     IDialogService dialog,
-    INavigationService navigation) : BaseViewModel, INavigationAware
+    INavigationService navigation,
+    IAuthService auth,
+    KetNoiDuLieu ketNoi) : BaseViewModel, INavigationAware
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -85,6 +87,13 @@ public partial class CaiDatViewModel(
     [RelayCommand]
     private Task MoHoSoNhuCauAsync() => navigation.NavigateToAsync<HoSoNhuCauViewModel>();
 
+    // ================= Kết nối nhiều máy =================
+    public bool CoKetNoi => ketNoi.CoHoTro;
+    public string MoTaKetNoi => ketNoi.MoTa;
+
+    [RelayCommand]
+    private void MoKetNoi() => ketNoi.MoManHinh();
+
     // ================= Sao lưu & khôi phục =================
     [ObservableProperty] private string? _ketQuaSaoLuu;
     public string ThuMucTuDong => backupService.ThuMucTuDong;
@@ -104,6 +113,7 @@ public partial class CaiDatViewModel(
     private Task KhoiPhucAsync() => ChayAsync(async () =>
     {
         ThongBaoThanhCong = null;
+        await auth.YeuCauDuocKhoiPhucAsync();
         var file = filePicker.ChonFileMo("Bản sao lưu PC Advisor|PCManagement_SaoLuu_*.zip;*.zip", "Chọn file sao lưu để khôi phục");
         if (file is null) return;
         if (!dialog.XacNhan(

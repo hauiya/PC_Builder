@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Application.Settings.Dtos;
+using PCManagement.Domain.Enums;
 using PCManagement.WPF.Common;
 using PCManagement.WPF.Features.Advisor.ViewModels;
 using PCManagement.WPF.Features.Catalog.ViewModels;
@@ -41,8 +42,12 @@ public partial class DashboardViewModel(
         ViecCanChuYs.Clear();
         if (await authService.DangDungMatKhauMacDinhAsync())
             ViecCanChuYs.Add(new("Tài khoản đang dùng mật khẩu mặc định – hãy đổi mật khẩu.", "Loi", typeof(TaiKhoanViewModel)));
-        if (phien.LaChuCuaHang)
+        if (phien.VaiTro.TuQuanLyTroLen())
         {
+            if (!await authService.CoChuCuaHangAsync())
+                ViecCanChuYs.Add(new("Cửa hàng chưa có tài khoản Chủ cửa hàng – cần tạo thì mới thêm, sửa được tài khoản.", "CanhBao", typeof(TaiKhoanViewModel)));
+            if ((await authService.KiemTraPhienAsync()).SoYeuCauMatKhau is > 0 and var soNguoi)
+                ViecCanChuYs.Add(new($"{soNguoi} người quên mật khẩu, đang chờ cấp lại.", "CanhBao", typeof(TaiKhoanViewModel)));
             if (tq.LanSaoLuuCuoi is null)
                 ViecCanChuYs.Add(new("Chưa sao lưu dữ liệu lần nào.", "CanhBao", typeof(CaiDatViewModel)));
             else if ((DateTime.Now - tq.LanSaoLuuCuoi.Value).TotalDays > 7)

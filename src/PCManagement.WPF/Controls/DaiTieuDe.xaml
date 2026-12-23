@@ -1,0 +1,11 @@
+<UserControl x:Class="PCManagement.WPF.Controls.DaiTieuDe"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="150" Background="{StaticResource BrushSidebar}" Focusable="False">
+    <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" FontSize="40" Foreground="White" HorizontalAlignment="Center"/>
+        <TextBlock Text="QUẢN LÝ &amp; ĐỀ XUẤT LINH KIỆN PC" Style="{StaticResource TieuDeMuc}" Foreground="White"
+                   HorizontalAlignment="Center" Margin="0,10,0,4"/>
+        <TextBlock Text="Đồ án Lập trình Windows - Nhóm 3" Foreground="{StaticResource BrushSidebarChuPhu}" HorizontalAlignment="Center"/>
+    </StackPanel>
+</UserControl>

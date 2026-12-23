@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Data.Common;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Common.Abstractions;
@@ -22,6 +24,12 @@ public partial class LichSuBaoGiaViewModel(
     private CancellationTokenSource? _ctsGo;
     private IReadOnlyList<BaoGiaDto> _tatCa = [];
 
+    /// <summary>Báo giá do máy khác tạo tự hiện ra sau tối đa khoảng thời gian này.</summary>
+    private static readonly TimeSpan ChuKyCapNhat = TimeSpan.FromSeconds(10);
+    private const string LoiMatKetNoi = "Mất kết nối tới cơ sở dữ liệu. Danh sách bên dưới có thể đã cũ, phần mềm đang tự thử lại.";
+    private DispatcherTimer? _tuCapNhat;
+    private bool _dangTuCapNhat;
+
     public ObservableCollection<BaoGiaDong> BaoGias { get; } = [];
     public IReadOnlyList<LocTrangThai> CacTrangThai { get; } =
     [
@@ -38,7 +46,43 @@ public partial class LichSuBaoGiaViewModel(
     public Task OnNavigatedToAsync(object? thamSo)
     {
         TrangThai ??= CacTrangThai[0];
+        if (_tuCapNhat is null)
+        {
+            _tuCapNhat = new DispatcherTimer { Interval = ChuKyCapNhat };
+            _tuCapNhat.Tick += async (_, _) => await TuCapNhatAsync();
+        }
+        _tuCapNhat.Start();
         return TaiLaiAsync();
+    }
+
+    /// <summary>Đọc lại danh sách trong nền. Chỉ vẽ lại bảng khi có thay đổi để không mất dòng đang chọn.</summary>
+    private async Task TuCapNhatAsync()
+    {
+        if (!ReferenceEquals(navigation.CurrentViewModel, this))
+        {
+            _tuCapNhat?.Stop();   // đã sang màn khác
+            return;
+        }
+        if (IsBusy || _dangTuCapNhat) return;
+        _dangTuCapNhat = true;
+        try
+        {
+            var (tuKhoa, sdt, ngay) = (TuKhoa, SoDienThoai, Ngay);
+            var moi = await baoGiaService.TimKiemAsync(tuKhoa, sdt, ngay);
+            if (ThongBaoLoi == LoiMatKetNoi) ThongBaoLoi = null;
+            if ((tuKhoa, sdt, ngay) != (TuKhoa, SoDienThoai, Ngay) || IsBusy) return;   // người dùng vừa đổi bộ lọc
+            if (moi.Select(b => (b.MaBG, b.PhienBan)).SequenceEqual(_tatCa.Select(b => (b.MaBG, b.PhienBan)))) return;
+            _tatCa = moi;
+            LocVaHienThi();
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        {
+            ThongBaoLoi ??= LoiMatKetNoi;
+        }
+        finally
+        {
+            _dangTuCapNhat = false;
+        }
     }
 
     partial void OnTuKhoaChanged(string value) => _ = TaiLaiSauKhiGoAsync();
@@ -122,6 +166,7 @@ public class BaoGiaDong(BaoGiaDto b)
     public DateTime NgayBaoGia => b.NgayBaoGia;
     public DateTime HieuLucDen => b.HieuLucDen;
     public string TenKhachHang => b.TenKhachHang;
+    public string? NguoiLap => b.NguoiLap;
     public string? SoDienThoai => b.SoDienThoai;
     public string PhuongAn => TrangThaiBaoGiaText.Ten(b.MucCauHinh);
     public int SoDong => b.Dong.Count;

@@ -34,8 +34,7 @@ public class BaoGiaServiceTests
     private sealed class NguoiDungGia : INguoiDungHienTai
     {
         public string MaND => "ND001";
-        public string HoTen => "Chủ cửa hàng";
-        public bool LaChuCuaHang => true;
+        public string HoTen => "Quản lý";
     }
 
     private static async Task<(BaoGiaService Sv, LinhKienService LinhKien, InMemoryDbFactory Db)> TaoAsync()
@@ -98,7 +97,7 @@ public class BaoGiaServiceTests
         Assert.Equal($"BG-{ngay}-001", bg.SoBaoGia);
         // (17.560.000 − 290.000) × 1,1 = 18.997.000
         Assert.Equal(18_997_000m, bg.TongTien);
-        Assert.Equal("Chủ cửa hàng", bg.NguoiLap);
+        Assert.Equal("Quản lý", bg.NguoiLap);
 
         await using var ctx = db.CreateDbContext();
         Assert.Equal(1, await ctx.KhachHangs.CountAsync());     // cùng SĐT → cùng khách

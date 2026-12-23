@@ -48,12 +48,11 @@ public class LinhKienService(
     {
         await KiemTraAsync(dto, laThemMoi: true, ct).ConfigureAwait(false);
 
-        dto.MaLK = await repo.SinhMaMoiAsync(dto.MaNhom, ct).ConfigureAwait(false);
         var lk = ThongSoMapper.TaoEntity(dto);
         lk.NgayTao = DateTime.Now;
         lk.NgayCapNhatGia = DateTime.Now;
-        await repo.AddAsync(lk, ct).ConfigureAwait(false);
-        return lk.MaLK;
+        dto.MaLK = await repo.ThemMoiAsync(lk, ct).ConfigureAwait(false);
+        return dto.MaLK;
     }
 
     public async Task SuaAsync(LinhKienChiTietDto dto, CancellationToken ct = default)
@@ -64,7 +63,9 @@ public class LinhKienService(
             throw new ValidationException("Không được đổi nhóm của linh kiện đã có. Hãy nhân bản sang nhóm mới.");
 
         await KiemTraAsync(dto, laThemMoi: false, ct).ConfigureAwait(false);
-        await repo.CapNhatAsync(ThongSoMapper.TaoEntity(dto), nguoiDung.MaND, ct).ConfigureAwait(false);
+        var moi = ThongSoMapper.TaoEntity(dto);
+        moi.PhienBan = dto.PhienBan;
+        await repo.CapNhatAsync(moi, nguoiDung.MaND, ct).ConfigureAwait(false);
     }
 
     public async Task AnAsync(string maLK, bool an = true, CancellationToken ct = default)
@@ -93,7 +94,7 @@ public class LinhKienService(
         MaLK = lk.MaLK, MaNhom = lk.MaNhom, MaHang = lk.MaHang, PartNumber = lk.PartNumber, TenLK = lk.TenLK,
         Anh = lk.Anh, GiaBan = lk.GiaBan, GiaNhap = lk.GiaNhap, BaoHanhThang = lk.BaoHanhThang,
         SoLuongTon = lk.SoLuongTon, ThongSoKhac = lk.ThongSoKhac, DaAn = lk.DaAn,
-        ThongSo = ThongSoMapper.DocThongSo(lk),
+        ThongSo = ThongSoMapper.DocThongSo(lk), PhienBan = lk.PhienBan,
         AnhHienThi = anh.LayDuongDanDayDu(lk.Anh), TenHang = lk.Hang?.TenHang, TenNhom = lk.NhomLinhKien?.TenNhom,
         NgayCapNhatGia = lk.NgayCapNhatGia,
     };

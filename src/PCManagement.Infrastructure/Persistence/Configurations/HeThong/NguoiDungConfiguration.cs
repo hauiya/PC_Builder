@@ -18,5 +18,7 @@ public class NguoiDungConfiguration : IEntityTypeConfiguration<NguoiDung>
         b.Property(x => x.VaiTro).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.DangHoatDong).HasDefaultValue(true);
         b.HasIndex(x => x.TenDangNhap).IsUnique();
+        // CSDL tự chặn Chủ cửa hàng thứ hai, kể cả khi hai máy cùng tạo một lúc
+        b.HasIndex(x => x.VaiTro).IsUnique().HasFilter("[VaiTro] = N'ChuCuaHang'").HasDatabaseName("UX_NguoiDung_MotChuCuaHang");
     }
 }

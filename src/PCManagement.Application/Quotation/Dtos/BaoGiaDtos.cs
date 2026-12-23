@@ -36,6 +36,8 @@ public class BaoGiaDto
     public TrangThaiBaoGia TrangThai { get; set; } = TrangThaiBaoGia.Nhap;
     public string? GhiChu { get; set; }
     public string? NguoiLap { get; set; }
+    /// <summary>Phiên bản lúc mở báo giá; khi lưu mà CSDL đã khác thì báo xung đột.</summary>
+    public int PhienBan { get; set; }
     public List<DongBaoGiaDto> Dong { get; set; } = new();
 
     public decimal TamTinh => Dong.Sum(d => d.ThanhTien);

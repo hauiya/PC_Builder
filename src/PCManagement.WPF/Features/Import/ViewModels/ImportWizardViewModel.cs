@@ -68,7 +68,9 @@ public partial class ImportWizardViewModel(
     public ObservableCollection<NhaPhanPhoi> NhaPhanPhois { get; } = [];
     [ObservableProperty] private NhaPhanPhoi? _nppDangChon;
     [ObservableProperty] private string _tenNppMoi = "";
-    [ObservableProperty] private string? _duongDanFile;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TenFile))]
+    private string? _duongDanFile;
     [ObservableProperty] private string? _thongTinFile;
 
     public async Task OnNavigatedToAsync(object? thamSo)

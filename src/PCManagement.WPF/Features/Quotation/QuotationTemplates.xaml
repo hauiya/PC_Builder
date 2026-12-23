@@ -5,4 +5,25 @@
     <!-- Chủ module Quotation: khai báo ViewModel → View của module mình tại đây. -->
     <DataTemplate DataType="{x:Type vm:LichSuBaoGiaViewModel}"><v:LichSuBaoGiaView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:BaoGiaEditViewModel}"><v:BaoGiaEditView/></DataTemplate>
+
+    <!-- Huy hiệu trạng thái báo giá, dùng ở Tổng quan, danh sách và màn sửa. Dữ liệu là tên trạng thái. -->
+    <DataTemplate x:Key="HuyHieuBaoGia">
+        <Border x:Name="nen" Style="{StaticResource HuyHieu}">
+            <TextBlock x:Name="chu" Text="{Binding}"/>
+        </Border>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="chu" Property="Text" Value="Đã gửi khách">
+                <Setter TargetName="nen" Property="Background" Value="{StaticResource BrushNenChon}"/>
+                <Setter TargetName="chu" Property="Foreground" Value="{StaticResource BrushChinh}"/>
+            </Trigger>
+            <Trigger SourceName="chu" Property="Text" Value="Khách đã chốt">
+                <Setter TargetName="nen" Property="Background" Value="{StaticResource BrushNenHop}"/>
+                <Setter TargetName="chu" Property="Foreground" Value="{StaticResource BrushChuHop}"/>
+            </Trigger>
+            <Trigger SourceName="chu" Property="Text" Value="Đã hủy">
+                <Setter TargetName="nen" Property="Background" Value="{StaticResource BrushNenLoi}"/>
+                <Setter TargetName="chu" Property="Foreground" Value="{StaticResource BrushChuLoi}"/>
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 </ResourceDictionary>

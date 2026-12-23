@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
+using PCManagement.WPF.Common;
 using PCManagement.WPF.Features.Settings.ViewModels;
 
 namespace PCManagement.WPF.Features.Settings.Views;
 
-/// <summary>Code-behind chỉ lấy mật khẩu từ PasswordBox (WPF không cho binding) và xóa ô sau khi xong.</summary>
+/// <summary>Code-behind chỉ lấy mật khẩu từ ô mật khẩu (WPF không cho binding), xóa ô sau khi xong và sao chép.</summary>
 public partial class TaiKhoanView : UserControl
 {
     public TaiKhoanView()
@@ -20,10 +21,16 @@ public partial class TaiKhoanView : UserControl
     private TaiKhoanViewModel? Vm => DataContext as TaiKhoanViewModel;
 
     private void DoiMatKhau_Click(object sender, RoutedEventArgs e)
-        => Vm?.DoiMatKhauCommand.Execute(new DoiMatKhauThamSo(oCu.Password, oMoi.Password, oNhapLai.Password));
+        => Vm?.DoiMatKhauCommand.Execute(new DoiMatKhauThamSo(oCu.MatKhau, oMoi.MatKhau, oNhapLai.MatKhau));
 
-    private void ThemNguoiDung_Click(object sender, RoutedEventArgs e)
-        => Vm?.ThemNguoiDungCommand.Execute(new ThemNguoiDungThamSo(oMatKhauMoi.Password));
+    private void TaoChu_Click(object sender, RoutedEventArgs e) => Vm?.TaoChuCuaHangCommand.Execute(oMatKhauChu.MatKhau);
+
+    private void LuuTaiKhoan_Click(object sender, RoutedEventArgs e) => Vm?.LuuTaiKhoanCommand.Execute(oMatKhauMoi.MatKhau);
+
+    private void ChepMatKhauVuaCap_Click(object sender, RoutedEventArgs e)
+    {
+        if (BoNhoTam.Chep(oVuaCap.Text)) nutChepVuaCap.Content = "Đã chép";
+    }
 
     private void XoaMatKhau()
     {
@@ -31,5 +38,6 @@ public partial class TaiKhoanView : UserControl
         oMoi.Clear();
         oNhapLai.Clear();
         oMatKhauMoi.Clear();
+        oMatKhauChu.Clear();
     }
 }

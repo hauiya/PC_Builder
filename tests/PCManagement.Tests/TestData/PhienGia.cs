@@ -1,4 +1,5 @@
 using PCManagement.Application.Common.Abstractions;
+using PCManagement.Domain.Enums;
 
 namespace PCManagement.Tests.TestData;
 
@@ -9,10 +10,10 @@ public sealed class PhienGia : IPhienDangNhap
     public string MaND { get; private set; } = "";
     public string TenDangNhap { get; private set; } = "";
     public string HoTen { get; private set; } = "";
-    public bool LaChuCuaHang { get; private set; }
+    public VaiTro VaiTro { get; private set; }
 
-    public void DatNguoiDung(string maND, string tenDangNhap, string hoTen, bool laChuCuaHang)
-        => (MaND, TenDangNhap, HoTen, LaChuCuaHang, DaDangNhap) = (maND, tenDangNhap, hoTen, laChuCuaHang, true);
+    public void DatNguoiDung(string maND, string tenDangNhap, string hoTen, VaiTro vaiTro)
+        => (MaND, TenDangNhap, HoTen, VaiTro, DaDangNhap) = (maND, tenDangNhap, hoTen, vaiTro, true);
 
-    public void Xoa() => (MaND, TenDangNhap, HoTen, LaChuCuaHang, DaDangNhap) = ("", "", "", false, false);
+    public void Xoa() => (MaND, TenDangNhap, HoTen, VaiTro, DaDangNhap) = ("", "", "", VaiTro.NhanVien, false);
 }

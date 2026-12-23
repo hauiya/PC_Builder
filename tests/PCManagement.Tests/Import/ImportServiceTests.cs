@@ -15,7 +15,7 @@ using PCManagement.Tests.TestData;
 namespace PCManagement.Tests.Import;
 
 /// <summary>
-/// Kiểm thử toàn bộ luồng nhập với file mẫu docs/sample-data và CSDL InMemory đã seed.
+/// Kiểm thử toàn bộ luồng nhập với file mẫu docs/kiem-thu/du-lieu-mau và CSDL InMemory đã seed.
 /// File NPP A (17 dòng): 5 đổi giá, 3 không đổi, 5 mới, 4 lỗi.
 /// </summary>
 public class ImportServiceTests
@@ -24,7 +24,6 @@ public class ImportServiceTests
     {
         public string MaND => "ND001";
         public string HoTen => "Test";
-        public bool LaChuCuaHang => true;
     }
 
     private static async Task<(ImportService Service, InMemoryDbFactory Db)> TaoAsync()

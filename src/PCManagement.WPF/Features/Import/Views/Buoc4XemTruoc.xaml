@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
@@ -24,13 +25,13 @@
         </DockPanel>
 
         <!-- File nhập có thể rất nhiều dòng: bật lại ảo hóa dòng cho nhanh -->
-        <DataGrid ItemsSource="{Binding DongHienThi}" HorizontalScrollBarVisibility="Auto"
+        <DataGrid ItemsSource="{Binding DongHienThi}"
                   EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True">
             <DataGrid.RowStyle>
-                <Style TargetType="DataGridRow">
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding LoaiText}" Value="Lỗi">
-                            <Setter Property="Background" Value="#FDF1F1"/>
+                            <Setter Property="Background" Value="{StaticResource BrushNenLoi}"/>
                         </DataTrigger>
                         <DataTrigger Binding="{Binding LoaiText}" Value="Không đổi">
                             <Setter Property="Foreground" Value="{StaticResource BrushChuPhu}"/>
@@ -51,18 +52,18 @@
                 <DataGridTemplateColumn Header="Loại" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="{x:Type vm:DongXemTruocViewModel}">
-                            <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="#ECEEF2" HorizontalAlignment="Left">
-                                <TextBlock Text="{Binding LoaiText}" FontSize="11"/>
+                            <Border x:Name="nhan" Style="{StaticResource HuyHieu}">
+                                <TextBlock Text="{Binding LoaiText}"/>
                             </Border>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding LoaiText}" Value="Đổi giá">
-                                    <Setter TargetName="nhan" Property="Background" Value="#E8F0FB"/>
+                                    <Setter TargetName="nhan" Property="Background" Value="{StaticResource BrushNenChon}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding LoaiText}" Value="Mới">
-                                    <Setter TargetName="nhan" Property="Background" Value="#E3F4EA"/>
+                                    <Setter TargetName="nhan" Property="Background" Value="{StaticResource BrushNenHop}"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding LoaiText}" Value="Lỗi">
-                                    <Setter TargetName="nhan" Property="Background" Value="#FBE2E2"/>
+                                    <Setter TargetName="nhan" Property="Background" Value="{StaticResource BrushNenLoi}"/>
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
@@ -70,10 +71,14 @@
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
                 <DataGridTextColumn Header="Nhóm · Hãng" Binding="{Binding NhomHang}" Width="Auto"/>
-                <DataGridTextColumn Header="Giá nhập cũ" Binding="{Binding GiaNhapCu, Converter={StaticResource TienTe}}" Width="Auto"/>
-                <DataGridTextColumn Header="Giá nhập mới" Binding="{Binding GiaNhapMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
-                <DataGridTextColumn Header="Giá bán cũ" Binding="{Binding GiaBanCu, Converter={StaticResource TienTe}}" Width="Auto"/>
-                <DataGridTextColumn Header="Giá bán mới" Binding="{Binding GiaBanMoi, Converter={StaticResource TienTe}}" Width="Auto"/>
+                <DataGridTextColumn Header="Giá nhập cũ" Binding="{Binding GiaNhapCu, Converter={StaticResource TienTe}}" Width="Auto"
+                                    HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                <DataGridTextColumn Header="Giá nhập mới" Binding="{Binding GiaNhapMoi, Converter={StaticResource TienTe}}" Width="Auto"
+                                    HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                <DataGridTextColumn Header="Giá bán cũ" Binding="{Binding GiaBanCu, Converter={StaticResource TienTe}}" Width="Auto"
+                                    HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                <DataGridTextColumn Header="Giá bán mới" Binding="{Binding GiaBanMoi, Converter={StaticResource TienTe}}" Width="Auto"
+                                    HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
                 <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="Auto"/>
             </DataGrid.Columns>
         </DataGrid>
