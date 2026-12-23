@@ -133,45 +133,60 @@
                     </Border>
                 </StackPanel>
 
-                <!-- Lối tắt -->
-                <Border Grid.Column="2" Style="{StaticResource The}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="Bắt đầu nhanh" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,10"/>
-                        <Button Style="{StaticResource NutLoiTat}" Command="{Binding TuVanCommand}" AutomationProperties.Name="Tư vấn cho khách">
-                            <DockPanel>
-                                <TextBlock Text="&#xE7F4;" Style="{StaticResource IconLoiTat}"/>
-                                <StackPanel>
-                                    <TextBlock Text="Tư vấn cho khách" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Gợi ý 2 cấu hình theo ngân sách" Style="{StaticResource ChuNho}"/>
-                                </StackPanel>
-                            </DockPanel>
-                        </Button>
-                        <Button Style="{StaticResource NutLoiTat}" Command="{Binding BaoGiaMoiCommand}" AutomationProperties.Name="Báo giá mới">
-                            <DockPanel>
-                                <TextBlock Text="&#xE8A5;" Style="{StaticResource IconLoiTat}"/>
-                                <StackPanel>
-                                    <TextBlock Text="Báo giá mới" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Lập báo giá thủ công" Style="{StaticResource ChuNho}"/>
-                                </StackPanel>
-                            </DockPanel>
-                        </Button>
-                        <Button Style="{StaticResource NutLoiTat}" Command="{Binding NhapBangGiaCommand}" AutomationProperties.Name="Nhập bảng giá NPP">
-                            <DockPanel>
-                                <TextBlock Text="&#xE8B5;" Style="{StaticResource IconLoiTat}"/>
-                                <StackPanel>
-                                    <TextBlock Text="Nhập bảng giá NPP" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Cập nhật giá từ file Excel / CSV" Style="{StaticResource ChuNho}"/>
-                                </StackPanel>
-                            </DockPanel>
-                        </Button>
-                        <TextBlock Style="{StaticResource ChuNho}" Margin="0,4,0,0">
-                            <Run Text="Hồ sơ nhu cầu đang dùng:"/> <Run Text="{Binding TongQuan.SoHoSoNhuCau, Mode=OneWay}" FontWeight="SemiBold"/>
-                        </TextBlock>
-                        <TextBlock Style="{StaticResource ChuNho}">
-                            <Run Text="Sao lưu gần nhất:"/> <Run Text="{Binding TongQuan.LanSaoLuuCuoi, StringFormat='dd/MM/yyyy HH:mm', TargetNullValue='chưa có', Mode=OneWay}" FontWeight="SemiBold"/>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
+                <!-- Lối tắt và báo cáo -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource The}">
+                        <StackPanel>
+                            <TextBlock Text="Bắt đầu nhanh" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,10"/>
+                            <Button Style="{StaticResource NutLoiTat}" Command="{Binding TuVanCommand}" AutomationProperties.Name="Tư vấn cho khách">
+                                <DockPanel>
+                                    <TextBlock Text="&#xE7F4;" Style="{StaticResource IconLoiTat}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Tư vấn cho khách" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Gợi ý 2 cấu hình theo ngân sách" Style="{StaticResource ChuNho}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Button Style="{StaticResource NutLoiTat}" Command="{Binding BaoGiaMoiCommand}" AutomationProperties.Name="Báo giá mới">
+                                <DockPanel>
+                                    <TextBlock Text="&#xE8A5;" Style="{StaticResource IconLoiTat}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Báo giá mới" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Lập báo giá thủ công" Style="{StaticResource ChuNho}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Button Style="{StaticResource NutLoiTat}" Command="{Binding NhapBangGiaCommand}" AutomationProperties.Name="Nhập bảng giá NPP">
+                                <DockPanel>
+                                    <TextBlock Text="&#xE8B5;" Style="{StaticResource IconLoiTat}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Nhập bảng giá NPP" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Cập nhật giá từ file Excel / CSV" Style="{StaticResource ChuNho}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <TextBlock Style="{StaticResource ChuNho}" Margin="0,4,0,0">
+                                <Run Text="Hồ sơ nhu cầu đang dùng:"/> <Run Text="{Binding TongQuan.SoHoSoNhuCau, Mode=OneWay}" FontWeight="SemiBold"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource ChuNho}">
+                                <Run Text="Sao lưu gần nhất:"/> <Run Text="{Binding TongQuan.LanSaoLuuCuoi, StringFormat='dd/MM/yyyy HH:mm', TargetNullValue='chưa có', Mode=OneWay}" FontWeight="SemiBold"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource The}" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Báo cáo doanh số" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,10"/>
+                            <ComboBox ItemsSource="{Binding CacThang}" SelectedIndex="{Binding ViTriThang}" DisplayMemberPath="Ten"
+                                      AutomationProperties.Name="Tháng báo cáo"/>
+                            <UniformGrid Rows="1" Margin="0,10,-8,0">
+                                <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xEA90;" Content="PDF" Margin="0,0,8,0"
+                                        Command="{Binding XuatDoanhSoPdfCommand}" AutomationProperties.Name="Xuất doanh số PDF"/>
+                                <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xE9F9;" Content="Excel" Margin="0,0,8,0"
+                                        Command="{Binding XuatDoanhSoExcelCommand}" AutomationProperties.Name="Xuất doanh số Excel"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </Grid>
         </StackPanel>
     </ScrollViewer>

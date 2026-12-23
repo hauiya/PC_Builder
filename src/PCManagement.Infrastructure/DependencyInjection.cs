@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddSingleton<IPdfExporter, QuestPdfBaoGiaExporter>();
         services.AddSingleton<IExcelExporter, ClosedXmlBaoGiaExporter>();
         // ---- Settings (UI) ----
+        services.AddSingleton<IBaoCaoDoanhSoExporter, BaoCaoDoanhSoExporter>();
         services.AddTransient<IBackupService>(sp => new SaoLuuService(
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>()));
         return services;

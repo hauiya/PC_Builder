@@ -2,6 +2,12 @@
 
 Theo cách trình bày của [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Số phiên bản: chính.phụ.sửa-lỗi.
 
+## [2.5.0] – 2026-12-23
+
+### Thêm
+- **Báo cáo doanh số theo tháng** ở màn Tổng quan: chọn một trong 12 tháng gần nhất, xuất PDF hoặc Excel.
+- Khung dùng chung cho báo cáo PDF và Excel (`MauBaoCaoPdf`, `MauBaoCaoExcel`).
+
 ## [2.4.0] – 2026-12-23
 
 ### Thêm
