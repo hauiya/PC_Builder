@@ -9,7 +9,7 @@ using PCManagement.Application.Settings;
 namespace PCManagement.Application;
 
 /// <summary>
-/// ★ LEAD. Gọi đăng ký DI của 6 module. Thành viên KHÔNG sửa file này,
+/// Gọi đăng ký DI của 6 module. Thành viên KHÔNG sửa file này,
 /// mà thêm đăng ký vào file &lt;Module&gt;Module.cs của mình.
 /// </summary>
 public static class DependencyInjection

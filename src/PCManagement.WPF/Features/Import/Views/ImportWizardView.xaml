@@ -4,12 +4,13 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}"
              xmlns:v="clr-namespace:PCManagement.WPF.Features.Import.Views"
              d:DesignWidth="1100" d:DesignHeight="700">
     <DockPanel>
         <!-- Thanh 5 bước -->
-        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding CacBuoc}" Margin="0,0,0,16">
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding CacBuoc}" Margin="0,0,-8,12">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -18,7 +19,7 @@
                     <Border x:Name="bd" CornerRadius="8" Padding="12,10" Margin="0,0,8,0"
                             Background="{StaticResource BrushThe}" BorderBrush="{StaticResource BrushVien}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal">
-                            <Border x:Name="tron" Width="26" Height="26" CornerRadius="13" Background="#E4E8F0" Margin="0,0,10,0">
+                            <Border x:Name="tron" Width="26" Height="26" CornerRadius="13" Background="{StaticResource BrushNenXam}" Margin="0,0,10,0">
                                 <TextBlock x:Name="so" Text="{Binding So}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            FontWeight="SemiBold" Foreground="{StaticResource BrushChuPhu}"/>
                             </Border>
@@ -57,23 +58,12 @@
                     <TextBlock Text="&#xE72A;" Style="{StaticResource Icon}" FontSize="12" Margin="8,0,0,0"/>
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Command="{Binding QuayLaiCommand}"
-                    AutomationProperties.Name="Quay lại"
-                    Visibility="{Binding HienNutQuayLai, Converter={StaticResource BoolToVisibility}}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE72B;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
-                    <TextBlock Text="Quay lại"/>
-                </StackPanel>
-            </Button>
+            <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xE72B;" Content="Quay lại" DockPanel.Dock="Right" Command="{Binding QuayLaiCommand}" Visibility="{Binding HienNutQuayLai, Converter={StaticResource BoolToVisibility}}"/>
             <TextBlock Text="Đang xử lý…" Style="{StaticResource ChuPhu}" VerticalAlignment="Center" Margin="16,0"
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
         </DockPanel>
 
-        <Border DockPanel.Dock="Top" Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1"
-                CornerRadius="6" Padding="12" Margin="0,0,0,12"
-                Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
-            <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
-        </Border>
+        <c:HopThongBao DockPanel.Dock="Top" NoiDung="{Binding ThongBaoLoi}"/>
 
         <Grid>
             <v:Buoc1ChonFile Visibility="{Binding LaBuoc1, Converter={StaticResource BoolToVisibility}}"/>

@@ -7,4 +7,62 @@
         <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Padding" Value="20"/>
     </Style>
+
+    <!-- Thẻ số liệu: Header là nhãn, Content là con số. Số dài quá thẻ thì tự thu nhỏ. -->
+    <Style x:Key="TheSo" TargetType="HeaderedContentControl">
+        <Setter Property="Foreground" Value="{StaticResource BrushChu}"/>
+        <Setter Property="Margin" Value="0,0,12,12"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border Style="{StaticResource The}" Padding="18,16">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Style="{StaticResource ChuPhu}"/>
+                            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Style="{StaticResource SoLon}" Foreground="{TemplateBinding Foreground}"/>
+                            </Viewbox>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Huy hiệu nhỏ: "Hết hàng", "Đã ẩn", trạng thái báo giá -->
+    <Style x:Key="HuyHieu" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BrushNenXam}"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,1,8,2"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextElement.FontSize" Value="12"/>
+    </Style>
+
+    <!-- Mục trong danh sách bên trái (nhóm linh kiện, hồ sơ nhu cầu) -->
+    <Style x:Key="MucDanhSach" TargetType="ListBoxItem">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="12,8" Margin="0,1">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource BrushNen}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource BrushNenChon}"/>
+                            <Setter Property="Foreground" Value="{StaticResource BrushChinh}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

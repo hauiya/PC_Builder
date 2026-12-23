@@ -6,7 +6,7 @@ namespace PCManagement.Application.Common;
 /// <summary>
 /// Băm mật khẩu bằng PBKDF2-SHA256 (100.000 vòng) với salt 16 byte ngẫu nhiên.
 /// Lưu dạng hex: MatKhauHash CHAR(64) = 32 byte, Salt CHAR(32) = 16 byte.
-/// Vẫn kiểm tra được kiểu cũ SHA-256(salt + mật khẩu) của dữ liệu tạo ở GĐ1 để nâng cấp dần.
+/// Vẫn kiểm tra được kiểu cũ SHA-256(salt + mật khẩu) của dữ liệu tạo ở những bản đầu để nâng cấp dần.
 /// </summary>
 public static class MatKhau
 {
@@ -19,7 +19,7 @@ public static class MatKhau
         => Convert.ToHexString(Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(matKhau), Convert.FromHexString(salt),
             SoVong, HashAlgorithmName.SHA256, 32));
 
-    /// <summary>Kiểu băm cũ (GĐ1) – chỉ để kiểm tra, không dùng để lưu mới.</summary>
+    /// <summary>Kiểu băm cũ – chỉ để kiểm tra, không dùng để lưu mới.</summary>
     public static string BamKieuCu(string matKhau, string salt)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(salt + matKhau)));
 

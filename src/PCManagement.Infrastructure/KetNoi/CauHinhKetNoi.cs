@@ -23,8 +23,8 @@ public record CauHinhKetNoi
     public KieuKetNoi Kieu { get; init; } = KieuKetNoi.MotMay;
     /// <summary>Một máy: SQL Server mà phần mềm đã tự tìm thấy và đang chứa dữ liệu. null khi dùng LocalDB hoặc server ghi trong appsettings.</summary>
     public string? ServerMotMay { get; init; }
-    /// <summary>Máy quản lý: tên SQL Server trên máy này, ví dụ .\SQLEXPRESS.</summary>
-    public string TenServer { get; init; } = @".\SQLEXPRESS";
+    /// <summary>Máy quản lý: tên SQL Server trên máy này, ví dụ localhost hoặc .\SQLEXPRESS. Rỗng khi chưa chọn lần nào.</summary>
+    public string TenServer { get; init; } = "";
     /// <summary>Máy nhân viên: IP hoặc tên máy quản lý.</summary>
     public string DiaChi { get; init; } = "";
     public int Cong { get; init; } = CongMacDinh;
@@ -66,7 +66,7 @@ public record CauHinhKetNoi
         {
             if (string.IsNullOrWhiteSpace(TenServer)) throw new ValidationException("Chưa nhập tên SQL Server.");
             if (TenServer.Contains("(localdb)", StringComparison.OrdinalIgnoreCase))
-                throw new ValidationException("LocalDB không cho máy khác nối vào. Hãy cài SQL Server Express rồi nhập tên của nó, ví dụ .\\SQLEXPRESS.");
+                throw new ValidationException("LocalDB không cho máy khác nối vào. Hãy nhập tên một bản SQL Server khác trên máy này, ví dụ localhost hoặc .\\SQLEXPRESS.");
             return;
         }
         if (string.IsNullOrWhiteSpace(DiaChi)) throw new ValidationException("Chưa nhập địa chỉ máy quản lý (ví dụ 192.168.1.10).");
@@ -105,6 +105,8 @@ public class KhoCauHinhKetNoi(string duongDan, IBaoVeMatKhau baoVe)
         {
             if (!File.Exists(duongDan)) return new CauHinhKetNoi();
             var c = JsonSerializer.Deserialize<CauHinhKetNoi>(File.ReadAllText(duongDan)) ?? new CauHinhKetNoi();
+            // Bản 2.3.0 trở về trước luôn ghi sẵn tên này vào file, kể cả khi người dùng chưa chọn
+            if (c.Kieu != KieuKetNoi.MayQuanLy && c.TenServer == @".\SQLEXPRESS") c = c with { TenServer = "" };
             return c with { MatKhau = c.MatKhau.Length == 0 ? "" : baoVe.GiaiMa(c.MatKhau) ?? "" };
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)

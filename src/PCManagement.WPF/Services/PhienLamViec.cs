@@ -7,7 +7,7 @@ using PCManagement.WPF.Shell;
 namespace PCManagement.WPF.Services;
 
 /// <summary>
-/// ★ LEAD. Hiện cửa sổ đăng nhập khi mở ứng dụng và khi đăng xuất.
+/// Hiện cửa sổ đăng nhập khi mở ứng dụng và khi đăng xuất.
 /// MainWindow (Singleton) được tạo một lần lúc khởi động rồi chỉ ẩn/hiện, không tạo mới.
 /// </summary>
 public class PhienLamViec(IServiceProvider services)

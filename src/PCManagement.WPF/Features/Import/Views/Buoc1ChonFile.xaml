@@ -4,9 +4,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}">
     <StackPanel MaxWidth="760" HorizontalAlignment="Left">
-        <Border Style="{StaticResource The}" Margin="0,0,0,16">
+        <Border Style="{StaticResource The}" Margin="0,0,0,12">
             <StackPanel>
                 <TextBlock Text="1. Nhà phân phối" Style="{StaticResource TieuDeMuc}"/>
                 <TextBlock Text="Mỗi nhà phân phối có mẫu ánh xạ cột riêng – lần sau nhập file của họ sẽ tự điền sẵn."
@@ -28,13 +29,7 @@
                 <TextBlock Text="2. File báo giá" Style="{StaticResource TieuDeMuc}"/>
                 <TextBlock Text="Hỗ trợ Excel (.xlsx, .xls) và CSV. Dòng tiêu đề bảng được tự tìm, kể cả khi phía trên có tên công ty, logo…"
                            Style="{StaticResource ChuPhu}" Margin="0,4,0,12"/>
-                <Button Style="{StaticResource NutChinh}" Command="{Binding ChonFileCommand}" HorizontalAlignment="Left"
-                        AutomationProperties.Name="Chọn file báo giá">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
-                        <TextBlock Text="Chọn file…"/>
-                    </StackPanel>
-                </Button>
+                <Button Style="{StaticResource NutChinh}" c:Nut.BieuTuong="&#xE8E5;" Content="Chọn file…" Command="{Binding ChonFileCommand}" HorizontalAlignment="Left" AutomationProperties.Name="Chọn file báo giá"/>
                 <Border Background="{StaticResource BrushNen}" CornerRadius="6" Padding="12" Margin="0,12,0,0"
                         Visibility="{Binding DuongDanFile, Converter={StaticResource NullToVisibility}}">
                     <StackPanel>

@@ -4,51 +4,45 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Quotation.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:LichSuBaoGiaViewModel}"
              d:DesignWidth="1200" d:DesignHeight="700">
     <DockPanel>
         <!-- Thanh lọc -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource The}" Padding="16" Margin="0,0,0,12">
+        <Border DockPanel.Dock="Top" Style="{StaticResource The}" Padding="16,16,16,8" Margin="0,0,0,12">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource NutChinh}" Command="{Binding TaoMoiCommand}" VerticalAlignment="Bottom"
-                        AutomationProperties.Name="Tạo báo giá mới">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
-                        <TextBlock Text="Báo giá mới"/>
-                    </StackPanel>
-                </Button>
-                <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Xóa lọc" Command="{Binding XoaLocCommand}"
-                        VerticalAlignment="Bottom" Margin="0,0,8,0"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,8">
+                    <Button Style="{StaticResource NutPhu}" Content="Xóa lọc" Command="{Binding XoaLocCommand}" Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource NutChinh}" c:Nut.BieuTuong="&#xE710;" Content="Báo giá mới" Command="{Binding TaoMoiCommand}"
+                            AutomationProperties.Name="Tạo báo giá mới"/>
+                </StackPanel>
                 <WrapPanel>
-                    <StackPanel Width="260" Margin="0,0,12,0">
+                    <StackPanel Width="230" Margin="0,0,12,8">
                         <TextBlock Text="Khách hàng / số báo giá" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
                         <TextBox Text="{Binding TuKhoa, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tìm khách hàng"/>
                     </StackPanel>
-                    <StackPanel Width="170" Margin="0,0,12,0">
+                    <StackPanel Width="150" Margin="0,0,12,8">
                         <TextBlock Text="Số điện thoại" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
-                        <TextBox Text="{Binding SoDienThoai, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox Text="{Binding SoDienThoai, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tìm số điện thoại"/>
                     </StackPanel>
-                    <StackPanel Width="160" Margin="0,0,12,0">
+                    <StackPanel Width="150" Margin="0,0,12,8">
                         <TextBlock Text="Ngày báo giá" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
-                        <DatePicker SelectedDate="{Binding Ngay}" MinHeight="34" VerticalContentAlignment="Center"/>
+                        <DatePicker SelectedDate="{Binding Ngay}" AutomationProperties.Name="Lọc theo ngày"/>
                     </StackPanel>
-                    <StackPanel Width="180" Margin="0,0,12,0">
+                    <StackPanel Width="160" Margin="0,0,12,8">
                         <TextBlock Text="Trạng thái" Style="{StaticResource NhanO}" Margin="0,0,0,4"/>
-                        <ComboBox ItemsSource="{Binding CacTrangThai}" SelectedItem="{Binding TrangThai}" DisplayMemberPath="Ten"/>
+                        <ComboBox ItemsSource="{Binding CacTrangThai}" SelectedItem="{Binding TrangThai}" DisplayMemberPath="Ten"
+                                  AutomationProperties.Name="Lọc theo trạng thái"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding ThongKe}" Style="{StaticResource ChuPhu}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding ThongKe}" Style="{StaticResource ChuPhu}" VerticalAlignment="Bottom" Margin="0,0,0,16"/>
                 </WrapPanel>
             </DockPanel>
         </Border>
 
-        <Border DockPanel.Dock="Top" Background="#FDECEC" BorderBrush="{StaticResource BrushLoi}" BorderThickness="1"
-                CornerRadius="6" Padding="12" Margin="0,0,0,12"
-                Visibility="{Binding ThongBaoLoi, Converter={StaticResource NullToVisibility}}">
-            <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushLoi}" TextWrapping="Wrap"/>
-        </Border>
+        <c:HopThongBao DockPanel.Dock="Top" NoiDung="{Binding ThongBaoLoi}"/>
 
         <Grid>
-            <DataGrid ItemsSource="{Binding BaoGias}" HorizontalScrollBarVisibility="Auto">
+            <DataGrid ItemsSource="{Binding BaoGias}">
                 <DataGrid.InputBindings>
                     <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding MoCommand}"
                                   CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
@@ -60,35 +54,24 @@
                     <DataGridTextColumn Header="SĐT" Binding="{Binding SoDienThoai}" Width="Auto"/>
                     <DataGridTextColumn Header="Người lập" Binding="{Binding NguoiLap}" Width="Auto"/>
                     <DataGridTextColumn Header="Phương án" Binding="{Binding PhuongAn}" Width="Auto"/>
-                    <DataGridTextColumn Header="Số món" Binding="{Binding SoDong}" Width="Auto"/>
-                    <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TongTien, Converter={StaticResource TienTe}}" Width="Auto"/>
+                    <DataGridTextColumn Header="Số món" Binding="{Binding SoDong}" Width="Auto"
+                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                    <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TongTien, Converter={StaticResource TienTe}}" Width="Auto"
+                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
                     <DataGridTemplateColumn Header="Trạng thái" Width="Auto">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate DataType="{x:Type vm:BaoGiaDong}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="#ECEEF2">
-                                        <TextBlock Text="{Binding TenTrangThai}" FontSize="11"/>
-                                    </Border>
-                                    <Border Style="{StaticResource HuyHieu}" Background="#FFF4D6"
+                                    <ContentPresenter Content="{Binding TenTrangThai}" ContentTemplate="{StaticResource HuyHieuBaoGia}"/>
+                                    <Border Style="{StaticResource HuyHieu}" Background="{StaticResource BrushNenCanhBao}"
                                             Visibility="{Binding HetHieuLuc, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="Hết hạn" FontSize="11" Foreground="#8A6200"/>
+                                        <TextBlock Text="Hết hạn" Foreground="{StaticResource BrushChuCanhBao}"/>
                                     </Border>
                                 </StackPanel>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding TenTrangThai}" Value="Đã gửi khách">
-                                        <Setter TargetName="nhan" Property="Background" Value="#E8F0FB"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding TenTrangThai}" Value="Khách đã chốt">
-                                        <Setter TargetName="nhan" Property="Background" Value="#E3F4EA"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding TenTrangThai}" Value="Đã hủy">
-                                        <Setter TargetName="nhan" Property="Background" Value="#FBE2E2"/>
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="" Width="Auto">
+                    <DataGridTemplateColumn Width="Auto">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate DataType="{x:Type vm:BaoGiaDong}">
                                 <StackPanel Orientation="Horizontal">
@@ -106,19 +89,9 @@
                     </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
-            <TextBlock Text="Chưa có báo giá nào. Tạo từ màn Tư vấn cấu hình hoặc bấm &quot;Báo giá mới&quot;."
-                       HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource ChuPhu}">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding BaoGias.Count}" Value="0">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+            <TextBlock Text="Chưa có báo giá nào. Tạo từ màn Tư vấn cấu hình hoặc bấm &quot;Báo giá mới&quot;." Style="{StaticResource ChuPhu}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Visibility="{Binding BaoGias.Count, Converter={StaticResource SoKhongThanhHien}}"/>
         </Grid>
     </DockPanel>
 </UserControl>

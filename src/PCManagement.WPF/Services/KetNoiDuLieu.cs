@@ -8,7 +8,7 @@ using PCManagement.WPF.Shell;
 
 namespace PCManagement.WPF.Services;
 
-/// <summary>★ LEAD. Mở màn "Kết nối dữ liệu" và cho biết máy này đang dùng dữ liệu ở đâu.</summary>
+/// <summary>Mở màn "Kết nối dữ liệu" và cho biết máy này đang dùng dữ liệu ở đâu.</summary>
 public class KetNoiDuLieu(IServiceProvider services)
 {
     private readonly KhoCauHinhKetNoi? _kho = services.GetService<KhoCauHinhKetNoi>();
@@ -31,7 +31,7 @@ public class KetNoiDuLieu(IServiceProvider services)
     public bool MoManHinh(string? loi = null)
     {
         if (_kho is null) return false;
-        var w = new KetNoiWindow(new KetNoiViewModel(_kho, loi));
+        var w = new KetNoiWindow(new KetNoiViewModel(_kho, TenServerGoiY(), loi));
         var chu = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive && x != w);
         if (chu is not null)
         {
@@ -41,6 +41,20 @@ public class KetNoiDuLieu(IServiceProvider services)
         if (w.ShowDialog() != true) return false;
         KhoiDongLai.ThucHien();
         return true;
+    }
+
+    private string TenServerGoiY()
+    {
+        try
+        {
+            return services.GetRequiredService<TuDongKetNoi>().TenServerGoiY();
+        }
+        catch (Exception ex)
+        {
+            // Màn kết nối là chỗ để sửa khi kết nối hỏng nên phải luôn mở được: không dò được thì để trống cho người dùng tự nhập
+            App.GhiLog(ex);
+            return "";
+        }
     }
 
     /// <summary>Các địa chỉ IPv4 trong mạng nội bộ của máy này; card có gateway (Wi-Fi/LAN đang dùng) đứng trước.</summary>

@@ -1,24 +1,18 @@
 <Window x:Class="PCManagement.WPF.Shell.KhoiDongWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:PCManagement.WPF.Controls"
         Title="Đang mở - Quản lý &amp; đề xuất linh kiện PC"
         Width="440" SizeToContent="Height" ResizeMode="NoResize" WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource FontChinh}" FontSize="14"
         Background="{StaticResource BrushNen}">
-    <!-- Dải tiêu đề giống màn Đăng nhập để hai cửa sổ nối tiếp nhau liền mạch -->
     <Border BorderBrush="{StaticResource BrushVien}" BorderThickness="1">
         <StackPanel>
-            <Border Height="150" Background="{StaticResource BrushSidebar}">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource FontIcon}" FontSize="40"
-                               Foreground="White" HorizontalAlignment="Center"/>
-                    <TextBlock Text="QUẢN LÝ &amp; ĐỀ XUẤT LINH KIỆN PC" Foreground="White" FontSize="17"
-                               FontWeight="SemiBold" Margin="0,10,0,0" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
+            <c:DaiTieuDe/>
 
-            <StackPanel Margin="32,24">
+            <!-- Đang chờ -->
+            <StackPanel x:Name="khungCho" Margin="32,24">
                 <TextBlock x:Name="txtTrangThai" Text="Đang mở phần mềm…" TextWrapping="Wrap" MinHeight="40"
                            Foreground="{StaticResource BrushChu}"/>
                 <ProgressBar IsIndeterminate="True" Height="4" BorderThickness="0" Margin="0,8,0,16"
@@ -28,6 +22,25 @@
                             Style="{StaticResource NutPhu}" Click="Thoat_Click"/>
                     <TextBlock x:Name="txtDaCho" Style="{StaticResource ChuPhu}" VerticalAlignment="Center"/>
                 </DockPanel>
+            </StackPanel>
+
+            <!-- Máy chưa có SQL Server: hỏi có cài LocalDB kèm trong gói không -->
+            <StackPanel x:Name="khungHoi" Margin="32,24" Visibility="Collapsed">
+                <TextBlock x:Name="txtLyDo" Style="{StaticResource TieuDeMuc}" TextWrapping="Wrap"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,10,0,0"
+                           Text="Phần mềm cần SQL Server để lưu dữ liệu. Gói này có kèm SQL Server LocalDB của Microsoft: miễn phí, chỉ cài một lần, chiếm khoảng 300 MB."/>
+                <TextBlock Style="{StaticResource ChuPhu}" Margin="0,10,0,0"
+                           Text="Nếu dữ liệu nằm ở máy khác thì bấm Không cài, rồi chọn &quot;Máy này là máy nhân viên&quot;."/>
+                <TextBlock Style="{StaticResource ChuNho}" Margin="0,14,0,0">
+                    <Run Text="Bấm Cài đặt là đồng ý với điều khoản của Microsoft cho"/>
+                    <Hyperlink Tag="DieuKhoan_LocalDB.txt" Click="DieuKhoan_Click" Foreground="{StaticResource BrushChinh}">SQL Server LocalDB</Hyperlink>
+                    <Run Text="và"/>
+                    <Hyperlink Tag="https://aka.ms/VCRedistLicense" Click="DieuKhoan_Click" Foreground="{StaticResource BrushChinh}">Visual C++ Runtime</Hyperlink>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                    <Button Content="Không cài" IsCancel="True" Style="{StaticResource NutPhu}" Margin="0,0,8,0" Click="KhongCai_Click"/>
+                    <Button Content="Cài đặt" IsDefault="True" Style="{StaticResource NutChinh}" Click="Cai_Click"/>
+                </StackPanel>
             </StackPanel>
         </StackPanel>
     </Border>

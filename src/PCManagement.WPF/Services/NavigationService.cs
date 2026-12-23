@@ -13,7 +13,7 @@ public interface INavigationService
     Task NavigateToAsync(Type viewModelType, object? thamSo = null);
 }
 
-/// <summary>Điều hướng kiểu ViewModel-first. ★ LEAD.</summary>
+/// <summary>Điều hướng kiểu ViewModel-first.</summary>
 public class NavigationService(IServiceProvider services) : INavigationService
 {
     public object? CurrentViewModel { get; private set; }

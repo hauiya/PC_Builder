@@ -15,7 +15,7 @@ using PCManagement.WPF.Shell;
 namespace PCManagement.WPF;
 
 /// <summary>
-/// ★ LEAD. Composition Root: nơi DUY NHẤT nối các tầng lại với nhau.
+/// Composition Root: nơi duy nhất nối các tầng lại với nhau.
 /// Lưu ý: trong namespace PCManagement.*, chữ "Application" trỏ tới project PCManagement.Application,
 /// nên lớp WPF phải viết đầy đủ System.Windows.Application.
 /// </summary>
@@ -70,7 +70,7 @@ public partial class App : System.Windows.Application
         try
         {
             // Task.Run: SqlClient và EF có đoạn chạy đồng bộ, không để treo cửa sổ chờ
-            await Task.Run(() => _host.Services.GetRequiredService<TuDongKetNoi>().ChuanBiAsync(cho, cho.Huy));
+            await Task.Run(() => _host.Services.GetRequiredService<TuDongKetNoi>().ChuanBiAsync(cho, cho.HoiCaiLocalDbAsync, cho.Huy));
             cho.KhongChoThoat("Đang mở cơ sở dữ liệu. Lần đầu có thể mất khoảng 30 giây…");
             await Task.Run(() => _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync());
         }

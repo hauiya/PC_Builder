@@ -12,7 +12,7 @@ using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Shell;
 
-/// <summary>★ LEAD. ViewModel cửa sổ chính: sidebar (theo quyền) + vùng nội dung + phiên đăng nhập.</summary>
+/// <summary>ViewModel cửa sổ chính: sidebar (theo quyền) + vùng nội dung + phiên đăng nhập.</summary>
 public partial class MainViewModel : ObservableObject
 {
     // Glyph của font Segoe Fluent Icons / Segoe MDL2 Assets

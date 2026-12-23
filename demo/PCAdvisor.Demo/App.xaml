@@ -11,6 +11,7 @@
                 <ResourceDictionary Source="/PCManagement;component/Resources/Styles/ButtonStyles.xaml"/>
                 <ResourceDictionary Source="/PCManagement;component/Resources/Styles/CardStyles.xaml"/>
                 <ResourceDictionary Source="/PCManagement;component/Resources/Styles/InputStyles.xaml"/>
+                <ResourceDictionary Source="/PCManagement;component/Resources/Styles/ScrollStyles.xaml"/>
                 <ResourceDictionary Source="/PCManagement;component/Resources/Styles/DataGridStyles.xaml"/>
                 <ResourceDictionary Source="/PCManagement;component/Resources/Converters.xaml"/>
                 <ResourceDictionary Source="/PCManagement;component/Features/Dashboard/DashboardTemplates.xaml"/>

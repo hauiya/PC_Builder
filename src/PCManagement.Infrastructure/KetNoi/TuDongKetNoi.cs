@@ -34,15 +34,25 @@ public interface ISqlTrenMay
     Task BatAsync(string instance, CancellationToken ct);
     /// <summary>Mở kết nối thật. Không nối được thì ném DbException.</summary>
     Task<MucSanSang> KiemTraAsync(string chuoiKetNoi, CancellationToken ct);
+    /// <summary>Gói cài đặt có kèm bộ cài LocalDB không.</summary>
+    bool CoBoCaiLocalDb { get; }
+    /// <summary>Chạy bộ cài đi kèm, Windows sẽ hỏi quyền quản trị. Không cài được thì ném BusinessException.</summary>
+    Task CaiLocalDbAsync(IProgress<string>? tienDo, CancellationToken ct);
 }
 
 /// <summary>
 /// Chạy trước khi mở CSDL: tìm SQL Server trên máy này, bật nếu đang tắt, rồi chờ tới khi dùng được.
-/// Máy có LocalDB, máy nhân viên và server ở máy khác vẫn kết nối như cũ.
+/// Máy chưa có SQL Server thì hỏi người dùng rồi cài LocalDB kèm trong gói.
+/// Máy nhân viên và server ở máy khác thì không đụng tới.
 /// </summary>
 public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenMay may)
 {
     private const string InstanceMacDinh = "MSSQLSERVER";
+    /// <summary>
+    /// Vài mili giây trước khi mở xong CSDL, SQL Server báo đã mở nhưng lại trả lời là không có quyền vào.
+    /// Phải bị từ chối đủ số lần này, mỗi lần cách nhau <see cref="NghiGiuaHaiLan"/>, mới coi là thiếu quyền thật.
+    /// </summary>
+    private const int SoLanXacNhanThieuQuyen = 5;
 
     internal TimeSpan NghiGiuaHaiLan { get; init; } = TimeSpan.FromSeconds(1);
     /// <summary>Ngay sau khi bật máy, SQL Server có khi mất hơn 5 phút mới khởi động xong.</summary>
@@ -50,11 +60,12 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
     /// <summary>Tính từ lúc dịch vụ báo đang chạy.</summary>
     internal TimeSpan ToiDaChoKetNoi { get; init; } = TimeSpan.FromMinutes(3);
 
-    public async Task ChuanBiAsync(IProgress<string>? tienDo = null, CancellationToken ct = default)
+    /// <param name="hoiCaiLocalDb">Hỏi người dùng có cài LocalDB không; tham số là lý do. null thì không mời cài.</param>
+    public async Task ChuanBiAsync(IProgress<string>? tienDo = null, Func<string, Task<bool>>? hoiCaiLocalDb = null, CancellationToken ct = default)
     {
         if (config[KhoCauHinhKetNoi.KhoaKieu] == nameof(KieuKetNoi.MayNhanVien)) return;
 
-        var chuoi = new SqlConnectionStringBuilder(config.GetConnectionString("Default") ?? DependencyInjection.ConnectionStringMacDinh);
+        var chuoi = ChuoiKetNoi();
         var daCai = may.CacInstance();
         if (!chuoi.DataSource.StartsWith("(localdb)", StringComparison.OrdinalIgnoreCase))
         {
@@ -67,12 +78,17 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
         // hay SQL Server khác thì cũng không được lặng lẽ chuyển sang một CSDL trống.
         var cauHinh = kho.Doc();
         var lanTruoc = TimInstance(cauHinh.ServerMotMay, daCai);
-        if (lanTruoc is null && may.CoLocalDb) return;   // SqlClient tự bật LocalDB khi kết nối
+        var localDb = chuoi.ConnectionString;
+        if (lanTruoc is null && may.CoLocalDb)
+        {
+            await ChoSanSangAsync(null, localDb, tienDo, ct).ConfigureAwait(false);
+            return;
+        }
 
         BusinessException? loi = null;
         foreach (var ten in lanTruoc is null ? SapXep(daCai) : [lanTruoc])
         {
-            chuoi.DataSource = ten.Equals(InstanceMacDinh, StringComparison.OrdinalIgnoreCase) ? "localhost" : $@".\{ten}";
+            chuoi.DataSource = TenServer(ten);
             try
             {
                 await ChoSanSangAsync(ten, chuoi.ConnectionString, tienDo, ct).ConfigureAwait(false);
@@ -86,15 +102,58 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
             if (lanTruoc is null) GhiNho(cauHinh with { ServerMotMay = chuoi.DataSource });
             return;
         }
+
+        // Dữ liệu đang nằm ở server cũ mà server đó hỏng thì phải báo lỗi, không mời cài: LocalDB mới sẽ là một CSDL trống.
+        if (lanTruoc is null && may.CoBoCaiLocalDb && hoiCaiLocalDb is not null
+            && await hoiCaiLocalDb(loi?.Message ?? "Máy này chưa có SQL Server.").ConfigureAwait(false))
+        {
+            await may.CaiLocalDbAsync(tienDo, ct).ConfigureAwait(false);
+            if (!may.CoLocalDb) throw new BusinessException("Đã chạy bộ cài nhưng máy vẫn chưa có LocalDB. Hãy khởi động lại máy rồi mở lại phần mềm.");
+            await ChoSanSangAsync(null, localDb, tienDo, ct).ConfigureAwait(false);
+            return;
+        }
         throw loi ?? new BusinessException(
-            "Máy này chưa có SQL Server. Hãy cài SQL Server Express hoặc LocalDB (miễn phí, của Microsoft) rồi mở lại phần mềm. "
+            "Máy này chưa có SQL Server. Hãy cài một bản bất kỳ, ví dụ LocalDB hoặc Express (miễn phí, của Microsoft), rồi mở lại phần mềm. "
             + "Nếu dữ liệu nằm ở máy khác, chọn \"Máy này là máy nhân viên\".");
     }
 
-    private async Task ChoSanSangAsync(string ten, string chuoi, IProgress<string>? tienDo, CancellationToken ct)
+    /// <summary>
+    /// Tên điền sẵn khi chọn "Máy này là máy quản lý": server đã chọn lần trước, chưa chọn thì server đang chứa dữ liệu,
+    /// rồi tới bản đầu tiên tìm thấy. Rỗng khi máy này không có bản nào cho máy khác nối vào (LocalDB không tính).
+    /// </summary>
+    public string TenServerGoiY()
     {
+        var cauHinh = kho.Doc();
+        if (cauHinh.TenServer.Length > 0) return cauHinh.TenServer;
+        var daCai = may.CacInstance();
+        var ten = TimInstance(ServerDangDung(), daCai) ?? TimInstance(cauHinh.ServerMotMay, daCai) ?? SapXep(daCai).FirstOrDefault();
+        return ten is null ? "" : TenServer(ten);
+    }
+
+    private string? ServerDangDung()
+    {
+        try
+        {
+            return ChuoiKetNoi().DataSource;
+        }
+        catch (ArgumentException)
+        {
+            return null;   // chuỗi kết nối trong appsettings gõ sai: vẫn tìm được SQL Server bằng các cách còn lại
+        }
+    }
+
+    private SqlConnectionStringBuilder ChuoiKetNoi() => new(config.GetConnectionString("Default") ?? DependencyInjection.ConnectionStringMacDinh);
+
+    private static string TenServer(string instance)
+        => instance.Equals(InstanceMacDinh, StringComparison.OrdinalIgnoreCase) ? "localhost" : $@".\{instance}";
+
+    /// <param name="instance">null là LocalDB: không có dịch vụ Windows, SqlClient tự bật khi kết nối. Lần bật đầu tiên có thể lâu hơn thời gian chờ của một lần kết nối.</param>
+    private async Task ChoSanSangAsync(string? instance, string chuoi, IProgress<string>? tienDo, CancellationToken ct)
+    {
+        var ten = instance ?? "LocalDB";
         tienDo?.Report("Đang kết nối SQL Server…");
         var daBat = false;
+        var lanThieuQuyen = 0;
         var dongHo = Stopwatch.StartNew();
         TimeSpan? chayTu = null;
         while (true)
@@ -107,6 +166,7 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
                     case MucSanSang.SanSang:
                         return;
                     case MucSanSang.KhongDuQuyen:
+                        if (++lanThieuQuyen < SoLanXacNhanThieuQuyen) break;
                         throw new BusinessException($"SQL Server trên máy này ({ten}) không cho tài khoản Windows đang dùng mở hoặc tạo cơ sở dữ liệu. "
                             + "Hãy đăng nhập Windows bằng tài khoản đã cài SQL Server, hoặc nhờ người quản trị cấp quyền.");
                 }
@@ -116,11 +176,11 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
                 loi = ex;   // chưa nhận kết nối: xem dịch vụ đang thế nào rồi thử lại
             }
 
-            switch (may.TrangThai(ten))
+            switch (instance is null ? TrangThaiSql.DangChay : may.TrangThai(instance))
             {
                 case TrangThaiSql.DaDung when !daBat:
                     tienDo?.Report("Đang bật SQL Server. Nếu Windows hỏi quyền, hãy bấm Yes.");
-                    await may.BatAsync(ten, ct).ConfigureAwait(false);
+                    await may.BatAsync(instance!, ct).ConfigureAwait(false);
                     daBat = true;
                     break;
                 case TrangThaiSql.DaDung:

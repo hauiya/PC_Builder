@@ -26,7 +26,7 @@ public partial class AuthService(IRepository<NguoiDung> repo, IPhienDangNhap phi
 
         if (kieuCu)
         {
-            // Nâng cấp băm kiểu cũ (SHA-256 GĐ1) lên PBKDF2 ngay khi đăng nhập đúng
+            // Nâng cấp băm kiểu cũ (SHA-256) lên PBKDF2 ngay khi đăng nhập đúng
             nd.Salt = MatKhau.TaoSalt();
             nd.MatKhauHash = MatKhau.Bam(matKhau!, nd.Salt);
             await repo.UpdateAsync(nd, ct).ConfigureAwait(false);

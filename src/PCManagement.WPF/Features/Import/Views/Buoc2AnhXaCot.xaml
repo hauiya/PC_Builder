@@ -4,10 +4,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PCManagement.WPF.Features.Import.ViewModels"
+             xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ImportWizardViewModel}">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="460"/>
+            <ColumnDefinition Width="440"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -42,11 +43,11 @@
             </ScrollViewer>
         </Border>
 
-        <Border Grid.Column="1" Style="{StaticResource The}" Margin="16,0,0,0">
+        <Border Grid.Column="1" Style="{StaticResource The}" Margin="12,0,0,0">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Dữ liệu trong file (8 dòng đầu)" Style="{StaticResource TieuDeMuc}" Margin="0,0,0,8"/>
                 <DataGrid x:Name="LuoiMau" ItemsSource="{Binding BangMau}" AutoGenerateColumns="True"
-                          AutoGeneratingColumn="LuoiMau_AutoGeneratingColumn" HorizontalScrollBarVisibility="Auto"/>
+                          AutoGeneratingColumn="LuoiMau_AutoGeneratingColumn"/>
             </DockPanel>
         </Border>
     </Grid>

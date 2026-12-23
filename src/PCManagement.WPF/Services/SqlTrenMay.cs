@@ -8,12 +8,16 @@ using PCManagement.Infrastructure.KetNoi;
 
 namespace PCManagement.WPF.Services;
 
-/// <summary>Tìm SQL Server qua registry, xem và bật dịch vụ bằng sc.exe của Windows.</summary>
+/// <summary>Tìm SQL Server qua registry, xem và bật dịch vụ bằng sc.exe, cài LocalDB bằng bộ cài của Microsoft trong thư mục CaiDat cạnh file exe.</summary>
 public class SqlTrenMay : ISqlTrenMay
 {
     private const int ScDaChaySan = 1056;
     private const int ScBiVoHieuHoa = 1058;
+    private const int TuChoiCapQuyen = 1223;
     private static readonly string Sc = Path.Combine(Environment.SystemDirectory, "sc.exe");
+    private static readonly string ThuMucCaiDat = Path.Combine(AppContext.BaseDirectory, "CaiDat");
+    private static readonly string BoCaiLocalDb = Path.Combine(ThuMucCaiDat, "SqlLocalDB.msi");
+    private static readonly string BoCaiVisualC = Path.Combine(ThuMucCaiDat, "VC_redist.x64.exe");
 
     public bool CoLocalDb
     {
@@ -62,8 +66,9 @@ public class SqlTrenMay : ISqlTrenMay
         }
         catch (Win32Exception ex)
         {
-            // Người dùng bấm No ở hộp thoại hỏi quyền
-            throw new BusinessException("SQL Server đang tắt và Windows chưa được cấp quyền để bật. Mở lại phần mềm rồi bấm Yes khi Windows hỏi.", ex);
+            throw new BusinessException(ex.NativeErrorCode == TuChoiCapQuyen
+                ? "SQL Server đang tắt và Windows chưa được cấp quyền để bật. Mở lại phần mềm rồi bấm Yes khi Windows hỏi."
+                : $"Không bật được SQL Server ({instance}): {ex.Message}", ex);
         }
     }
 
@@ -99,6 +104,57 @@ public class SqlTrenMay : ISqlTrenMay
         catch (SqlException ex) when (ex.Number is 18456 or 18452)
         {
             return MucSanSang.KhongDuQuyen;
+        }
+    }
+
+    public bool CoBoCaiLocalDb => File.Exists(BoCaiLocalDb);
+
+    public async Task CaiLocalDbAsync(IProgress<string>? tienDo, CancellationToken ct)
+    {
+        // Bộ cài LocalDB không kèm Visual C++ Runtime; máy thiếu nó thì cài xong LocalDB vẫn không khởi động được
+        if (!CoVisualC() && File.Exists(BoCaiVisualC))
+        {
+            tienDo?.Report("Đang cài Visual C++ Runtime. Khi Windows hỏi quyền, hãy bấm Yes.");
+            await ChayBoCaiAsync("Visual C++ Runtime", BoCaiVisualC, ["/install", "/passive", "/norestart"], ct).ConfigureAwait(false);
+        }
+        tienDo?.Report("Đang cài SQL Server LocalDB. Khi Windows hỏi quyền, hãy bấm Yes.");
+        await ChayBoCaiAsync("SQL Server LocalDB", Path.Combine(Environment.SystemDirectory, "msiexec.exe"),
+            ["/i", BoCaiLocalDb, "/qb", "/norestart", "IACCEPTSQLLOCALDBLICENSETERMS=YES"], ct).ConfigureAwait(false);
+    }
+
+    /// <summary>LocalDB 2022 được dịch bằng Visual C++ 14.29 nên cần runtime từ bản đó trở lên.</summary>
+    private static bool CoVisualC() => new[] { "vcruntime140_1.dll", "msvcp140.dll" }.All(ten =>
+    {
+        var file = Path.Combine(Environment.SystemDirectory, ten);
+        if (!File.Exists(file)) return false;
+        var v = FileVersionInfo.GetVersionInfo(file);
+        return new Version(v.FileMajorPart, v.FileMinorPart) >= new Version(14, 29);
+    });
+
+    /// <summary>Không chạy bằng quyền quản trị ngay từ đầu: bộ cài tự xin quyền, nhờ vậy Windows hiện đúng tên Microsoft trong hộp hỏi.</summary>
+    private static async Task ChayBoCaiAsync(string ten, string file, string[] thamSo, CancellationToken ct)
+    {
+        int ma;
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo(file, thamSo))!;
+            await p.WaitForExitAsync(ct).ConfigureAwait(false);
+            ma = p.ExitCode;
+        }
+        catch (Win32Exception ex)
+        {
+            throw new BusinessException($"Windows không cho chạy bộ cài {ten}: {ex.Message}", ex);
+        }
+        switch (ma)
+        {
+            case 0 or 1638 or 1641 or 3010:   // xong; máy đã có bản mới hơn; xong nhưng cần khởi động lại máy
+                return;
+            case 1602:
+                throw new BusinessException($"Bạn đã dừng việc cài {ten}. Mở lại phần mềm khi muốn cài.");
+            case 1618:
+                throw new BusinessException($"Chưa cài được {ten} vì Windows đang cài một chương trình khác. Chờ xong rồi mở lại phần mềm.");
+            default:
+                throw new BusinessException($"Không cài được {ten}, mã lỗi {ma}. Có thể tự chạy các file trong thư mục CaiDat rồi mở lại phần mềm.");
         }
     }
 

@@ -10,7 +10,7 @@ using PCManagement.WPF.Shell;
 
 namespace PCManagement.WPF.Services;
 
-/// <summary>★ LEAD. Đăng ký dịch vụ giao diện + gọi đăng ký ViewModel của từng module.</summary>
+/// <summary>Đăng ký dịch vụ giao diện + gọi đăng ký ViewModel của từng module.</summary>
 public static class WpfServiceRegistration
 {
     public static IServiceCollection AddWpf(this IServiceCollection services)
