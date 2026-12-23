@@ -31,12 +31,15 @@ Thực hiện trên SQL Server thật (database `PCComponentDB`), với cả b�
 | UI-04 | Tài khoản → thêm nhân viên `nvthu` | Báo "Đã thêm tài khoản nvthu (ND002)", bảng hiện thêm một dòng; sidebar không sáng mục nào | ✅ |
 | UI-05 | Đăng xuất → đăng nhập `nvthu` | Sidebar không có "Cài đặt"; lời chào hiện tên nhân viên | ✅ |
 | UI-06 | Danh mục: thêm, sửa, ẩn, lọc linh kiện (GĐ2) | Lưu được; giá đổi thì lịch sử giá thêm một dòng | ✅ |
-| UI-07 | Nhập dữ liệu: `docs/sample-data/BaoGia_NPP_A_12-2026.xlsx` (GĐ3) | Wizard 5 bước; dòng trùng được ghép; xem trước trước khi lưu | ✅ |
+| UI-07 | Nhập dữ liệu: `docs/kiem-thu/du-lieu-mau/BaoGia_NPP_A_12-2026.xlsx` (GĐ3) | Wizard 5 bước; dòng trùng được ghép; xem trước trước khi lưu | ✅ |
 | UI-08 | Ghép thủ công: CPU AM5 + Mainboard LGA1700 (GĐ4) | Đỏ R1, tô đúng các dòng liên quan | ✅ |
 | UI-09 | Tư vấn: Gaming 25 triệu / 8 triệu (GĐ5) | 3 cấu hình hợp lệ / cảnh báo thiếu tiền | ✅ |
 | UI-10 | Báo giá: tạo từ cấu hình → xuất PDF và Excel (GĐ6) | File mở được; tổng tiền khớp; Excel dùng công thức | ✅ |
 | UI-11 | Cài đặt → Sao lưu ngay → Khôi phục | Có file zip; khôi phục xong app tự khởi động lại, dữ liệu như lúc sao lưu | ✅ (đã kiểm bằng `SaoLuuServiceTests` và thử tay) |
 | UI-12 | Mất kết nối SQL Server khi mở app | Báo lỗi rõ ràng, ghi log vào `%AppData%\PCManagement\logs` | ✅ |
+| UI-13 | Hai máy cùng một CSDL: Chủ cửa hàng khóa tài khoản đang dùng ở máy kia, lúc máy kia đang mở hộp thoại | Máy kia tự đóng hộp thoại, về màn Đăng nhập trong khoảng 2 giây kèm lý do; không đăng nhập lại được | ✅ |
+| UI-14 | Đăng nhập → gõ tên → Quên mật khẩu? → Quản lý cấp mật khẩu mới → sao chép | Biểu tượng Tài khoản hiện số người chờ; đăng nhập được bằng mật khẩu mới | ✅ |
+| UI-15 | Cửa hàng chưa có Chủ cửa hàng: đăng nhập `admin`, tạo Chủ cửa hàng, thử tạo người thứ hai | Chỉ tạo được một; Quản lý không thấy nút thêm, sửa, khóa | ✅ |
 
 ## 3. Kiểm tra trước khi phát hành
 - [x] `dotnet build`: 0 lỗi, 0 cảnh báo

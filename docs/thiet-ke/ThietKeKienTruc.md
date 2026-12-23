@@ -18,7 +18,7 @@
 | G5 | Tên lớp | **Giữ đúng tên tiếng Việt không dấu trong Class Diagram** cho Entity/bảng (`LinhKien`, `HoSoNhuCau`, `BaoGia`…); phần kỹ thuật dùng hậu tố tiếng Anh (`LinhKienRepository`, `ILinhKienService`, `LinhKienListViewModel`). | Báo cáo, sơ đồ và code khớp nhau 1-1, giảng viên dễ đối chiếu. |
 | G6 | `CauHinh` | Không lưu bảng riêng (theo ghi chú Class Diagram) – là đối tượng trong bộ nhớ. Khi lập báo giá, các dòng linh kiện được "chụp" vào `ChiTietBaoGia`. | Đúng thiết kế nhóm đã làm. |
 | G7 | "Chuyển thành đơn đặt hàng" | Dùng `BaoGia.TrangThai` (`Nhap` → `DaGui` → `DaChot`/`Huy`). Không làm module đơn hàng riêng (thuộc phần "phát triển thêm"). | Giữ phạm vi đồ án. |
-| G8 | Đăng nhập | Bảng `NguoiDung` có trong Class Diagram → làm **đăng nhập đơn giản** ở giai đoạn 7 (2 vai trò: `ChuCuaHang`, `NhanVien`). Chủ cửa hàng mới vào được Cài đặt. | Khớp Use Case (Chủ cửa hàng kế thừa Nhân viên). |
+| G8 | Đăng nhập | Bảng `NguoiDung` có trong Class Diagram → làm **đăng nhập đơn giản** ở giai đoạn 7 (3 vai trò từ V2.4: `ChuCuaHang` chỉ một người, `QuanLy`, `NhanVien`). Quản lý trở lên mới vào được Cài đặt, chỉ Chủ cửa hàng thêm / sửa / khóa tài khoản. | Khớp Use Case (Chủ cửa hàng kế thừa Nhân viên). |
 | G9 | Chọn "phần mềm cụ thể" (Photoshop, Blender…) | Thêm bảng `PhanMem` chứa yêu cầu tối thiểu; thuật toán lấy **max(yêu cầu hồ sơ, yêu cầu phần mềm đã chọn)**. | Có trong mục 2.2 nhưng chưa có trong Class Diagram. |
 | G10 | Số thành viên | Nhóm hiện có **4 người**. Thiết kế 6 vai trò, kèm cách gộp cho 4/5/6 người. | Đáp ứng yêu cầu 4–6 người. |
 | G11 | Phiên bản .NET | **.NET 8** (yêu cầu bắt buộc). Bài demo dùng .NET 10 nhưng mọi người phải chọn .NET 8 khi tạo project. | Tránh lệch `TargetFramework` giữa các máy. |
@@ -116,12 +116,14 @@ PCManagement/                                  ← thư mục gốc repo GitHub
 │   ├── pull_request_template.md
 │   └── workflows/build.yml                    ← CI: build + test mỗi PR (tùy chọn)
 ├── docs/
-│   ├── Thiet-ke-kien-truc.md                  ← file này
-│   ├── diagrams/ (ClassDiagram, UseCase, Activity, ERD)
-│   └── sample-data/ (báo giá NPP mẫu .xlsx/.csv để test nhập)
+│   ├── huong-dan/                             ← cài đặt, dùng nhiều máy
+│   ├── thiet-ke/ThietKeKienTruc.md            ← file này, kèm so-do/ (Class, Use Case, Activity)
+│   ├── kiem-thu/                              ← kịch bản, du-lieu-mau/ (báo giá NPP mẫu để test nhập)
+│   └── phien-ban/                             ← so sánh từng phiên bản với V1
 ├── database/
 │   ├── 01_CreateDatabase.sql                  ← script tham khảo (nguồn chuẩn là Migration)
-│   └── 02_SeedData.sql
+│   ├── 02_TaoTaiKhoanNhanVien.sql             ← tài khoản SQL cho máy nhân viên
+│   └── 03_ChuCuaHangQuenMatKhau.sql
 ├── .gitignore                                 ← mẫu "VisualStudio" của GitHub
 ├── .editorconfig                              ← quy tắc format chung
 ├── Directory.Build.props                      ← TargetFramework, Nullable, LangVersion chung
@@ -647,7 +649,7 @@ CREATE TABLE NguoiDung (
     MatKhauHash  CHAR(64)      NOT NULL,                 -- SHA-256 hex
     Salt         CHAR(32)      NOT NULL,
     HoTen        NVARCHAR(100) NOT NULL,
-    VaiTro       NVARCHAR(20)  NOT NULL,                 -- ChuCuaHang / NhanVien
+    VaiTro       NVARCHAR(20)  NOT NULL,                 -- ChuCuaHang (một người) / QuanLy / NhanVien
     DangHoatDong BIT           NOT NULL DEFAULT 1
 );
 
@@ -1103,7 +1105,7 @@ public interface IImportService {
 |---|---|
 | Công việc | Reader `.xlsx`/`.xls`/`.csv`; wizard 5 bước; ánh xạ cột + lưu mẫu theo NPP; ghép trùng (PartNumber → Mã → Tên chuẩn hóa); xem trước (Mới/Đổi giá/Không đổi/Lỗi, có checkbox chọn dòng); ghi trong 1 transaction; ghi `LichSuGia`, `LanNhapFile`; chạy async + thanh tiến độ |
 | Người | IMP (D) |
-| File | `Application/Import/**`, `Infrastructure/Import/**`, `WPF/Features/Import/**`, `docs/sample-data/*` |
+| File | `Application/Import/**`, `Infrastructure/Import/**`, `WPF/Features/Import/**`, `docs/kiem-thu/du-lieu-mau/*` |
 | Kết quả | Nạp được file báo giá thật/mô phỏng của một NPP |
 | Nghiệm thu | File 200 dòng: UI không đơ, Hủy ở bước 4 → DB không đổi; giá đổi → có dòng `LichSuGia`; test `BoGhepTrung` pass |
 

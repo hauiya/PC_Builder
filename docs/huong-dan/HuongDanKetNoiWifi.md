@@ -54,7 +54,7 @@ Lệnh này chỉ cho máy trong cùng mạng nối vào. **Không** mở cổng
 Mở `database/02_TaoTaiKhoanNhanVien.sql` trong SSMS, đổi `DOI_MAT_KHAU_NAY` (ở **cả hai** chỗ trong lệnh) thành mật khẩu riêng, bấm **Execute**. Đừng lưu mật khẩu thật vào file rồi đưa lên GitHub.
 
 ### 8. Tạo tài khoản phần mềm cho từng nhân viên
-Trong phần mềm, bấm biểu tượng người dùng ở góc dưới bên trái → thêm nhân viên. Mỗi người một tài khoản thì cột **Người lập** ở màn Báo giá mới cho biết ai tạo đơn. Đổi luôn mật khẩu `admin`.
+Đăng nhập bằng tài khoản **Chủ cửa hàng**, bấm biểu tượng người dùng ở góc dưới bên trái → **Thêm tài khoản**. Chưa có Chủ cửa hàng thì đăng nhập `admin`, phần mềm sẽ cho tạo ngay ở màn đó. Mỗi người một tài khoản thì cột **Người lập** ở màn Báo giá mới cho biết ai tạo đơn. Đổi luôn mật khẩu `admin`.
 
 ## B. Máy nhân viên
 

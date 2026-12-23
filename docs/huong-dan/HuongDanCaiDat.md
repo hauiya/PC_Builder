@@ -11,7 +11,7 @@
    - SQL Server đang tắt thì bật lên (Windows hỏi quyền, bấm **Yes**); đang khởi động thì chờ. Ngay sau khi bật máy có thể phải chờ vài phút.
    - Máy chưa có SQL Server thì hỏi có cài LocalDB kèm trong gói không. Bấm **Cài đặt**, rồi bấm **Yes** khi Windows hỏi quyền (một hoặc hai lần). Chỉ cài lần đầu, không cần mạng.
    - Lần đầu thì tạo cơ sở dữ liệu `PCComponentDB` và nạp dữ liệu mẫu, mất khoảng 10–30 giây.
-3. Đăng nhập bằng **admin / admin123**, sau đó **đổi mật khẩu ngay**: bấm biểu tượng người dùng ở góc dưới bên trái.
+3. Đăng nhập bằng **admin / admin123**, sau đó bấm biểu tượng người dùng ở góc dưới bên trái để **đổi mật khẩu ngay** và **tạo Chủ cửa hàng** (mục 5).
 
 Muốn chỉ định một SQL Server cụ thể: đổi tên `appsettings.Local.example.json` thành `appsettings.Local.json` rồi sửa `Server=` (ví dụ `Server=.\\SQLEXPRESS`; trong file JSON phải gõ hai dấu `\\`).
 
@@ -31,8 +31,19 @@ Muốn chỉ định một SQL Server cụ thể: đổi tên `appsettings.Local
 - Sang máy mới: cài ứng dụng như mục 2, đăng nhập admin, rồi vào **Cài đặt → Khôi phục…** và chọn file zip. Ứng dụng sẽ tự khởi động lại.
 
 ## 5. Tài khoản
-- **Chủ cửa hàng** dùng được mọi chức năng và quản lý tài khoản nhân viên (thêm, khóa, đặt lại mật khẩu).
-- **Nhân viên** dùng được mọi màn hình trừ **Cài đặt**.
+
+| Vai trò | Làm được gì |
+|---|---|
+| **Chủ cửa hàng** (chỉ một người) | Mọi chức năng. Là người duy nhất thêm, sửa, khóa tài khoản và khôi phục dữ liệu |
+| **Quản lý** (tài khoản `admin` có sẵn) | Mọi màn hình, kể cả **Cài đặt**. Cấp lại mật khẩu cho Nhân viên |
+| **Nhân viên** | Mọi màn hình trừ **Cài đặt** |
+
+- **Tạo Chủ cửa hàng:** đăng nhập `admin`, bấm biểu tượng người dùng ở góc dưới bên trái, điền phần **Tạo tài khoản Chủ cửa hàng**. Phần này chỉ hiện khi cửa hàng chưa có chủ.
+- **Quên mật khẩu:** ở màn Đăng nhập, gõ tên đăng nhập rồi bấm **Quên mật khẩu?**. Quản lý thấy số trên biểu tượng người dùng, mở màn Tài khoản, bấm **Cấp mật khẩu mới**, sao chép rồi đưa cho người đó. Mật khẩu của Quản lý thì do Chủ cửa hàng cấp.
+- **Chủ cửa hàng quên mật khẩu:** trên máy quản lý, mở `03_ChuCuaHangQuenMatKhau.sql` bằng SSMS và làm theo hướng dẫn ở đầu file.
+- **Khóa tài khoản hoặc đổi vai trò:** người đang dùng tài khoản đó bị đăng xuất sau vài giây, kể cả ở máy khác.
+
+**Lên V2.4 từ bản cũ:** các tài khoản Chủ cửa hàng cũ trở thành Quản lý, hãy tạo lại một Chủ cửa hàng. Cơ sở dữ liệu được nâng cấp nên mọi máy phải cùng dùng V2.4; bản cũ không đăng nhập được nữa.
 
 ## 6. Gặp lỗi "Không kết nối được cơ sở dữ liệu"
 - Màn **Kết nối dữ liệu** tự hiện kèm lý do. Báo "Máy này chưa có SQL Server" thì mở lại phần mềm và bấm **Cài đặt** khi được hỏi. Gói không có thư mục `CaiDat` thì tự cài SQL Server Express hoặc LocalDB.

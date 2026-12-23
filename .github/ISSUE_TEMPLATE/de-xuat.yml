@@ -1,0 +1,9 @@
+name: Đề xuất tính năng
+description: Ý tưởng cải tiến hoặc tính năng mới
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: Vấn đề cần giải quyết }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Cách làm đề xuất }

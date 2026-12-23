@@ -49,14 +49,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Publish thất bại.' }
 # Cấu hình riêng của máy dev không đi theo gói; kèm file mẫu để cửa hàng tự sửa chuỗi kết nối
 Remove-Item (Join-Path $ra 'appsettings.Local.json') -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $goc 'src\PCManagement.WPF\appsettings.Local.example.json') $ra
-Copy-Item (Join-Path $goc 'docs\HuongDanCaiDat.md') $ra
-Copy-Item (Join-Path $goc 'docs\HuongDanKetNoiWifi.md') $ra
-Copy-Item (Join-Path $goc 'database\02_TaoTaiKhoanNhanVien.sql') $ra
-# README của phiên bản đang đóng gói (2.2.0 → docs\README_V2.2.md) kèm ảnh so sánh
-$readme = Join-Path $goc ("docs\README_V{0}.md" -f ($phienBan -replace '^(\d+\.\d+).*', '$1'))
+Copy-Item (Join-Path $goc 'docs\huong-dan\HuongDanCaiDat.md') $ra
+Copy-Item (Join-Path $goc 'docs\huong-dan\HuongDanKetNoiWifi.md') $ra
+Copy-Item (Join-Path $goc 'database\02_TaoTaiKhoanNhanVien.sql'), (Join-Path $goc 'database\03_ChuCuaHangQuenMatKhau.sql') $ra
+# README của phiên bản đang đóng gói (2.4.0 → docs\phien-ban\V2.4.md) kèm ảnh so sánh
+$readme = Join-Path $goc ("docs\phien-ban\V{0}.md" -f ($phienBan -replace '^(\d+\.\d+).*', '$1'))
 if (Test-Path $readme) {
     Copy-Item $readme (Join-Path $ra 'README.md')
-    if (Select-String $readme -Pattern 'anh-so-sanh/' -Quiet) { Copy-Item (Join-Path $goc 'docs\anh-so-sanh') $ra -Recurse }
+    if (Select-String $readme -Pattern 'anh-so-sanh/' -Quiet) { Copy-Item (Join-Path $goc 'docs\phien-ban\anh-so-sanh') $ra -Recurse }
 }
 if (-not $thieu) { Copy-Item $boCai (Join-Path $ra 'CaiDat') -Recurse }
 
