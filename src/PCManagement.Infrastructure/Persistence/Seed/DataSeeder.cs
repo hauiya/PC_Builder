@@ -10,9 +10,8 @@ using PCManagement.Domain.Enums;
 namespace PCManagement.Infrastructure.Persistence.Seed;
 
 /// <summary>
-/// ★ DB Lead. Seed dữ liệu danh mục nền (chạy lặp lại không bị trùng).
-/// GĐ1: nhóm, hãng, socket, cài đặt, tài khoản admin, hồ sơ nhu cầu.
-/// GĐ2: ≥ 10 linh kiện/nhóm (DuLieuMauLinhKien), bảng ChipsetDoiCPU, lịch sử giá mẫu.
+/// Nạp dữ liệu nền (nhóm, hãng, socket, cài đặt, tài khoản admin, hồ sơ nhu cầu, ChipsetDoiCPU)
+/// và linh kiện mẫu kèm lịch sử giá. Chạy lặp lại không bị trùng.
 /// </summary>
 public static class DataSeeder
 {

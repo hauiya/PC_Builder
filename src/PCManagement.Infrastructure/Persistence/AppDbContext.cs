@@ -8,7 +8,7 @@ using PCManagement.Domain.Entities.Recommendation;
 namespace PCManagement.Infrastructure.Persistence;
 
 /// <summary>
-/// ★ Chỉ Database Lead sửa. Cấu hình chi tiết từng bảng nằm ở thư mục Configurations
+/// Chỉ Database Lead sửa. Cấu hình chi tiết từng bảng nằm ở thư mục Configurations
 /// (mỗi entity 1 file), được nạp tự động bằng ApplyConfigurationsFromAssembly.
 /// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)

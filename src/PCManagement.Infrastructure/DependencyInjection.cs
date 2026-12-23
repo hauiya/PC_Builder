@@ -21,7 +21,7 @@ using PCManagement.Infrastructure.Storage;
 namespace PCManagement.Infrastructure;
 
 /// <summary>
-/// ★ LEAD + DB. Đăng ký hạ tầng. Repository/Exporter/Reader riêng của module được thêm
+/// Đăng ký hạ tầng. Repository/Exporter/Reader riêng của module được thêm
 /// vào khối tương ứng bên dưới (mỗi người chỉ sửa đúng khối của mình).
 /// </summary>
 public static class DependencyInjection

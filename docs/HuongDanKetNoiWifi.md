@@ -7,21 +7,33 @@ Máy quản lý phải đang bật và cùng mạng thì máy nhân viên mới 
 ## A. Máy quản lý (làm một lần)
 
 ### 1. Giữ lại dữ liệu đang có
-Bỏ qua bước này nếu chưa có dữ liệu cần giữ. Nếu đang dùng LocalDB: vào **Cài đặt → Sao lưu ngay…** và lưu file zip ra Desktop.
+Bỏ qua bước này nếu chưa có dữ liệu cần giữ, hoặc dữ liệu đang nằm sẵn trong SQL Server sẽ dùng chung. Nếu đang dùng LocalDB: vào **Cài đặt → Sao lưu ngay…** và lưu file zip ra Desktop.
 
-### 2. Cài SQL Server Express
-Tải **SQL Server Express** và **SSMS** từ trang của Microsoft. Khi cài Express chọn **Basic**, tên máy chủ thường là `.\SQLEXPRESS`.
-LocalDB không dùng được cho việc này vì không nhận kết nối từ máy khác.
+### 2. Cài SQL Server, nếu máy chưa có
+Mở phần mềm, ở màn Đăng nhập bấm **Kết nối…** rồi chọn **Máy này là máy quản lý**. Phần mềm tự điền tên SQL Server tìm thấy trên máy:
+
+| Phần mềm điền | Tên trong Configuration Manager |
+|---|---|
+| `localhost` | `MSSQLSERVER` (bản cài theo tên mặc định, thường là Developer hoặc Standard) |
+| `.\SQLEXPRESS` | `SQLEXPRESS` (phần sau dấu `\`) |
+| để trống | Máy chưa có SQL Server dùng được cho việc này |
+
+- **Đã có tên:** sang bước 3, không cần cài thêm Express. Bản nào từ 2016 trở lên cũng dùng được.
+- **Để trống:** tải **SQL Server Express** (miễn phí) từ trang của Microsoft, khi cài chọn **Basic**.
+
+Nên có thêm **SSMS** vì bước 4 và 7 dùng tới nó. SSMS chỉ là công cụ xem và quản lý dữ liệu, không thay được SQL Server. LocalDB cũng không dùng được ở đây vì không nhận kết nối từ máy khác.
 
 ### 3. Bật TCP/IP, cổng 1433
-1. Mở **SQL Server Configuration Manager** → *SQL Server Network Configuration* → *Protocols for SQLEXPRESS*.
+1. Mở **SQL Server Configuration Manager** → *SQL Server Network Configuration* → *Protocols for …* (đúng tên ở bảng trên).
 2. Chuột phải **TCP/IP** → **Enable**.
 3. Nhấp đúp **TCP/IP** → thẻ **IP Addresses** → kéo xuống **IPAll**: xóa trống *TCP Dynamic Ports*, nhập **1433** vào *TCP Port* → OK.
 
-### 4. Cho phép đăng nhập bằng tài khoản SQL
-Trong SSMS, nối vào `.\SQLEXPRESS` bằng Windows Authentication → chuột phải tên server → **Properties → Security** → chọn **SQL Server and Windows Authentication mode** → OK.
+Đã là **Enabled** và **1433** sẵn thì bỏ qua. Máy có nhiều SQL Server thì chỉ bản dùng cho phần mềm được giữ cổng 1433.
 
-Sau đó khởi động lại dịch vụ: Configuration Manager → *SQL Server Services* → chuột phải **SQL Server (SQLEXPRESS)** → **Restart**. Bước 3 và 4 chỉ có tác dụng sau khi khởi động lại.
+### 4. Cho phép đăng nhập bằng tài khoản SQL
+Trong SSMS, nối vào tên SQL Server ở bước 2 bằng Windows Authentication → chuột phải tên server → **Properties → Security** → chọn **SQL Server and Windows Authentication mode** → OK.
+
+Sau đó khởi động lại dịch vụ: Configuration Manager → *SQL Server Services* → chuột phải **SQL Server (…)** đúng tên đó → **Restart**. Bước 3 và 4 chỉ có tác dụng sau khi khởi động lại.
 
 ### 5. Mở tường lửa cho mạng trong nhà
 Đặt Wi-Fi đang dùng là mạng **Private** (Settings → Network & internet → Wi-Fi → thuộc tính của mạng). Mở PowerShell bằng **Run as administrator** rồi chạy:
@@ -32,9 +44,9 @@ New-NetFirewallRule -DisplayName "PCManagement SQL 1433" -Direction Inbound -Pro
 
 Lệnh này chỉ cho máy trong cùng mạng nối vào. **Không** mở cổng 1433 trên router ra Internet.
 
-### 6. Chuyển phần mềm sang SQL Server Express
+### 6. Chọn máy quản lý trong phần mềm
 1. Mở phần mềm, ở màn Đăng nhập bấm **Kết nối…**
-2. Chọn **Máy này là máy quản lý**, tên SQL Server `.\SQLEXPRESS`, bấm **Lưu và mở lại**. Phần mềm tự tạo database `PCComponentDB`.
+2. Chọn **Máy này là máy quản lý**. Tên SQL Server đã được điền sẵn, chỉ sửa khi máy có nhiều bản và muốn dùng bản khác. Bấm **Lưu và mở lại**. Phần mềm tự tạo database `PCComponentDB` nếu chưa có.
 3. Ghi lại **địa chỉ máy này** hiện trên màn đó, ví dụ `192.168.1.10`.
 4. Nếu có file sao lưu ở bước 1: đăng nhập `admin` / `admin123` → **Cài đặt → Khôi phục…** → chọn file zip.
 
