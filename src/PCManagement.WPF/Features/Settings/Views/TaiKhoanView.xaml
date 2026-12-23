@@ -14,6 +14,42 @@
             <c:HopThongBao NoiDung="{Binding ThongBaoLoi}"/>
             <c:HopThongBao Loai="ThanhCong" NoiDung="{Binding ThongBaoThanhCong}"/>
 
+            <!-- Mật khẩu vừa cấp -->
+            <Border Style="{StaticResource The}" Margin="0,0,0,12" Visibility="{Binding MatKhauVuaCap, Converter={StaticResource NullToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,12,0">
+                        Mật khẩu mới của <Run Text="{Binding NguoiVuaCap, Mode=OneWay}" FontWeight="SemiBold"/>:
+                    </TextBlock>
+                    <TextBox x:Name="oVuaCap" Text="{Binding MatKhauVuaCap, Mode=OneWay}" IsReadOnly="True" MinWidth="130"
+                             AutomationProperties.Name="Mật khẩu vừa cấp"/>
+                    <Button x:Name="nutChepVuaCap" Style="{StaticResource NutPhu}" Content="Sao chép" Margin="8,0,0,0" Click="ChepMatKhauVuaCap_Click"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Tạo Chủ cửa hàng: chỉ hiện khi cửa hàng chưa có -->
+            <Border Style="{StaticResource The}" Margin="0,0,0,12" Visibility="{Binding CanTaoChuCuaHang, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Tạo tài khoản Chủ cửa hàng" Style="{StaticResource TieuDeMuc}"/>
+                    <TextBlock Text="Cửa hàng chưa có Chủ cửa hàng. Đây là quyền cao nhất, chỉ dành cho một người, và là người duy nhất được thêm, sửa hoặc khóa tài khoản."
+                               Style="{StaticResource ChuPhu}"/>
+                    <UniformGrid Columns="3" Margin="0,4,-16,0">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Tên đăng nhập" Style="{StaticResource NhanO}"/>
+                            <TextBox Text="{Binding TenDangNhapChu, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên đăng nhập Chủ cửa hàng"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Họ tên" Style="{StaticResource NhanO}"/>
+                            <TextBox Text="{Binding HoTenChu, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Họ tên Chủ cửa hàng"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Mật khẩu (≥ 6 ký tự)" Style="{StaticResource NhanO}"/>
+                            <c:OMatKhau x:Name="oMatKhauChu" AutomationProperties.Name="Mật khẩu Chủ cửa hàng"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <Button Style="{StaticResource NutChinh}" Content="Tạo Chủ cửa hàng" HorizontalAlignment="Left" Margin="0,16,0,0" Click="TaoChu_Click"/>
+                </StackPanel>
+            </Border>
+
             <!-- Đổi mật khẩu -->
             <Border Style="{StaticResource The}" Margin="0,0,0,12">
                 <StackPanel>
@@ -24,15 +60,15 @@
                     <UniformGrid Columns="3" Margin="0,4,-16,0">
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Mật khẩu hiện tại" Style="{StaticResource NhanO}"/>
-                            <PasswordBox x:Name="oCu" AutomationProperties.Name="Mật khẩu hiện tại"/>
+                            <c:OMatKhau x:Name="oCu" AutomationProperties.Name="Mật khẩu hiện tại"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Mật khẩu mới (≥ 6 ký tự)" Style="{StaticResource NhanO}"/>
-                            <PasswordBox x:Name="oMoi" AutomationProperties.Name="Mật khẩu mới"/>
+                            <c:OMatKhau x:Name="oMoi" AutomationProperties.Name="Mật khẩu mới"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Nhập lại mật khẩu mới" Style="{StaticResource NhanO}"/>
-                            <PasswordBox x:Name="oNhapLai" AutomationProperties.Name="Nhập lại mật khẩu mới"/>
+                            <c:OMatKhau x:Name="oNhapLai" AutomationProperties.Name="Nhập lại mật khẩu mới"/>
                         </StackPanel>
                     </UniformGrid>
                     <Button Style="{StaticResource NutChinh}" Content="Đổi mật khẩu" HorizontalAlignment="Left" Margin="0,16,0,0"
@@ -40,40 +76,38 @@
                 </StackPanel>
             </Border>
 
-            <!-- Quản lý tài khoản (Chủ cửa hàng) -->
-            <Border Style="{StaticResource The}" Visibility="{Binding LaChuCuaHang, Converter={StaticResource BoolToVisibility}}">
+            <!-- Danh sách tài khoản (Quản lý xem và cấp mật khẩu, Chủ cửa hàng làm được tất cả) -->
+            <Border Style="{StaticResource The}" Visibility="{Binding LaQuanLy, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
-                    <TextBlock Text="Tài khoản nhân viên" Style="{StaticResource TieuDeMuc}"/>
-                    <TextBlock Text="Nhân viên dùng được mọi màn trừ Cài đặt. Tài khoản bị khóa không đăng nhập được."
-                               Style="{StaticResource ChuPhu}" Margin="0,0,0,10"/>
+                    <TextBlock Text="Tài khoản" Style="{StaticResource TieuDeMuc}"/>
+                    <TextBlock Text="{Binding GiaiThichQuyen}" Style="{StaticResource ChuPhu}" Margin="0,0,0,10"/>
                     <DataGrid ItemsSource="{Binding NguoiDungs}" MaxHeight="300">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Mã" Binding="{Binding MaND}" Width="Auto"/>
                             <DataGridTextColumn Header="Tên đăng nhập" Binding="{Binding TenDangNhap}" Width="Auto"/>
                             <DataGridTextColumn Header="Họ tên" Binding="{Binding HoTen}" Width="Auto"/>
-                            <DataGridTemplateColumn Header="Vai trò" Width="Auto">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="{x:Type dto:NguoiDungDto}">
-                                        <TextBlock x:Name="vt" Text="Nhân viên"/>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding LaChuCuaHang}" Value="True">
-                                                <Setter TargetName="vt" Property="Text" Value="Chủ cửa hàng"/>
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Vai trò" Binding="{Binding TenVaiTro}" Width="Auto"/>
                             <DataGridTemplateColumn Header="Trạng thái" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dto:NguoiDungDto}">
-                                        <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="{StaticResource BrushNenHop}">
-                                            <TextBlock x:Name="chu" Text="Hoạt động" Foreground="{StaticResource BrushChuHop}"/>
-                                        </Border>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border x:Name="nhan" Style="{StaticResource HuyHieu}" Background="{StaticResource BrushNenHop}">
+                                                <TextBlock x:Name="chu" Text="Hoạt động" Foreground="{StaticResource BrushChuHop}"/>
+                                            </Border>
+                                            <!-- Ẩn sẵn: cột Auto giữ độ rộng lớn nhất từng đo, hiện sẵn rồi mới ẩn thì cột bị thừa chỗ -->
+                                            <Border x:Name="quenMatKhau" Style="{StaticResource HuyHieu}" Background="{StaticResource BrushNenCanhBao}" Margin="6,0,0,0"
+                                                    ToolTip="{Binding YeuCauMatKhauLuc, StringFormat=Gửi lúc {0:HH:mm dd/MM/yyyy}}" Visibility="Collapsed">
+                                                <TextBlock Text="Quên mật khẩu" Foreground="{StaticResource BrushChuCanhBao}"/>
+                                            </Border>
+                                        </StackPanel>
                                         <DataTemplate.Triggers>
                                             <DataTrigger Binding="{Binding DangHoatDong}" Value="False">
                                                 <Setter TargetName="nhan" Property="Background" Value="{StaticResource BrushNenLoi}"/>
                                                 <Setter TargetName="chu" Property="Foreground" Value="{StaticResource BrushChuLoi}"/>
                                                 <Setter TargetName="chu" Property="Text" Value="Đã khóa"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DangChoMatKhau}" Value="True">
+                                                <Setter TargetName="quenMatKhau" Property="Visibility" Value="Visible"/>
                                             </DataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
@@ -83,11 +117,19 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dto:NguoiDungDto}">
                                         <StackPanel Orientation="Horizontal">
-                                            <Button x:Name="nutKhoa" Style="{StaticResource NutPhuNho}" Content="Khóa" Margin="0,0,6,0"
-                                                    Command="{Binding DataContext.DoiTrangThaiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Style="{StaticResource NutPhuNho}" Content="Đặt lại mật khẩu"
-                                                    Command="{Binding DataContext.DatLaiMatKhauCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            <StackPanel Orientation="Horizontal"
+                                                        Visibility="{Binding DataContext.LaChuCuaHang, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                                                <Button Style="{StaticResource NutPhuNho}" Content="Sửa" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.SuaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button x:Name="nutKhoa" Style="{StaticResource NutPhuNho}" Content="Khóa" Margin="0,0,6,0"
+                                                        Visibility="{Binding LaToi, Converter={StaticResource InvertBoolToVisibility}}"
+                                                        Command="{Binding DataContext.DoiTrangThaiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                            <Button Style="{StaticResource NutPhuNho}" Content="Cấp mật khẩu mới"
+                                                    Visibility="{Binding DuocCapMatKhau, Converter={StaticResource BoolToVisibility}}"
+                                                    Command="{Binding DataContext.CapMatKhauCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}"/>
                                         </StackPanel>
                                         <DataTemplate.Triggers>
@@ -101,27 +143,34 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <TextBlock Text="Thêm tài khoản" FontWeight="SemiBold" Margin="0,18,0,0"/>
-                    <UniformGrid Columns="4" Margin="0,0,-16,0">
-                        <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="Tên đăng nhập" Style="{StaticResource NhanO}"/>
-                            <TextBox Text="{Binding TenDangNhapMoi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên đăng nhập mới"/>
+                    <!-- Thêm / sửa (Chủ cửa hàng) -->
+                    <StackPanel Visibility="{Binding LaChuCuaHang, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding TieuDeForm}" FontWeight="SemiBold" Margin="0,18,0,0"/>
+                        <UniformGrid Columns="4" Margin="0,0,-16,0">
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Tên đăng nhập" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding TenDangNhapMoi, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding DangThem}" AutomationProperties.Name="Tên đăng nhập mới"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Họ tên" Style="{StaticResource NhanO}"/>
+                                <TextBox Text="{Binding HoTenMoi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Họ tên nhân viên"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0" Visibility="{Binding DuocDoiVaiTro, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="Vai trò" Style="{StaticResource NhanO}"/>
+                                <ComboBox ItemsSource="{Binding CacVaiTro}" DisplayMemberPath="Ten" SelectedValuePath="GiaTri" SelectedValue="{Binding VaiTroMoi}"
+                                          AutomationProperties.Name="Vai trò"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0" Visibility="{Binding DangThem, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="Mật khẩu (≥ 6 ký tự)" Style="{StaticResource NhanO}"/>
+                                <c:OMatKhau x:Name="oMatKhauMoi" AutomationProperties.Name="Mật khẩu tài khoản mới"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Style="{StaticResource NutPhu}" Content="{Binding ChuNutLuu}" Click="LuuTaiKhoan_Click"/>
+                            <Button Style="{StaticResource NutPhu}" Content="Bỏ sửa" Margin="8,0,0,0" Command="{Binding BoSuaCommand}"
+                                    Visibility="{Binding DangThem, Converter={StaticResource InvertBoolToVisibility}}"/>
                         </StackPanel>
-                        <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="Họ tên" Style="{StaticResource NhanO}"/>
-                            <TextBox Text="{Binding HoTenMoi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Họ tên nhân viên"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="Mật khẩu (≥ 6 ký tự)" Style="{StaticResource NhanO}"/>
-                            <PasswordBox x:Name="oMatKhauMoi" AutomationProperties.Name="Mật khẩu tài khoản mới"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text=" " Style="{StaticResource NhanO}"/>
-                            <CheckBox Content="Chủ cửa hàng" IsChecked="{Binding LaChuCuaHangMoi}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </UniformGrid>
-                    <Button Style="{StaticResource NutPhu}" Content="Thêm tài khoản" HorizontalAlignment="Left" Margin="0,14,0,0"
-                            Click="ThemNguoiDung_Click"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

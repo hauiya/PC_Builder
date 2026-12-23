@@ -9,6 +9,7 @@ using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Application.Settings.Dtos;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.HeThong;
+using PCManagement.Domain.Enums;
 using PCManagement.Infrastructure.Persistence;
 using PCManagement.Infrastructure.Storage;
 
@@ -235,6 +236,7 @@ public sealed class SaoLuuService(
                 throw new ValidationException("Dữ liệu trong file sao lưu không hợp lệ.");
 
             KiemTraBanGhi(duLieu.BanGhi, db);
+            DoiVaiTroBanCu(duLieu.BanGhi);
             if (!duLieu.BanGhi.Any(b => b.Loai == typeof(NguoiDung).FullName))
                 throw new ValidationException("Bản sao lưu không có tài khoản người dùng nào – không khôi phục để tránh bị khóa ngoài.");
             return duLieu;
@@ -246,6 +248,18 @@ public sealed class SaoLuuService(
         catch (InvalidDataException ex)
         {
             throw new ValidationException($"File sao lưu bị hỏng: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Trước bản 2.4 có thể có nhiều Chủ cửa hàng. Khôi phục file của các bản đó thì họ thành Quản lý, giống lúc nâng cấp CSDL.
+    /// </summary>
+    private static void DoiVaiTroBanCu(IEnumerable<BangGhiLuuTru> banGhi)
+    {
+        foreach (var nd in banGhi.Where(b => b.Loai == typeof(NguoiDung).FullName && !b.ThuocTinh.ContainsKey(nameof(NguoiDung.YeuCauMatKhauLuc))))
+        {
+            if (nd.ThuocTinh.TryGetValue(nameof(NguoiDung.VaiTro), out var vaiTro) && vaiTro.Deserialize<VaiTro>(JsonOptions) == VaiTro.ChuCuaHang)
+                nd.ThuocTinh[nameof(NguoiDung.VaiTro)] = JsonSerializer.SerializeToElement(VaiTro.QuanLy, JsonOptions);
         }
     }
 

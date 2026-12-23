@@ -40,7 +40,6 @@ public class RecommendationServiceTests(ITestOutputHelper output)
     {
         public string MaND => "ND001";
         public string HoTen => "Test";
-        public bool LaChuCuaHang => true;
     }
 
     private static readonly ICompatibilityEngine Engine =

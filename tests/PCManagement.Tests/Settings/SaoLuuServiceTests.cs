@@ -179,7 +179,7 @@ public sealed class SaoLuuServiceTests : IDisposable
         await using var kt = db.CreateDbContext();
         var main = Assert.IsType<Mainboard>(await kt.LinhKiens.SingleAsync());
         Assert.Equal(("Bo mạch cũ", "B650", 4, 3_500_000m, 0), (main.TenLK, main.Chipset, main.SoKheRAM, main.GiaBan, main.PhienBan));
-        Assert.Equal(VaiTro.ChuCuaHang, (await kt.NguoiDungs.SingleAsync()).VaiTro);
+        Assert.Equal(VaiTro.QuanLy, (await kt.NguoiDungs.SingleAsync()).VaiTro);   // trước 2.4 có thể có nhiều chủ → thành Quản lý
     }
 
     [Theory]

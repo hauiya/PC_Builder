@@ -809,3 +809,55 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223041256_MotChuCuaHang'
+)
+BEGIN
+    ALTER TABLE [NguoiDung] ADD [YeuCauMatKhauLuc] datetime2 NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223041256_MotChuCuaHang'
+)
+BEGIN
+    UPDATE [NguoiDung] SET [VaiTro] = N'QuanLy' WHERE [VaiTro] = N'ChuCuaHang';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223041256_MotChuCuaHang'
+)
+BEGIN
+    UPDATE [NguoiDung] SET [HoTen] = N'Quản lý' WHERE [TenDangNhap] = N'admin' AND [HoTen] = N'Chủ cửa hàng';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223041256_MotChuCuaHang'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_NguoiDung_MotChuCuaHang] ON [NguoiDung] ([VaiTro]) WHERE [VaiTro] = N''ChuCuaHang''');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223041256_MotChuCuaHang'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261223041256_MotChuCuaHang', N'8.0.11');
+END;
+GO
+
+COMMIT;
+GO
+

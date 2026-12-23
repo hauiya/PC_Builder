@@ -8,7 +8,8 @@ public enum MucDoLoi { Hop = 0, CanhBao = 1, Loi = 2 }
 
 public enum TrangThaiBaoGia { Nhap = 0, DaGui = 1, DaChot = 2, Huy = 3 }
 
-public enum VaiTro { NhanVien = 0, ChuCuaHang = 1 }
+/// <summary>Chủ cửa hàng là quyền cao nhất và chỉ có một người. Quản lý dùng được mọi màn hình nhưng không thêm, sửa hay khóa tài khoản.</summary>
+public enum VaiTro { NhanVien = 0, ChuCuaHang = 1, QuanLy = 2 }
 
 public enum LoaiRAM { DDR4 = 4, DDR5 = 5 }
 

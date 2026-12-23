@@ -27,7 +27,6 @@ public class LinhKienServiceTests
     {
         public string MaND => "ND001";
         public string HoTen => "Test";
-        public bool LaChuCuaHang => true;
     }
 
     private static async Task<(LinhKienService Service, InMemoryDbFactory Db)> TaoAsync()

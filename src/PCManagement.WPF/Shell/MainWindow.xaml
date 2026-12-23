@@ -31,8 +31,25 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xF3B1;" Foreground="{StaticResource BrushSidebarChuPhu}"
                             ToolTip="Đăng xuất" Command="{Binding DangXuatCommand}" AutomationProperties.Name="Đăng xuất"/>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource NutIcon}" Content="&#xE77B;" Foreground="{StaticResource BrushSidebarChuPhu}"
-                            ToolTip="Tài khoản / đổi mật khẩu" Command="{Binding MoTaiKhoanCommand}" AutomationProperties.Name="Tài khoản"/>
+                    <Grid DockPanel.Dock="Right">
+                        <Button Style="{StaticResource NutIcon}" Content="&#xE77B;" Foreground="{StaticResource BrushSidebarChuPhu}"
+                                ToolTip="Tài khoản / đổi mật khẩu" Command="{Binding MoTaiKhoanCommand}" AutomationProperties.Name="Tài khoản"/>
+                        <!-- Số người chờ cấp lại mật khẩu -->
+                        <Border Background="{StaticResource BrushLoi}" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0" IsHitTestVisible="False"
+                                HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SoYeuCauMatKhau}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding SoYeuCauMatKhau}" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       AutomationProperties.Name="{Binding SoYeuCauMatKhau, StringFormat=Số người chờ cấp lại mật khẩu: {0}}"/>
+                        </Border>
+                    </Grid>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding TenNguoiDung}" Foreground="{StaticResource BrushSidebarChu}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding VaiTro}" Style="{StaticResource ChuNho}" Foreground="{StaticResource BrushSidebarChuPhu}"/>

@@ -17,6 +17,7 @@
         <Border Style="{StaticResource The}" Margin="32,24" Padding="24">
             <StackPanel>
                 <TextBlock Text="Đăng nhập" Style="{StaticResource TieuDeCon}"/>
+                <c:HopThongBao Loai="CanhBao" NoiDung="{Binding LyDoDangXuat}" Margin="0,12,0,0"/>
 
                 <TextBlock Text="Tên đăng nhập" Style="{StaticResource NhanO}"/>
                 <TextBox x:Name="oTen" Text="{Binding TenDangNhap, UpdateSourceTrigger=PropertyChanged}"
@@ -28,12 +29,18 @@
                     <!-- TextBox hiện mật khẩu dạng chữ khi tick "Hiện mật khẩu" -->
                     <TextBox x:Name="oMatKhauHien" Visibility="Collapsed" AutomationProperties.Name="Mật khẩu (đang hiện)"/>
                 </Grid>
-                <CheckBox x:Name="chkHienMatKhau" Content="Hiện mật khẩu"
-                          Checked="HienMatKhau_Changed" Unchecked="HienMatKhau_Changed"/>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Hyperlink Command="{Binding QuenMatKhauCommand}" Foreground="{StaticResource BrushChinh}">Quên mật khẩu?</Hyperlink>
+                    </TextBlock>
+                    <CheckBox x:Name="chkHienMatKhau" Content="Hiện mật khẩu"
+                              Checked="HienMatKhau_Changed" Unchecked="HienMatKhau_Changed"/>
+                </DockPanel>
 
                 <!-- Thông báo lỗi khi sai (lấy từ LoginViewModel.ThongBaoLoi) -->
                 <TextBlock Text="{Binding ThongBaoLoi}" Foreground="{StaticResource BrushChuLoi}" TextWrapping="Wrap"
                            MinHeight="20" Margin="0,4,0,8"/>
+                <c:HopThongBao Loai="ThanhCong" NoiDung="{Binding ThongBaoDaGui}"/>
 
                 <Grid>
                     <Grid.ColumnDefinitions>

@@ -9,6 +9,9 @@ namespace PCManagement.WPF.Shell;
 public partial class LoginViewModel(IAuthService auth, KetNoiDuLieu ketNoi) : BaseViewModel
 {
     [ObservableProperty] private string _tenDangNhap = "";
+    /// <summary>Vì sao phải đăng nhập lại, ví dụ tài khoản vừa bị khóa.</summary>
+    [ObservableProperty] private string? _lyDoDangXuat;
+    [ObservableProperty] private string? _thongBaoDaGui;
 
     public bool CoKetNoi => ketNoi.CoHoTro;
     public string MoTaKetNoi => ketNoi.MoTa;
@@ -24,6 +27,7 @@ public partial class LoginViewModel(IAuthService auth, KetNoiDuLieu ketNoi) : Ba
     [RelayCommand]
     private Task DangNhapAsync(string? matKhau) => ChayAsync(async () =>
     {
+        LyDoDangXuat = ThongBaoDaGui = null;
         if (string.IsNullOrWhiteSpace(TenDangNhap) || string.IsNullOrEmpty(matKhau))
         {
             ThongBaoLoi = "Nhập tên đăng nhập và mật khẩu.";
@@ -35,5 +39,14 @@ public partial class LoginViewModel(IAuthService auth, KetNoiDuLieu ketNoi) : Ba
             ThongBaoLoi = "Sai tên đăng nhập hoặc mật khẩu, hoặc tài khoản đã bị khóa.";
             DangNhapThatBai?.Invoke();
         }
+    });
+
+    [RelayCommand]
+    private Task QuenMatKhauAsync() => ChayAsync(async () =>
+    {
+        LyDoDangXuat = ThongBaoDaGui = null;
+        await auth.YeuCauCapLaiMatKhauAsync(TenDangNhap);
+        ThongBaoDaGui = "Đã báo cho Quản lý. Có mật khẩu mới thì Quản lý đưa cho bạn. "
+                        + "Riêng Chủ cửa hàng quên mật khẩu thì xem mục Tài khoản trong file HuongDanCaiDat.md.";
     });
 }

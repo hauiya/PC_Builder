@@ -1,3 +1,5 @@
+using PCManagement.Domain.Enums;
+
 namespace PCManagement.Application.Settings.Dtos;
 
 public class CaiDatCuaHangDto
@@ -31,7 +33,17 @@ public class DashboardDto
 
 public record BaoGiaGanDayDto(string MaBG, string SoBaoGia, string TenKhachHang, decimal TongTien, string TrangThai, DateTime NgayBaoGia);
 
-public record NguoiDungDto(string MaND, string TenDangNhap, string HoTen, bool LaChuCuaHang, bool DangHoatDong);
+/// <param name="LaToi">Tài khoản của chính người đang đăng nhập.</param>
+/// <param name="DuocCapMatKhau">Người đang đăng nhập được cấp lại mật khẩu cho tài khoản này không.</param>
+public record NguoiDungDto(string MaND, string TenDangNhap, string HoTen, VaiTro VaiTro, bool DangHoatDong, DateTime? YeuCauMatKhauLuc, bool LaToi, bool DuocCapMatKhau)
+{
+    public string TenVaiTro => VaiTro.Ten();
+    public bool DangChoMatKhau => DangHoatDong && YeuCauMatKhauLuc is not null;
+}
+
+/// <param name="LyDoDangXuat">Khác null thì phải đăng xuất ngay: tài khoản bị khóa, bị xóa hoặc bị đổi quyền.</param>
+/// <param name="SoYeuCauMatKhau">Số người đang chờ người này cấp lại mật khẩu.</param>
+public record TinhTrangPhien(string? LyDoDangXuat, int SoYeuCauMatKhau);
 
 /// <summary>Kết quả sao lưu.</summary>
 public record KetQuaSaoLuu(string DuongDan, long KichThuocByte, int SoBanGhi, int SoAnh);

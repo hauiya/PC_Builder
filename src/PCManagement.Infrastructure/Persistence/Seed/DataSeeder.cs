@@ -77,8 +77,8 @@ public static class DataSeeder
                 TenDangNhap = AdminTenDangNhap,
                 Salt = salt,
                 MatKhauHash = BamMatKhau(AdminMatKhauMacDinh, salt),
-                HoTen = "Chủ cửa hàng",
-                VaiTro = VaiTro.ChuCuaHang,
+                HoTen = "Quản lý",
+                VaiTro = VaiTro.QuanLy,   // Chủ cửa hàng được tạo trong phần mềm, không có mật khẩu mặc định
             });
         }
 

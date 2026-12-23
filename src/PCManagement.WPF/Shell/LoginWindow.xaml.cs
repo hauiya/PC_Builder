@@ -25,6 +25,9 @@ public partial class LoginWindow : Window
         Loaded += (_, _) => oTen.Focus();
     }
 
+    /// <summary>Hiện ở đầu cửa sổ, ví dụ "Tài khoản vừa bị khóa".</summary>
+    public string? ThongBao { set => _vm.LyDoDangXuat = value; }
+
     private string MatKhauDangNhap => chkHienMatKhau.IsChecked == true ? oMatKhauHien.Text : oMatKhau.Password;
 
     private void HienMatKhau_Changed(object sender, RoutedEventArgs e)

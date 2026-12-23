@@ -15,5 +15,7 @@ public interface IRepository<T> where T : class
     Task<bool> ExistsAsync(Expression<Func<T, bool>> dieuKien, CancellationToken ct = default);
     Task AddAsync(T entity, CancellationToken ct = default);
     Task UpdateAsync(T entity, CancellationToken ct = default);
+    /// <summary>Đọc bản ghi, áp dụng thay đổi rồi lưu. Chỉ ghi các cột thật sự đổi nên không đè lên thay đổi của máy khác. null nếu không có bản ghi.</summary>
+    Task<T?> SuaAsync(object[] khoa, Action<T> sua, CancellationToken ct = default);
     Task DeleteAsync(T entity, CancellationToken ct = default);
 }

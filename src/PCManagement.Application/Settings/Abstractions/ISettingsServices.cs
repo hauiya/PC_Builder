@@ -1,5 +1,6 @@
 using PCManagement.Application.Quotation.Dtos;
 using PCManagement.Application.Settings.Dtos;
+using PCManagement.Domain.Enums;
 
 namespace PCManagement.Application.Settings.Abstractions;
 
@@ -35,13 +36,27 @@ public interface IAuthService
     /// <summary>Đúng thì đặt phiên đăng nhập và trả về true. Sai tên / mật khẩu / tài khoản bị khóa → false.</summary>
     Task<bool> DangNhapAsync(string tenDangNhap, string matKhau, CancellationToken ct = default);
     void DangXuat();
+    /// <summary>Hỏi CSDL xem người đang đăng nhập còn dùng tiếp được không, và có bao nhiêu người chờ mình cấp lại mật khẩu.</summary>
+    Task<TinhTrangPhien> KiemTraPhienAsync(CancellationToken ct = default);
     Task DoiMatKhauAsync(string matKhauCu, string matKhauMoi, CancellationToken ct = default);
     /// <summary>Tài khoản đang đăng nhập còn dùng mật khẩu mặc định (admin123) không.</summary>
     Task<bool> DangDungMatKhauMacDinhAsync(CancellationToken ct = default);
+    /// <summary>Nút "Quên mật khẩu" ở màn đăng nhập: báo cho Quản lý. Không cho biết tài khoản có tồn tại hay không.</summary>
+    Task YeuCauCapLaiMatKhauAsync(string tenDangNhap, CancellationToken ct = default);
+
+    // Quản lý và Chủ cửa hàng
+    Task<IReadOnlyList<NguoiDungDto>> LayDanhSachAsync(CancellationToken ct = default);
+    /// <summary>Quản lý chỉ cấp lại được cho Nhân viên; Chủ cửa hàng cấp lại được cho mọi người.</summary>
+    Task DatLaiMatKhauAsync(string maND, string matKhauMoi, CancellationToken ct = default);
+    Task<bool> CoChuCuaHangAsync(CancellationToken ct = default);
+    /// <summary>Chỉ dùng được khi cửa hàng chưa có Chủ cửa hàng.</summary>
+    Task<string> TaoChuCuaHangAsync(string tenDangNhap, string hoTen, string matKhau, CancellationToken ct = default);
+    /// <summary>Ném BusinessException nếu người đang đăng nhập không được khôi phục dữ liệu.</summary>
+    Task YeuCauDuocKhoiPhucAsync(CancellationToken ct = default);
 
     // Chỉ Chủ cửa hàng
-    Task<IReadOnlyList<NguoiDungDto>> LayDanhSachAsync(CancellationToken ct = default);
-    Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, bool laChuCuaHang, CancellationToken ct = default);
+    Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, VaiTro vaiTro, CancellationToken ct = default);
+    Task SuaNguoiDungAsync(string maND, string hoTen, VaiTro vaiTro, CancellationToken ct = default);
+    /// <summary>Khóa thì người đang dùng tài khoản đó bị đăng xuất, xem <see cref="KiemTraPhienAsync"/>.</summary>
     Task DatTrangThaiAsync(string maND, bool dangHoatDong, CancellationToken ct = default);
-    Task DatLaiMatKhauAsync(string maND, string matKhauMoi, CancellationToken ct = default);
 }

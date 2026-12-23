@@ -333,10 +333,18 @@ namespace PCManagement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<DateTime?>("YeuCauMatKhauLuc")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("MaND");
 
                     b.HasIndex("TenDangNhap")
                         .IsUnique();
+
+                    b.HasIndex("VaiTro")
+                        .IsUnique()
+                        .HasDatabaseName("UX_NguoiDung_MotChuCuaHang")
+                        .HasFilter("[VaiTro] = N'ChuCuaHang'");
 
                     b.ToTable("NguoiDung", (string)null);
                 });

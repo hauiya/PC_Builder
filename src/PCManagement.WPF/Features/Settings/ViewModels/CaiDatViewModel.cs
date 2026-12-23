@@ -19,6 +19,7 @@ public partial class CaiDatViewModel(
     IFilePickerService filePicker,
     IDialogService dialog,
     INavigationService navigation,
+    IAuthService auth,
     KetNoiDuLieu ketNoi) : BaseViewModel, INavigationAware
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -112,6 +113,7 @@ public partial class CaiDatViewModel(
     private Task KhoiPhucAsync() => ChayAsync(async () =>
     {
         ThongBaoThanhCong = null;
+        await auth.YeuCauDuocKhoiPhucAsync();
         var file = filePicker.ChonFileMo("Bản sao lưu PC Advisor|PCManagement_SaoLuu_*.zip;*.zip", "Chọn file sao lưu để khôi phục");
         if (file is null) return;
         if (!dialog.XacNhan(
