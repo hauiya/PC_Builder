@@ -38,8 +38,9 @@ public partial class LinhKienListViewModel(
     public ObservableCollection<LuaChonLoc<string>> Hangs { get; } = [];
     public ObservableCollection<LuaChonLoc<string>> Sockets { get; } = [];
     public ObservableCollection<LuaChonLoc<int?>> DungLuongs { get; } = [];
-    public ObservableCollection<LinhKienDto> LinhKiens { get; } = [];
 
+    /// <summary>Thay cả danh sách một lần để giao diện chỉ vẽ lại một lần.</summary>
+    [ObservableProperty] private IReadOnlyList<LinhKienDto> _linhKiens = [];
     [ObservableProperty] private NhomLinhKien? _nhomDangChon;
     [ObservableProperty] private LuaChonLoc<string>? _hangDangChon;
     [ObservableProperty] private LuaChonLoc<string>? _socketDangChon;
@@ -171,8 +172,8 @@ public partial class LinhKienListViewModel(
         var ketQua = await linhKienService.TimKiemAsync(boLoc);
         if (lan != _lanTai) return;   // đã có lần tải mới hơn
 
-        LinhKiens.Clear();
-        foreach (var lk in ketQua) LinhKiens.Add(lk);
+        // Quay lại màn này mà dữ liệu không đổi thì giữ nguyên, khỏi vẽ lại
+        if (!ketQua.SequenceEqual(LinhKiens)) LinhKiens = ketQua;
         ThongKe = $"{ketQua.Count} linh kiện";
     });
 

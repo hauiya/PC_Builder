@@ -2,6 +2,11 @@
 
 Theo cách trình bày của [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Số phiên bản: chính.phụ.sửa-lỗi.
 
+## [2.5.1] – 2026-12-24
+
+### Sửa lỗi
+- Màn Danh mục không còn đơ vài giây mỗi lần mở: chỉ dựng những thẻ và dòng đang nhìn thấy, không dựng bảng khi đang xem dạng thẻ, và không vẽ lại khi dữ liệu không đổi.
+
 ## [2.5.0] – 2026-12-23
 
 ### Thêm

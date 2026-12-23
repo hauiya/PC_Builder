@@ -16,7 +16,7 @@
 
 ![Tư vấn cấu hình](docs/hinh-anh/tu-van.png)
 
-Đồ án môn Lập trình Windows – Nhóm 3. Phiên bản hiện tại: **2.5.0**.
+Đồ án môn Lập trình Windows – Nhóm 3. Phiên bản hiện tại: **2.5.1**.
 
 ## Tính năng
 
