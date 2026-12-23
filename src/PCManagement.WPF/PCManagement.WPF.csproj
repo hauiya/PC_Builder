@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>PCManagement.WPF</RootNamespace>
     <AssemblyName>PCManagement</AssemblyName>
-    <Version>2.4.0</Version>
+    <Version>2.5.0</Version>
     <ApplicationIcon>Assets\Icons\PCAdvisor.ico</ApplicationIcon>
     <Product>PC Advisor – Quản lý &amp; đề xuất linh kiện PC</Product>
     <Company>Nhóm PCManagement</Company>

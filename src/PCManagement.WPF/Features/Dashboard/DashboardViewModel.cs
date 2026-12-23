@@ -18,11 +18,17 @@ namespace PCManagement.WPF.Features.Dashboard;
 /// <summary>Một việc cần chú ý trên Tổng quan (bấm để đi tới màn xử lý).</summary>
 public record ViecCanChuY(string NoiDung, string MucDo, Type? ManHinh, object? ThamSo = null);
 
+/// <summary>Một tháng trong ô chọn tháng của báo cáo doanh số.</summary>
+public record ThangBaoCao(string Ten, DateTime Thang);
+
 public partial class DashboardViewModel(
     IDashboardService dashboardService,
     IAuthService authService,
     IPhienDangNhap phien,
-    INavigationService navigation) : BaseViewModel, INavigationAware
+    INavigationService navigation,
+    IBaoCaoDoanhSoService baoCaoDoanhSo,
+    IFilePickerService filePicker,
+    IDialogService dialog) : BaseViewModel, INavigationAware
 {
     [ObservableProperty] private DashboardDto? _tongQuan;
     [ObservableProperty] private string _loiChao = "";
@@ -61,6 +67,30 @@ public partial class DashboardViewModel(
             ViecCanChuYs.Add(new($"{tq.SoLinhKienHetHang} linh kiện hết hàng: {string.Join(", ", tq.LinhKienHetHang)}{(tq.SoLinhKienHetHang > 5 ? "…" : "")}",
                 "ThongTin", typeof(LinhKienListViewModel)));
         OnPropertyChanged(nameof(KhongCoViec));
+    });
+
+    // ================= Báo cáo doanh số =================
+    /// <summary>12 tháng gần nhất, tháng này đứng đầu.</summary>
+    public IReadOnlyList<ThangBaoCao> CacThang { get; } = TaoCacThang();
+    [ObservableProperty] private int _viTriThang;
+
+    private static List<ThangBaoCao> TaoCacThang()
+    {
+        var thangNay = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        return Enumerable.Range(0, 12).Select(i => thangNay.AddMonths(-i))
+            .Select(t => new ThangBaoCao($"Tháng {t:MM/yyyy}", t)).ToList();
+    }
+
+    [RelayCommand]
+    private Task XuatDoanhSoPdfAsync() => XuatDoanhSoAsync(".pdf", baoCaoDoanhSo.XuatPdfAsync);
+
+    [RelayCommand]
+    private Task XuatDoanhSoExcelAsync() => XuatDoanhSoAsync(".xlsx", baoCaoDoanhSo.XuatExcelAsync);
+
+    private Task XuatDoanhSoAsync(string duoi, Func<DateTime, string, CancellationToken, Task> xuat) => ChayAsync(() =>
+    {
+        var thang = CacThang[ViTriThang].Thang;
+        return XuatBaoCao.LuuAsync(filePicker, dialog, $"DoanhSo_{thang:yyyy-MM}", duoi, file => xuat(thang, file, default));
     });
 
     public bool KhongCoViec => ViecCanChuYs.Count == 0;

@@ -10,6 +10,7 @@ public static class SettingsModule
     public static IServiceCollection AddSettingsModule(this IServiceCollection services)
     {
         services.AddTransient<IDashboardService, DashboardService>();
+        services.AddTransient<IBaoCaoDoanhSoService, BaoCaoDoanhSoService>();
         services.AddTransient<ICaiDatService, CaiDatService>();
         services.AddTransient<IAuthService, AuthService>();
         return services;

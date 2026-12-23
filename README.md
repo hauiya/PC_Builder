@@ -16,7 +16,7 @@
 
 ![Tư vấn cấu hình](docs/hinh-anh/tu-van.png)
 
-Đồ án môn Lập trình Windows – Nhóm 3. Phiên bản hiện tại: **2.4.0**.
+Đồ án môn Lập trình Windows – Nhóm 3. Phiên bản hiện tại: **2.5.0**.
 
 ## Tính năng
 
@@ -26,6 +26,7 @@
 | **Danh mục linh kiện** | 8 nhóm linh kiện có thông số riêng, ảnh, tồn kho và lịch sử giá |
 | **Nhập bảng giá** | Đọc Excel / CSV của nhà phân phối, ghép trùng, xem trước rồi mới ghi |
 | **Báo giá** | Chiết khấu, VAT, trạng thái đơn, xuất PDF và Excel |
+| **Báo cáo doanh số** | Doanh số từng tháng theo ngày, theo nhân viên, so với tháng trước; xuất PDF và Excel |
 | **Nhiều máy cùng lúc** | Các máy cùng Wi-Fi dùng chung dữ liệu; báo khi hai người sửa cùng một đơn |
 | **Tự lo cơ sở dữ liệu** | Tự tìm và bật SQL Server, tạo cơ sở dữ liệu, kết nối. Máy chưa có thì hỏi rồi cài LocalDB kèm trong gói |
 | **Sao lưu, khôi phục** | Toàn bộ dữ liệu và ảnh trong một file `.zip` |
@@ -106,4 +107,4 @@ Mỗi module (Catalog, Compatibility, Recommendation, Quotation, Import, Setting
 dotnet test PCManagement.sln
 ```
 
-260 test, không cần SQL Server. Kịch bản kiểm thử giao diện: [KiemThu.md](docs/kiem-thu/KiemThu.md).
+265 test, không cần SQL Server. Kịch bản kiểm thử giao diện: [KiemThu.md](docs/kiem-thu/KiemThu.md).
