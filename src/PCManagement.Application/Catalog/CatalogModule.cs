@@ -11,6 +11,7 @@ public static class CatalogModule
     {
         services.AddTransient<ILinhKienService, LinhKienService>();
         services.AddTransient<IDanhMucService, DanhMucService>();
+        services.AddTransient<IBaoCaoTonKhoService, BaoCaoTonKhoService>();
         return services;
     }
 }

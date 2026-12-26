@@ -200,39 +200,50 @@
 
         <!-- ===== Bộ lọc ===== -->
         <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource The}" Padding="16" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="BỘ LỌC" Style="{StaticResource TenKhung}"/>
+            <ScrollViewer Style="{StaticResource CuonTrang}">
+                <StackPanel>
+                    <TextBlock Text="BỘ LỌC" Style="{StaticResource TenKhung}"/>
 
-                <TextBlock Text="Hãng" Style="{StaticResource NhanO}"/>
-                <ComboBox ItemsSource="{Binding Hangs}" SelectedItem="{Binding HangDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc hãng"/>
+                    <TextBlock Text="Hãng" Style="{StaticResource NhanO}"/>
+                    <ComboBox ItemsSource="{Binding Hangs}" SelectedItem="{Binding HangDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc hãng"/>
 
-                <StackPanel Visibility="{Binding HienLocSocket, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Socket" Style="{StaticResource NhanO}"/>
-                    <ComboBox ItemsSource="{Binding Sockets}" SelectedItem="{Binding SocketDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc socket"/>
+                    <StackPanel Visibility="{Binding HienLocSocket, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Socket" Style="{StaticResource NhanO}"/>
+                        <ComboBox ItemsSource="{Binding Sockets}" SelectedItem="{Binding SocketDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc socket"/>
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding HienLocDungLuong, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Dung lượng" Style="{StaticResource NhanO}"/>
+                        <ComboBox ItemsSource="{Binding DungLuongs}" SelectedItem="{Binding DungLuongDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc dung lượng"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Khoảng giá (₫)" Style="{StaticResource NhanO}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding GiaTu, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá từ" AutomationProperties.Name="Giá từ"/>
+                        <TextBlock Grid.Column="1" Text="–" Margin="6,0" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="2" Text="{Binding GiaDen, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá đến" AutomationProperties.Name="Giá đến"/>
+                    </Grid>
+
+                    <CheckBox Content="Chỉ hàng còn trong kho" IsChecked="{Binding ChiConHang}" Margin="0,14,0,4"/>
+                    <CheckBox Content="Hiện cả linh kiện đã ẩn" IsChecked="{Binding HienDaAn}"/>
+
+                    <Button Style="{StaticResource NutPhu}" Content="Xóa bộ lọc" Command="{Binding XoaLocCommand}" Margin="0,16,0,0"/>
+
+                    <TextBlock Text="BÁO CÁO TỒN KHO" Style="{StaticResource TenKhung}" Margin="0,20,0,2"/>
+                    <TextBlock Text="Theo bộ lọc đang chọn" Style="{StaticResource ChuNho}"/>
+                    <UniformGrid Rows="1" Margin="0,8,-8,0">
+                        <Button Style="{StaticResource NutPhu}" Content="PDF" Margin="0,0,8,0" Command="{Binding XuatTonKhoPdfCommand}"
+                                AutomationProperties.Name="Xuất tồn kho PDF"/>
+                        <Button Style="{StaticResource NutPhu}" Content="Excel" Margin="0,0,8,0" Command="{Binding XuatTonKhoExcelCommand}"
+                                AutomationProperties.Name="Xuất tồn kho Excel"/>
+                    </UniformGrid>
                 </StackPanel>
-
-                <StackPanel Visibility="{Binding HienLocDungLuong, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Dung lượng" Style="{StaticResource NhanO}"/>
-                    <ComboBox ItemsSource="{Binding DungLuongs}" SelectedItem="{Binding DungLuongDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc dung lượng"/>
-                </StackPanel>
-
-                <TextBlock Text="Khoảng giá (₫)" Style="{StaticResource NhanO}"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox Text="{Binding GiaTu, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá từ" AutomationProperties.Name="Giá từ"/>
-                    <TextBlock Grid.Column="1" Text="–" Margin="6,0" VerticalAlignment="Center"/>
-                    <TextBox Grid.Column="2" Text="{Binding GiaDen, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá đến" AutomationProperties.Name="Giá đến"/>
-                </Grid>
-
-                <CheckBox Content="Chỉ hàng còn trong kho" IsChecked="{Binding ChiConHang}" Margin="0,14,0,4"/>
-                <CheckBox Content="Hiện cả linh kiện đã ẩn" IsChecked="{Binding HienDaAn}"/>
-
-                <Button Style="{StaticResource NutPhu}" Content="Xóa bộ lọc" Command="{Binding XoaLocCommand}" Margin="0,16,0,0"/>
-            </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>

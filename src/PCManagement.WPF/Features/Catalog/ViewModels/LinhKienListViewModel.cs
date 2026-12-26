@@ -25,7 +25,9 @@ public partial class LinhKienListViewModel(
     ILinhKienService linhKienService,
     IDanhMucService danhMucService,
     INavigationService navigation,
-    IDialogService dialog) : BaseViewModel, INavigationAware
+    IDialogService dialog,
+    IBaoCaoTonKhoService baoCaoTonKho,
+    IFilePickerService filePicker) : BaseViewModel, INavigationAware
 {
     private static readonly string[] NhomCoSocket = ["", MaNhomLinhKien.CPU, MaNhomLinhKien.Mainboard, MaNhomLinhKien.TanNhiet];
 
@@ -155,26 +157,55 @@ public partial class LinhKienListViewModel(
     private Task TaiLaiAsync() => ChayAsync(async () =>
     {
         var lan = ++_lanTai;
-        var boLoc = new BoLocLinhKien
-        {
-            TuKhoa = TuKhoa,
-            MaNhom = string.IsNullOrEmpty(NhomDangChon?.MaNhom) ? null : NhomDangChon.MaNhom,
-            MaHang = HangDangChon?.GiaTri,
-            MaSocket = HienLocSocket ? SocketDangChon?.GiaTri : null,
-            DungLuongGB = HienLocDungLuong ? DungLuongDangChon?.GiaTri : null,
-            GiaTu = NhapLieu.DocTienTuyChon(GiaTu),
-            GiaDen = NhapLieu.DocTienTuyChon(GiaDen),
-            ConHang = ChiConHang ? true : null,
-            BaoGomDaAn = HienDaAn,
-        };
-
-        var ketQua = await linhKienService.TimKiemAsync(boLoc);
+        var ketQua = await linhKienService.TimKiemAsync(TaoBoLoc());
         if (lan != _lanTai) return;   // đã có lần tải mới hơn
 
         LinhKiens.Clear();
         foreach (var lk in ketQua) LinhKiens.Add(lk);
         ThongKe = $"{ketQua.Count} linh kiện";
     });
+
+    private BoLocLinhKien TaoBoLoc() => new()
+    {
+        TuKhoa = TuKhoa,
+        MaNhom = string.IsNullOrEmpty(NhomDangChon?.MaNhom) ? null : NhomDangChon.MaNhom,
+        MaHang = HangDangChon?.GiaTri,
+        MaSocket = HienLocSocket ? SocketDangChon?.GiaTri : null,
+        DungLuongGB = HienLocDungLuong ? DungLuongDangChon?.GiaTri : null,
+        GiaTu = NhapLieu.DocTienTuyChon(GiaTu),
+        GiaDen = NhapLieu.DocTienTuyChon(GiaDen),
+        ConHang = ChiConHang ? true : null,
+        BaoGomDaAn = HienDaAn,
+    };
+
+    // ===== Báo cáo tồn kho: lấy đúng các linh kiện đang lọc trên màn hình =====
+    [RelayCommand]
+    private Task XuatTonKhoPdfAsync() => XuatTonKhoAsync(".pdf", baoCaoTonKho.XuatPdfAsync);
+
+    [RelayCommand]
+    private Task XuatTonKhoExcelAsync() => XuatTonKhoAsync(".xlsx", baoCaoTonKho.XuatExcelAsync);
+
+    private Task XuatTonKhoAsync(string duoi, Func<BoLocLinhKien, string, string, CancellationToken, Task> xuat) => ChayAsync(() =>
+    {
+        var boLoc = TaoBoLoc();
+        var phamVi = MoTaBoLoc(boLoc);
+        return XuatBaoCao.LuuAsync(filePicker, dialog, $"TonKho_{DateTime.Now:yyyy-MM-dd}", duoi, file => xuat(boLoc, phamVi, file, default));
+    });
+
+    /// <summary>Ví dụ: "CPU, hãng Intel, chỉ hàng còn trong kho".</summary>
+    private string MoTaBoLoc(BoLocLinhKien b)
+    {
+        var y = new List<string> { b.MaNhom is null ? "tất cả linh kiện" : NhomDangChon!.TenNhom };
+        if (!string.IsNullOrWhiteSpace(b.TuKhoa)) y.Add($"từ khóa \"{b.TuKhoa.Trim()}\"");
+        if (b.MaHang is not null) y.Add($"hãng {HangDangChon!.Ten}");
+        if (b.MaSocket is not null) y.Add($"socket {SocketDangChon!.Ten}");
+        if (b.DungLuongGB is not null) y.Add($"dung lượng {DungLuongDangChon!.Ten}");
+        if (b.GiaTu is { } tu) y.Add($"giá từ {NhapLieu.DinhDangTien(tu)} ₫");
+        if (b.GiaDen is { } den) y.Add($"giá đến {NhapLieu.DinhDangTien(den)} ₫");
+        if (b.ConHang == true) y.Add("chỉ hàng còn trong kho");
+        if (b.BaoGomDaAn) y.Add("gồm cả linh kiện đã ẩn");
+        return string.Join(", ", y);
+    }
 
     [RelayCommand]
     private Task XoaLocAsync()

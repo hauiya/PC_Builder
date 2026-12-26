@@ -68,15 +68,17 @@ internal static class MauBaoCaoPdf
 
     /// <summary>Bảng có tiêu đề mục. Cuối trang không còn đủ chỗ cho vài dòng thì cả tiêu đề và bảng sang trang mới.</summary>
     /// <param name="tong">Dòng tổng in đậm ở cuối bảng.</param>
-    public static void Bang(this ColumnDescriptor col, string tieuDe, CotPdf[] cot, IEnumerable<string[]> dong, string[]? tong = null)
+    /// <param name="mauNen">Màu nền của dòng thứ i (từ 0), null = không tô.</param>
+    public static void Bang(this ColumnDescriptor col, string tieuDe, CotPdf[] cot, IEnumerable<string[]> dong, string[]? tong = null,
+        Func<int, string?>? mauNen = null)
         => col.Item().EnsureSpace(110).Column(muc =>
         {
             muc.Spacing(8);
             muc.TieuDeMuc(tieuDe);
-            muc.Item().Table(table => VeBang(table, cot, dong, tong));
+            muc.Item().Table(table => VeBang(table, cot, dong, tong, mauNen));
         });
 
-    private static void VeBang(TableDescriptor table, CotPdf[] cot, IEnumerable<string[]> dong, string[]? tong)
+    private static void VeBang(TableDescriptor table, CotPdf[] cot, IEnumerable<string[]> dong, string[]? tong, Func<int, string?>? mauNen)
     {
         table.ColumnsDefinition(cd =>
         {
@@ -90,10 +92,12 @@ internal static class MauBaoCaoPdf
         {
             foreach (var c in cot) Canh(h.Cell().Background(MauChinh).Padding(5), c).Text(c.Ten).FontColor(Colors.White).SemiBold();
         });
+        var stt = 0;
         foreach (var d in dong)
         {
+            var nen = mauNen?.Invoke(stt++) ?? Colors.Transparent;
             for (var i = 0; i < cot.Length; i++)
-                Canh(table.Cell().BorderBottom(0.5f).BorderColor(MauVien).Padding(5).AlignMiddle(), cot[i]).Text(d[i]);
+                Canh(table.Cell().Background(nen).BorderBottom(0.5f).BorderColor(MauVien).Padding(5).AlignMiddle(), cot[i]).Text(d[i]);
         }
         if (tong is null) return;
         for (var i = 0; i < cot.Length; i++)

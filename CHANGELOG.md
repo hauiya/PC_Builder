@@ -2,6 +2,14 @@
 
 Theo cách trình bày của [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Số phiên bản: chính.phụ.sửa-lỗi.
 
+## [2.6.0] – 2026-12-23
+
+### Thêm
+- **Báo cáo tồn kho** ở màn Danh mục: xuất PDF hoặc Excel đúng các linh kiện đang lọc, tô màu hàng sắp hết và đã hết.
+
+### Thay đổi
+- Khung Bộ lọc của màn Danh mục cuộn được khi cửa sổ thấp.
+
 ## [2.5.0] – 2026-12-23
 
 ### Thêm
