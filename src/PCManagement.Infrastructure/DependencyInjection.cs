@@ -39,6 +39,7 @@ public static class DependencyInjection
         // ---- Catalog (CAT) ----
         services.AddTransient<ILinhKienRepository, LinhKienRepository>();
         services.AddSingleton<IImageStorage, ImageStorageService>();
+        services.AddSingleton<IBaoCaoTonKhoExporter, BaoCaoTonKhoExporter>();
         // ---- Import (IMP) ----
         services.AddSingleton<IFileReader, ExcelFileReader>();
         services.AddSingleton<IFileReader, XlsFileReader>();

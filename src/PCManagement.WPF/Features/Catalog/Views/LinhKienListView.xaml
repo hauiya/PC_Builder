@@ -52,6 +52,84 @@
                 </Border>
             </StackPanel>
         </DataTemplate>
+
+        <!-- Một thẻ linh kiện -->
+        <DataTemplate x:Key="TheLinhKien" DataType="{x:Type dto:LinhKienDto}">
+            <Border x:Name="the" Style="{StaticResource The}" Margin="0,0,12,12" Padding="0" Cursor="Hand"
+                    ToolTip="Bấm để xem thông số và lịch sử giá">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                  Command="{Binding DataContext.XemChiTietCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                </Border.InputBindings>
+                <StackPanel>
+                    <Grid Height="130" Margin="8,8,8,0">
+                        <TextBlock x:Name="anhTrong" Style="{StaticResource IconAnhTrong}" Visibility="Collapsed"/>
+                        <Image Source="{Binding Anh, Converter={StaticResource Anh}}"/>
+                    </Grid>
+                    <StackPanel Margin="14,10,10,6">
+                        <TextBlock Text="{Binding TenHang}" Style="{StaticResource ChuNho}"/>
+                        <TextBlock Text="{Binding TenLK}" FontWeight="SemiBold" TextWrapping="Wrap" Height="38"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding TenLK}"/>
+                        <TextBlock Text="{Binding GiaBan, Converter={StaticResource TienTe}}" Style="{StaticResource TieuDeMuc}"
+                                   Foreground="{StaticResource BrushChinh}" Margin="0,4,0,0"/>
+                        <DockPanel Margin="0,4,0,0">
+                            <ContentPresenter DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource ThaoTac}"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource HuyHieuTrangThai}"/>
+                                <TextBlock Text="{Binding SoLuongTon, StringFormat='Còn {0}'}" Style="{StaticResource ChuNho}"
+                                           Visibility="{Binding ConHang, Converter={StaticResource BoolToVisibility}}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Anh}" Value="{x:Null}">
+                    <Setter TargetName="anhTrong" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <Trigger SourceName="the" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="the" Property="BorderBrush" Value="{StaticResource BrushChinh}"/>
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Dạng thẻ: số cột tính theo bề rộng nên thẻ luôn lấp đầy hàng; chỉ dựng các hàng đang nhìn thấy -->
+        <DataTemplate x:Key="DangThe">
+            <c:LuoiThe Nguon="{Binding LinhKiens}" RongToiThieu="190" ItemTemplate="{StaticResource TheLinhKien}"/>
+        </DataTemplate>
+
+        <!-- Dạng bảng: cột hay dùng và nút thao tác đứng trước để cửa sổ hẹp khỏi phải cuộn ngang.
+             Bật lại ảo hóa dòng vì danh mục có thể rất dài. -->
+        <DataTemplate x:Key="DangBang">
+            <DataGrid ItemsSource="{Binding LinhKiens}" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True">
+                <DataGrid.InputBindings>
+                    <MouseBinding MouseAction="LeftDoubleClick"
+                                  Command="{Binding XemChiTietCommand}"
+                                  CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                </DataGrid.InputBindings>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Ảnh" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Image Source="{Binding Anh, Converter={StaticResource Anh}}" Width="40" Height="34" Margin="0,2"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto" MinWidth="320"/>
+                    <DataGridTextColumn Header="Giá bán" Binding="{Binding GiaBan, Converter={StaticResource TienTe}}" Width="Auto"
+                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                    <DataGridTextColumn Header="Tồn" Binding="{Binding SoLuongTon}" Width="Auto"
+                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="Auto" CellTemplate="{StaticResource HuyHieuTrangThai}"/>
+                    <DataGridTemplateColumn Width="Auto" CellTemplate="{StaticResource ThaoTac}"/>
+                    <DataGridTextColumn Header="Nhóm" Binding="{Binding TenNhom}" Width="Auto"/>
+                    <DataGridTextColumn Header="Hãng" Binding="{Binding TenHang}" Width="Auto"/>
+                    <DataGridTextColumn Header="Mã" Binding="{Binding MaLK}" Width="Auto"/>
+                    <DataGridTextColumn Header="Bảo hành" Binding="{Binding BaoHanhThang, StringFormat='{}{0} tháng'}" Width="Auto"
+                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid>
@@ -98,86 +176,19 @@
         <Grid Grid.Row="1" Grid.Column="1" Margin="16,0">
             <c:HopThongBao NoiDung="{Binding ThongBaoLoi}" VerticalAlignment="Top" Panel.ZIndex="1"/>
 
-            <!-- Dạng thẻ: số cột tính theo bề rộng nên thẻ luôn lấp đầy hàng -->
-            <ScrollViewer Style="{StaticResource CuonTrang}" Visibility="{Binding CheDoThe, Converter={StaticResource BoolToVisibility}}">
-                <ItemsControl ItemsSource="{Binding LinhKiens}" Margin="0,0,-12,0" VerticalAlignment="Top">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource SoCot}, ConverterParameter=190}"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type dto:LinhKienDto}">
-                            <Border x:Name="the" Style="{StaticResource The}" Margin="0,0,12,12" Padding="0" Cursor="Hand"
-                                    ToolTip="Bấm để xem thông số và lịch sử giá">
-                                <Border.InputBindings>
-                                    <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
-                                                  Command="{Binding DataContext.XemChiTietCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                </Border.InputBindings>
-                                <StackPanel>
-                                    <Grid Height="130" Margin="8,8,8,0">
-                                        <TextBlock x:Name="anhTrong" Style="{StaticResource IconAnhTrong}" Visibility="Collapsed"/>
-                                        <Image Source="{Binding Anh, Converter={StaticResource Anh}}"/>
-                                    </Grid>
-                                    <StackPanel Margin="14,10,10,6">
-                                        <TextBlock Text="{Binding TenHang}" Style="{StaticResource ChuNho}"/>
-                                        <TextBlock Text="{Binding TenLK}" FontWeight="SemiBold" TextWrapping="Wrap" Height="38"
-                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding TenLK}"/>
-                                        <TextBlock Text="{Binding GiaBan, Converter={StaticResource TienTe}}" Style="{StaticResource TieuDeMuc}"
-                                                   Foreground="{StaticResource BrushChinh}" Margin="0,4,0,0"/>
-                                        <DockPanel Margin="0,4,0,0">
-                                            <ContentPresenter DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource ThaoTac}"/>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource HuyHieuTrangThai}"/>
-                                                <TextBlock Text="{Binding SoLuongTon, StringFormat='Còn {0}'}" Style="{StaticResource ChuNho}"
-                                                           Visibility="{Binding ConHang, Converter={StaticResource BoolToVisibility}}"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding Anh}" Value="{x:Null}">
-                                    <Setter TargetName="anhTrong" Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                                <Trigger SourceName="the" Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="the" Property="BorderBrush" Value="{StaticResource BrushChinh}"/>
-                                </Trigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-
-            <!-- Dạng bảng: cột hay dùng và nút thao tác đứng trước để cửa sổ hẹp khỏi phải cuộn ngang -->
-            <DataGrid ItemsSource="{Binding LinhKiens}" Visibility="{Binding CheDoThe, Converter={StaticResource InvertBoolToVisibility}}">
-                <DataGrid.InputBindings>
-                    <MouseBinding MouseAction="LeftDoubleClick"
-                                  Command="{Binding XemChiTietCommand}"
-                                  CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
-                </DataGrid.InputBindings>
-                <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="Ảnh" Width="Auto">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Image Source="{Binding Anh, Converter={StaticResource Anh}}" Width="40" Height="34" Margin="0,2"/>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Tên linh kiện" Binding="{Binding TenLK}" Width="Auto"/>
-                    <DataGridTextColumn Header="Giá bán" Binding="{Binding GiaBan, Converter={StaticResource TienTe}}" Width="Auto"
-                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
-                    <DataGridTextColumn Header="Tồn" Binding="{Binding SoLuongTon}" Width="Auto"
-                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
-                    <DataGridTemplateColumn Header="Trạng thái" Width="Auto" CellTemplate="{StaticResource HuyHieuTrangThai}"/>
-                    <DataGridTemplateColumn Width="Auto" CellTemplate="{StaticResource ThaoTac}"/>
-                    <DataGridTextColumn Header="Nhóm" Binding="{Binding TenNhom}" Width="Auto"/>
-                    <DataGridTextColumn Header="Hãng" Binding="{Binding TenHang}" Width="Auto"/>
-                    <DataGridTextColumn Header="Mã" Binding="{Binding MaLK}" Width="Auto"/>
-                    <DataGridTextColumn Header="Bảo hành" Binding="{Binding BaoHanhThang, StringFormat='{}{0} tháng'}" Width="Auto"
-                                        HeaderStyle="{StaticResource TieuDeCotSo}" ElementStyle="{StaticResource OCotSo}"/>
-                </DataGrid.Columns>
-            </DataGrid>
+            <!-- Chỉ dựng dạng đang xem. Đừng để cả hai rồi ẩn bằng Visibility: WPF vẫn dựng đủ các dòng của bảng đang ẩn. -->
+            <ContentControl Content="{Binding}" Focusable="False">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource DangThe}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CheDoThe}" Value="False">
+                                <Setter Property="ContentTemplate" Value="{StaticResource DangBang}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
 
             <TextBlock Text="Không có linh kiện nào khớp bộ lọc."
                        HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -200,39 +211,50 @@
 
         <!-- ===== Bộ lọc ===== -->
         <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource The}" Padding="16" VerticalAlignment="Top">
-            <StackPanel>
-                <TextBlock Text="BỘ LỌC" Style="{StaticResource TenKhung}"/>
+            <ScrollViewer Style="{StaticResource CuonTrang}">
+                <StackPanel>
+                    <TextBlock Text="BỘ LỌC" Style="{StaticResource TenKhung}"/>
 
-                <TextBlock Text="Hãng" Style="{StaticResource NhanO}"/>
-                <ComboBox ItemsSource="{Binding Hangs}" SelectedItem="{Binding HangDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc hãng"/>
+                    <TextBlock Text="Hãng" Style="{StaticResource NhanO}"/>
+                    <ComboBox ItemsSource="{Binding Hangs}" SelectedItem="{Binding HangDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc hãng"/>
 
-                <StackPanel Visibility="{Binding HienLocSocket, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Socket" Style="{StaticResource NhanO}"/>
-                    <ComboBox ItemsSource="{Binding Sockets}" SelectedItem="{Binding SocketDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc socket"/>
+                    <StackPanel Visibility="{Binding HienLocSocket, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Socket" Style="{StaticResource NhanO}"/>
+                        <ComboBox ItemsSource="{Binding Sockets}" SelectedItem="{Binding SocketDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc socket"/>
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding HienLocDungLuong, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Dung lượng" Style="{StaticResource NhanO}"/>
+                        <ComboBox ItemsSource="{Binding DungLuongs}" SelectedItem="{Binding DungLuongDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc dung lượng"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Khoảng giá (₫)" Style="{StaticResource NhanO}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding GiaTu, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá từ" AutomationProperties.Name="Giá từ"/>
+                        <TextBlock Grid.Column="1" Text="–" Margin="6,0" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="2" Text="{Binding GiaDen, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá đến" AutomationProperties.Name="Giá đến"/>
+                    </Grid>
+
+                    <CheckBox Content="Chỉ hàng còn trong kho" IsChecked="{Binding ChiConHang}" Margin="0,14,0,4"/>
+                    <CheckBox Content="Hiện cả linh kiện đã ẩn" IsChecked="{Binding HienDaAn}"/>
+
+                    <Button Style="{StaticResource NutPhu}" Content="Xóa bộ lọc" Command="{Binding XoaLocCommand}" Margin="0,16,0,0"/>
+
+                    <TextBlock Text="BÁO CÁO TỒN KHO" Style="{StaticResource TenKhung}" Margin="0,20,0,2"/>
+                    <TextBlock Text="Theo bộ lọc đang chọn" Style="{StaticResource ChuNho}"/>
+                    <UniformGrid Rows="1" Margin="0,8,-8,0">
+                        <Button Style="{StaticResource NutPhu}" Content="PDF" Margin="0,0,8,0" Command="{Binding XuatTonKhoPdfCommand}"
+                                AutomationProperties.Name="Xuất tồn kho PDF"/>
+                        <Button Style="{StaticResource NutPhu}" Content="Excel" Margin="0,0,8,0" Command="{Binding XuatTonKhoExcelCommand}"
+                                AutomationProperties.Name="Xuất tồn kho Excel"/>
+                    </UniformGrid>
                 </StackPanel>
-
-                <StackPanel Visibility="{Binding HienLocDungLuong, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Dung lượng" Style="{StaticResource NhanO}"/>
-                    <ComboBox ItemsSource="{Binding DungLuongs}" SelectedItem="{Binding DungLuongDangChon}" DisplayMemberPath="Ten" AutomationProperties.Name="Lọc dung lượng"/>
-                </StackPanel>
-
-                <TextBlock Text="Khoảng giá (₫)" Style="{StaticResource NhanO}"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox Text="{Binding GiaTu, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá từ" AutomationProperties.Name="Giá từ"/>
-                    <TextBlock Grid.Column="1" Text="–" Margin="6,0" VerticalAlignment="Center"/>
-                    <TextBox Grid.Column="2" Text="{Binding GiaDen, UpdateSourceTrigger=PropertyChanged}" ToolTip="Giá đến" AutomationProperties.Name="Giá đến"/>
-                </Grid>
-
-                <CheckBox Content="Chỉ hàng còn trong kho" IsChecked="{Binding ChiConHang}" Margin="0,14,0,4"/>
-                <CheckBox Content="Hiện cả linh kiện đã ẩn" IsChecked="{Binding HienDaAn}"/>
-
-                <Button Style="{StaticResource NutPhu}" Content="Xóa bộ lọc" Command="{Binding XoaLocCommand}" Margin="0,16,0,0"/>
-            </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>
