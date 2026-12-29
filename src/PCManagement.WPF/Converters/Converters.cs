@@ -34,16 +34,6 @@ public class SoKhongThanhHienConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
-/// <summary>Bề rộng khung → số cột thẻ xếp vừa, mỗi cột rộng ít nhất bằng ConverterParameter.</summary>
-public class SoCotConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        => Math.Max(1, (int)((double)value / double.Parse((string)parameter, CultureInfo.InvariantCulture)));
-
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        => throw new NotSupportedException();
-}
-
 /// <summary>15990000 → "15.990.000 ₫".</summary>
 public class TienTeConverter : IValueConverter
 {

@@ -5,7 +5,6 @@
     <cv:InvertBoolToVisibilityConverter x:Key="InvertBoolToVisibility"/>
     <cv:NullToVisibilityConverter x:Key="NullToVisibility"/>
     <cv:SoKhongThanhHienConverter x:Key="SoKhongThanhHien"/>
-    <cv:SoCotConverter x:Key="SoCot"/>
     <cv:TienTeConverter x:Key="TienTe"/>
     <cv:AnhConverter x:Key="Anh"/>
 </ResourceDictionary>
