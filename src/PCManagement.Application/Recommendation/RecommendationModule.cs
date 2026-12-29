@@ -11,6 +11,7 @@ public static class RecommendationModule
     {
         services.AddTransient<IRecommendationService, RecommendationService>();
         services.AddTransient<IHoSoNhuCauService, HoSoNhuCauService>();
+        services.AddTransient<ISoSanhCauHinhService, SoSanhCauHinhService>();
         return services;
     }
 }

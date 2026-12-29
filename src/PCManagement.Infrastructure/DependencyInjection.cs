@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddTransient<IImportRepository, ImportRepository>();
         // ---- Recommendation (REC) ----
         services.AddTransient<IHoSoNhuCauRepository, HoSoNhuCauRepository>();
+        services.AddSingleton<ISoSanhCauHinhExporter, SoSanhCauHinhExporter>();
         // ---- Quotation (QUO) ----
         services.AddTransient<IBaoGiaRepository, BaoGiaRepository>();
         services.AddSingleton<IPdfExporter, QuestPdfBaoGiaExporter>();

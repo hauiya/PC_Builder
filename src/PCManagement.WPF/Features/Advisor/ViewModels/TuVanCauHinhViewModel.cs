@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Application.Quotation.Abstractions;
 using PCManagement.Application.Compatibility.Models;
@@ -27,10 +28,14 @@ public partial class TuVanCauHinhViewModel(
     IRecommendationService recommendation,
     IHoSoNhuCauService hoSoService,
     IBaoGiaService baoGiaService,
-    INavigationService navigation) : BaseViewModel, INavigationAware
+    INavigationService navigation,
+    ISoSanhCauHinhService soSanhService,
+    IFilePickerService filePicker,
+    IDialogService dialog) : BaseViewModel, INavigationAware
 {
     private bool _daNap;
     private string? _maHoSoDaDeXuat;
+    private string _tenHoSoDaDeXuat = "";
     private decimal _nganSachDaDeXuat;
 
     public ObservableCollection<HoSoNhuCau> HoSos { get; } = [];
@@ -79,6 +84,7 @@ public partial class TuVanCauHinhViewModel(
             MaHoSo = HoSoDangChon.MaHoSo,
         });
         _maHoSoDaDeXuat = HoSoDangChon.MaHoSo;
+        _tenHoSoDaDeXuat = HoSoDangChon.TenHoSo;
 
         ThongBaoKhongDeXuat = kq.ThongBao;
         CanhBaoNganSach = kq is { DuNganSach: false, NangCap: not null }
@@ -145,6 +151,15 @@ public partial class TuVanCauHinhViewModel(
         if (cot?.CauHinh is not { } ch) return;
         var bg = await baoGiaService.TaoTuCauHinhAsync(ch, _maHoSoDaDeXuat, cot.Muc);
         await navigation.NavigateToAsync<BaoGiaEditViewModel>(bg);
+    });
+
+    /// <summary>Xuất hai phương án đang hiện trên màn hình (kể cả linh kiện nhân viên vừa đổi) thành bảng so sánh PDF.</summary>
+    [RelayCommand]
+    private Task XuatSoSanhAsync() => ChayAsync(() =>
+    {
+        var ss = soSanhService.Lap(_tenHoSoDaDeXuat, _nganSachDaDeXuat, Cots[0].LayPhuongAn(), Cots[1].LayPhuongAn());
+        return XuatBaoCao.LuuAsync(filePicker, dialog, $"SoSanhCauHinh_{DateTime.Now:yyyy-MM-dd_HHmm}", ".pdf",
+            file => soSanhService.XuatPdfAsync(ss, file));
     });
 
     [RelayCommand]
@@ -218,6 +233,9 @@ public partial class CotCauHinhViewModel(MucCauHinh muc, string ten, string mucT
             });
         }
     }
+
+    public PhuongAn? LayPhuongAn()
+        => CauHinh is null ? null : new PhuongAn { Muc = Muc, CauHinh = CauHinh, KetQuaKiemTra = [.. KetQuas] };
 
     public void SoSanhVoi(CauHinh? khuyenNghi, decimal nganSach)
     {
