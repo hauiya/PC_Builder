@@ -2,6 +2,11 @@
 
 Theo cách trình bày của [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Số phiên bản: chính.phụ.sửa-lỗi.
 
+## [2.7.0] – 2026-12-23
+
+### Thêm
+- **Bảng so sánh hai phương án** ở màn Tư vấn cấu hình: xuất PDF gồm linh kiện, giá, chênh lệch, thông số chính và kết quả kiểm tra tương thích.
+
 ## [2.6.0] – 2026-12-23
 
 ### Thêm

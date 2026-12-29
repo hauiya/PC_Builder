@@ -30,6 +30,10 @@
                                   AutomationProperties.Name="Nhu cầu sử dụng"/>
                     </StackPanel>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xEA90;" Content="PDF" Margin="0,0,8,0"
+                                Command="{Binding XuatSoSanhCommand}" AutomationProperties.Name="Xuất bảng so sánh PDF"
+                                ToolTip="Xuất hai phương án thành bảng so sánh PDF để đưa cho khách"
+                                Visibility="{Binding CoKetQua, Converter={StaticResource BoolToVisibility}}"/>
                         <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xE7F4;" Content="Ghép thủ công" Margin="0,0,8,0"
                                 Command="{Binding MoGhepThuCongCommand}" AutomationProperties.Name="Ghép cấu hình thủ công"/>
                         <Button Style="{StaticResource NutChinh}" c:Nut.BieuTuong="&#xE945;" Content="Đề xuất 2 phương án"
