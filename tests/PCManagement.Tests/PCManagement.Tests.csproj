@@ -24,6 +24,11 @@
     <ProjectReference Include="..\..\src\PCManagement.Infrastructure\PCManagement.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Dữ liệu mẫu dùng chung với bản chạy thử -->
+    <Compile Include="..\..\demo\DuLieuMau\*.cs" LinkBase="TestData\DuLieuMau" />
+    <EmbeddedResource Include="..\..\demo\DuLieuMau\AnhMau\*.jpg" LogicalName="AnhMau.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

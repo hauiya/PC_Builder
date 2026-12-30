@@ -8,7 +8,6 @@ using PCManagement.Application;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Infrastructure;
 using PCManagement.Infrastructure.KetNoi;
-using PCManagement.Infrastructure.Persistence;
 using PCManagement.WPF.Services;
 using PCManagement.WPF.Shell;
 
@@ -53,6 +52,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton(khoKetNoi);
                 services.AddSingleton<ISqlTrenMay, SqlTrenMay>();
                 services.AddSingleton<TuDongKetNoi>();
+                services.AddSingleton<MoDuLieu>();
             })
             .Build();
 
@@ -69,10 +69,7 @@ public partial class App : System.Windows.Application
 
         try
         {
-            // Task.Run: SqlClient và EF có đoạn chạy đồng bộ, không để treo cửa sổ chờ
-            await Task.Run(() => _host.Services.GetRequiredService<TuDongKetNoi>().ChuanBiAsync(cho, cho.HoiCaiLocalDbAsync, cho.Huy));
-            cho.KhongChoThoat("Đang mở cơ sở dữ liệu. Lần đầu có thể mất khoảng 30 giây…");
-            await Task.Run(() => _host.Services.GetRequiredService<IDatabaseInitializer>().KhoiTaoAsync());
+            if (!await MoDuLieuAsync(cho)) return;
         }
         catch (OperationCanceledException) when (cho.Huy.IsCancellationRequested)
         {
@@ -104,6 +101,27 @@ public partial class App : System.Windows.Application
         await _host.Services.GetRequiredService<PhienLamViec>().YeuCauDangNhapAsync();
     }
 
+    /// <returns>false nếu phần mềm đang tắt hoặc đang khởi động lại.</returns>
+    private async Task<bool> MoDuLieuAsync(KhoiDongWindow cho)
+    {
+        var moDuLieu = _host.Services.GetRequiredService<MoDuLieu>();
+        while (true)
+        {
+            // Task.Run: SqlClient và EF có đoạn chạy đồng bộ, không để treo cửa sổ chờ
+            var kq = await Task.Run(() => moDuLieu.ChayAsync(cho));
+            if (kq == KetQuaMoDuLieu.SanSang) return true;
+            if (kq == KetQuaMoDuLieu.Thoat)
+            {
+                Shutdown();
+                return false;
+            }
+            // Máy nhân viên: nhập địa chỉ máy chủ, xong thì phần mềm khởi động lại. Đóng màn đó thì quay về câu hỏi vai trò.
+            cho.Hide();
+            if (_host.Services.GetRequiredService<KetNoiDuLieu>().MoManHinh(laMayNhanVien: true)) return false;
+            cho.Show();
+        }
+    }
+
     protected override async void OnExit(ExitEventArgs e)
     {
         await _host.StopAsync(TimeSpan.FromSeconds(3));
@@ -123,7 +141,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            var thuMuc = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "logs");
+            var thuMuc = Path.Combine(ThuMucMayNay.Goc, "logs");
             Directory.CreateDirectory(thuMuc);
             File.AppendAllText(Path.Combine(thuMuc, $"loi-{DateTime.Now:yyyyMMdd}.txt"),
                 $"[{DateTime.Now:HH:mm:ss}] {ex}\n\n");

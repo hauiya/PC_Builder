@@ -3,19 +3,18 @@ using PCManagement.Application.Common;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.HeThong;
-using PCManagement.Domain.Entities.Import;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Domain.Enums;
 
 namespace PCManagement.Infrastructure.Persistence.Seed;
 
 /// <summary>
-/// Nạp dữ liệu nền (nhóm, hãng, socket, cài đặt, tài khoản admin, hồ sơ nhu cầu, ChipsetDoiCPU)
-/// và linh kiện mẫu kèm lịch sử giá. Chạy lặp lại không bị trùng.
+/// Nạp những thứ phần mềm bắt buộc phải có vào CSDL mới: nhóm, hãng, socket, bảng chipset, hồ sơ nhu cầu, cài đặt
+/// và tài khoản admin. Không nạp linh kiện hay giá nào, phần đó cửa hàng tự nhập. Chạy lặp lại không bị trùng.
 /// </summary>
 public static class DataSeeder
 {
-    /// <summary>Tài khoản thử nghiệm cho môi trường phát triển. Đổi mật khẩu trước khi giao cửa hàng.</summary>
+    /// <summary>Tài khoản để vào phần mềm lần đầu. Tổng quan nhắc đổi mật khẩu cho tới khi đổi xong.</summary>
     public const string AdminTenDangNhap = "admin";
     public const string AdminMatKhauMacDinh = "admin123";
 
@@ -58,7 +57,7 @@ public static class DataSeeder
         if (!await db.CaiDats.AnyAsync(ct))
         {
             db.CaiDats.AddRange(
-                new CaiDat { Khoa = KhoaCaiDat.TenCuaHang, GiaTri = "Cửa hàng linh kiện PC" },
+                new CaiDat { Khoa = KhoaCaiDat.TenCuaHang, GiaTri = "" },
                 new CaiDat { Khoa = KhoaCaiDat.DiaChi, GiaTri = "" },
                 new CaiDat { Khoa = KhoaCaiDat.SoDienThoai, GiaTri = "" },
                 new CaiDat { Khoa = KhoaCaiDat.Logo, GiaTri = "" },
@@ -104,56 +103,9 @@ public static class DataSeeder
                 new PhanMem { MaPM = "BLENDER", TenPM = "Blender", CanVGARoi = true, RAMToiThieuGB = 32, DiemCPUToiThieu = 3500, DiemVGAToiThieu = 4000, VRAMToiThieuGB = 8 });
         }
 
-        if (!await db.NhaPhanPhois.AnyAsync(ct))
-        {
-            db.NhaPhanPhois.AddRange(
-                new NhaPhanPhoi { MaNPP = "NPP001", TenNPP = "Nhà phân phối A (mẫu)" },
-                new NhaPhanPhoi { MaNPP = "NPP002", TenNPP = "Nhà phân phối B (mẫu)" });
-        }
+        if (!await db.ChipsetDoiCPUs.AnyAsync(ct)) db.ChipsetDoiCPUs.AddRange(BangChipset.Tao());
 
-        if (!await db.ChipsetDoiCPUs.AnyAsync(ct))
-        {
-            db.ChipsetDoiCPUs.AddRange(DuLieuMauLinhKien.TaoChipsetDoiCPU());
-        }
-
-        // Lưu danh mục nền trước để linh kiện tham chiếu được nhóm / hãng / socket / người dùng.
         await db.SaveChangesAsync(ct);
-
-        if (!await db.LinhKiens.AnyAsync(ct))
-        {
-            var linhKiens = DuLieuMauLinhKien.TaoDanhSach();
-            db.LinhKiens.AddRange(linhKiens);
-            db.LichSuGias.AddRange(TaoLichSuGiaMau(linhKiens));
-            await db.SaveChangesAsync(ct);
-        }
-    }
-
-    /// <summary>Vài lần đổi giá trong quá khứ để màn hình chi tiết và Dashboard có dữ liệu demo.</summary>
-    private static IEnumerable<LichSuGia> TaoLichSuGiaMau(IReadOnlyList<LinhKien> linhKiens)
-    {
-        (string MaLK, decimal GiaCu1, decimal GiaCu2, int NgayTruoc1, int NgayTruoc2)[] mau =
-        [
-            ("CPU002", 3_290_000, 3_090_000, 45, 12),
-            ("VGA004", 8_690_000, 8_290_000, 30, 3),
-            ("RAM006", 2_490_000, 2_990_000, 20, 5),
-        ];
-
-        foreach (var (maLK, giaCu1, giaCu2, ngay1, ngay2) in mau)
-        {
-            var lk = linhKiens.FirstOrDefault(l => l.MaLK == maLK);
-            if (lk is null) continue;
-
-            yield return new LichSuGia
-            {
-                MaLK = maLK, LoaiGia = LoaiGia.Ban, GiaCu = giaCu1, GiaMoi = giaCu2, Nguon = NguonThayDoiGia.Tay,
-                MaND = "ND001", NgayThayDoi = DateTime.Now.AddDays(-ngay1),
-            };
-            yield return new LichSuGia
-            {
-                MaLK = maLK, LoaiGia = LoaiGia.Ban, GiaCu = giaCu2, GiaMoi = lk.GiaBan, Nguon = NguonThayDoiGia.Tay,
-                MaND = "ND001", NgayThayDoi = DateTime.Now.AddDays(-ngay2),
-            };
-        }
     }
 
     public static string BamMatKhau(string matKhau, string salt) => MatKhau.Bam(matKhau, salt);

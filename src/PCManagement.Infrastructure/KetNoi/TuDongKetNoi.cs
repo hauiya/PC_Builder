@@ -114,11 +114,11 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
         }
         throw loi ?? new BusinessException(
             "Máy này chưa có SQL Server. Hãy cài một bản bất kỳ, ví dụ LocalDB hoặc Express (miễn phí, của Microsoft), rồi mở lại phần mềm. "
-            + "Nếu dữ liệu nằm ở máy khác, chọn \"Máy này là máy nhân viên\".");
+            + "Nếu dữ liệu nằm ở máy khác, chọn \"Máy nhân viên\".");
     }
 
     /// <summary>
-    /// Tên điền sẵn khi chọn "Máy này là máy quản lý": server đã chọn lần trước, chưa chọn thì server đang chứa dữ liệu,
+    /// Tên điền sẵn khi chọn "Máy chủ, cho máy nhân viên cùng Wi-Fi nối vào": server đã chọn lần trước, chưa chọn thì server đang chứa dữ liệu,
     /// rồi tới bản đầu tiên tìm thấy. Rỗng khi máy này không có bản nào cho máy khác nối vào (LocalDB không tính).
     /// </summary>
     public string TenServerGoiY()

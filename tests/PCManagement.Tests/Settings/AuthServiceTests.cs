@@ -182,13 +182,39 @@ public class AuthServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => auth.DatTrangThaiAsync("ND999", false));
     }
 
+    /// <summary>Cửa hàng mới chỉ có admin: thêm được nhân viên ngay, không phải tạo Chủ cửa hàng trước.</summary>
     [Fact]
-    public async Task QuanLy_XemDuocDanhSach_NhungKhongThemSuaKhoa()
+    public async Task Admin_ThemDuocNhanVien_KhiChuaCoChuCuaHang()
+    {
+        var (auth, _, db) = await TaoAsync();
+        await auth.DangNhapAsync("admin", "admin123");
+
+        var ma = await auth.ThemNguoiDungAsync("nv01", "Trần Bình", "nv123456", VaiTro.NhanVien);
+
+        var (_, phien) = await MayKhacAsync(db, "nv01", "nv123456");
+        Assert.Equal((ma, VaiTro.NhanVien), (phien.MaND, phien.VaiTro));
+    }
+
+    /// <summary>Nếu không chặn thì Quản lý tự tạo thêm Quản lý, việc này phải do Chủ cửa hàng quyết định.</summary>
+    [Theory]
+    [InlineData(VaiTro.QuanLy)]
+    [InlineData(VaiTro.ChuCuaHang)]
+    public async Task Admin_KhongThemDuocQuyenBangHoacCaoHonMinh(VaiTro vaiTro)
+    {
+        var (auth, _, _) = await TaoAsync();
+        await auth.DangNhapAsync("admin", "admin123");
+
+        await Assert.ThrowsAnyAsync<BusinessException>(() => auth.ThemNguoiDungAsync("ql02", "Quản lý 2", "ql123456", vaiTro));
+
+        Assert.Single(await auth.LayDanhSachAsync());
+    }
+
+    [Fact]
+    public async Task QuanLy_XemDuocDanhSach_NhungKhongSuaKhoa()
     {
         var (_, _, db, maChu, maNV) = await TaoCuaHangAsync();
         var (ql, _) = await MayKhacAsync(db, "admin", "admin123");
         Assert.Equal([maNV], (await ql.LayDanhSachAsync()).Where(n => n.DuocCapMatKhau).Select(n => n.MaND));
-        await Assert.ThrowsAsync<BusinessException>(() => ql.ThemNguoiDungAsync("moi", "Mới", "moi12345", VaiTro.NhanVien));
         await Assert.ThrowsAsync<BusinessException>(() => ql.SuaNguoiDungAsync(maNV, "Đổi tên", VaiTro.NhanVien));
         await Assert.ThrowsAsync<BusinessException>(() => ql.DatTrangThaiAsync(maNV, false));
         await Assert.ThrowsAsync<BusinessException>(() => ql.DatLaiMatKhauAsync(maChu, "cuopquyen1"));
@@ -201,6 +227,7 @@ public class AuthServiceTests
         var (_, _, db, _, _) = await TaoCuaHangAsync();
         var (nv, _) = await MayKhacAsync(db, "nv01", "nv123456");
         await Assert.ThrowsAsync<BusinessException>(() => nv.LayDanhSachAsync());
+        await Assert.ThrowsAsync<BusinessException>(() => nv.ThemNguoiDungAsync("nv02", "Bạn", "nv123456", VaiTro.NhanVien));
         await Assert.ThrowsAsync<BusinessException>(() => nv.DatLaiMatKhauAsync("ND001", "cuopquyen1"));
         await Assert.ThrowsAsync<BusinessException>(() => nv.TaoChuCuaHangAsync("chu9", "X", "chu12345"));
     }

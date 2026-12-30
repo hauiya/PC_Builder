@@ -8,7 +8,7 @@ using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Shell;
 
-/// <summary>Màn "Kết nối dữ liệu": chọn máy này là máy quản lý, máy nhân viên, hay dùng một mình.</summary>
+/// <summary>Màn "Kết nối dữ liệu": chọn máy này là máy chủ dùng một mình, máy chủ cho máy khác nối vào, hay máy nhân viên.</summary>
 public partial class KetNoiViewModel : BaseViewModel
 {
     /// <summary>Địa chỉ cố định của máy khi bật Mobile hotspot trên Windows.</summary>
@@ -68,8 +68,8 @@ public partial class KetNoiViewModel : BaseViewModel
         if (!int.TryParse(Cong, NumberStyles.None, CultureInfo.InvariantCulture, out var cong))
             throw new ValidationException("Cổng phải là số (mặc định 1433).");
         var cu = _kho.Doc();
-        // Chỉ nhớ tên server khi chọn máy quản lý; ở kiểu khác ô đó mới là gợi ý, người dùng chưa chọn
-        return cu with { Kieu = Kieu, TenServer = LaMayQuanLy ? TenServer : cu.TenServer, DiaChi = DiaChi, Cong = cong, TaiKhoan = TaiKhoan, MatKhau = matKhau ?? "" };
+        // Chỉ nhớ tên server khi chọn máy chủ cho máy khác nối vào; ở kiểu khác ô đó mới là gợi ý, người dùng chưa chọn
+        return cu with { Kieu = Kieu, DaChon = true, TenServer = LaMayQuanLy ? TenServer : cu.TenServer, DiaChi = DiaChi, Cong = cong, TaiKhoan = TaiKhoan, MatKhau = matKhau ?? "" };
     }
 
     private async Task<CauHinhKetNoi> ThuAsync(string? matKhau)

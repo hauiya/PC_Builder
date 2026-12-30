@@ -58,6 +58,18 @@
         <Setter Property="MinHeight" Value="28"/>
     </Style>
 
+    <!-- Nút to có biểu tượng, tên và một dòng giải thích (lối tắt ở Tổng quan, chọn vai trò máy) -->
+    <Style x:Key="NutLoiTat" TargetType="Button" BasedOn="{StaticResource NutPhu}">
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style x:Key="IconLoiTat" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+        <Setter Property="Foreground" Value="{StaticResource BrushChinh}"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="Margin" Value="0,0,14,0"/>
+    </Style>
+
     <!-- Nút chỉ có icon (sửa, nhân bản, ẩn…) -->
     <Style x:Key="NutIcon" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource BrushChuPhu}"/>

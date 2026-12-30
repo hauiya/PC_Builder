@@ -14,11 +14,11 @@
         <StackPanel>
             <TextBlock Text="Dữ liệu của cửa hàng nằm ở đâu?" Style="{StaticResource TieuDeCon}" Margin="0,0,0,12"/>
 
-            <RadioButton Content="Chỉ dùng trên máy này" GroupName="kieu" IsChecked="{Binding LaMotMay}" Margin="0,0,0,8"/>
-            <RadioButton Content="Máy này là máy quản lý, máy khác cùng Wi-Fi nối vào" GroupName="kieu" IsChecked="{Binding LaMayQuanLy}" Margin="0,0,0,8"/>
-            <RadioButton Content="Máy này là máy nhân viên, nối tới máy quản lý" GroupName="kieu" IsChecked="{Binding LaMayNhanVien}" Margin="0,0,0,8"/>
+            <RadioButton Content="Máy chủ, chỉ dùng trên máy này" GroupName="kieu" IsChecked="{Binding LaMotMay}" Margin="0,0,0,8"/>
+            <RadioButton Content="Máy chủ, cho máy nhân viên cùng Wi-Fi nối vào" GroupName="kieu" IsChecked="{Binding LaMayQuanLy}" Margin="0,0,0,8"/>
+            <RadioButton Content="Máy nhân viên, dùng dữ liệu của máy chủ" GroupName="kieu" IsChecked="{Binding LaMayNhanVien}" Margin="0,0,0,8"/>
 
-            <!-- Máy quản lý -->
+            <!-- Máy chủ cho máy khác nối vào -->
             <StackPanel Visibility="{Binding LaMayQuanLy, Converter={StaticResource BoolToVisibility}}">
                 <TextBlock Text="Tên SQL Server trên máy này" Style="{StaticResource NhanO}"/>
                 <TextBox Text="{Binding TenServer, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tên SQL Server"/>
@@ -35,15 +35,15 @@
                         <ColumnDefinition Width="110"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Địa chỉ máy quản lý (ví dụ 192.168.1.10)" Style="{StaticResource NhanO}"/>
-                        <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Địa chỉ máy quản lý"/>
+                        <TextBlock Text="Địa chỉ máy chủ (ví dụ 192.168.1.10)" Style="{StaticResource NhanO}"/>
+                        <TextBox Text="{Binding DiaChi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Địa chỉ máy chủ"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Cổng" Style="{StaticResource NhanO}"/>
                         <TextBox Text="{Binding Cong, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cổng"/>
                     </StackPanel>
                 </Grid>
-                <TextBlock Text="Tài khoản SQL (do máy quản lý tạo)" Style="{StaticResource NhanO}"/>
+                <TextBlock Text="Tài khoản SQL (tạo ở máy chủ)" Style="{StaticResource NhanO}"/>
                 <TextBox Text="{Binding TaiKhoan, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tài khoản SQL"/>
                 <TextBlock Text="Mật khẩu SQL" Style="{StaticResource NhanO}"/>
                 <PasswordBox x:Name="oMatKhau" AutomationProperties.Name="Mật khẩu SQL"/>

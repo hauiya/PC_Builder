@@ -1,6 +1,6 @@
 /*
-  Tạo tài khoản SQL để máy nhân viên nối vào CSDL trên máy quản lý.
-  Chạy trong SSMS TRÊN MÁY QUẢN LÝ, sau khi đã mở phần mềm một lần để có database PCComponentDB.
+  Tạo tài khoản SQL để máy nhân viên nối vào CSDL trên máy chủ.
+  Chạy trong SSMS TRÊN MÁY CHỦ, sau khi đã mở phần mềm một lần để có database PCComponentDB.
 
   1. Đổi DOI_MAT_KHAU_NAY thành mật khẩu riêng (từ 8 ký tự, có chữ hoa, chữ thường và số).
      Đừng lưu mật khẩu thật vào file này rồi đưa lên GitHub.

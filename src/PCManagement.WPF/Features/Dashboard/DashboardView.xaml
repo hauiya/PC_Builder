@@ -8,18 +8,6 @@
              xmlns:c="clr-namespace:PCManagement.WPF.Controls"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
              d:DesignWidth="1200" d:DesignHeight="760">
-    <UserControl.Resources>
-        <Style x:Key="NutLoiTat" TargetType="Button" BasedOn="{StaticResource NutPhu}">
-            <Setter Property="Padding" Value="16,12"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-        </Style>
-        <Style x:Key="IconLoiTat" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
-            <Setter Property="Foreground" Value="{StaticResource BrushChinh}"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="Margin" Value="0,0,14,0"/>
-        </Style>
-    </UserControl.Resources>
     <ScrollViewer Style="{StaticResource CuonTrang}">
         <StackPanel>
             <DockPanel Margin="0,0,0,16">

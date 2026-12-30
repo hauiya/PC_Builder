@@ -34,6 +34,7 @@ public class DashboardService(
         var chotThangNay = await baoGiaRepo.FindAsync(b => b.TrangThai == TrangThaiBaoGia.DaChot && b.NgayBaoGia >= dauThang, ct).ConfigureAwait(false);
         var ganDay = await baoGiaChiTietRepo.TimKiemAsync(null, null, null, 5, ct).ConfigureAwait(false);
         var saoLuu = (await caiDatRepo.GetByIdAsync([KhoaCaiDat.LanSaoLuuCuoi], ct).ConfigureAwait(false))?.GiaTri;
+        var tenCuaHang = (await caiDatRepo.GetByIdAsync([KhoaCaiDat.TenCuaHang], ct).ConfigureAwait(false))?.GiaTri;
 
         return new DashboardDto
         {
@@ -49,6 +50,7 @@ public class DashboardService(
             SoHoSoNhuCau = await hoSoRepo.CountAsync(h => h.DangDung, ct).ConfigureAwait(false),
             SoLanDoiGia7Ngay = await lichSuGiaRepo.CountAsync(l => l.NgayThayDoi >= bayNgayTruoc, ct).ConfigureAwait(false),
             LanSaoLuuCuoi = DateTime.TryParse(saoLuu, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t) ? t : null,
+            ChuaCoTenCuaHang = string.IsNullOrWhiteSpace(tenCuaHang),
             BaoGiaGanDay = ganDay.Select(b => new BaoGiaGanDayDto(
                 b.MaBG, b.SoBaoGia.Trim(), b.KhachHang?.HoTen ?? "", b.TongTien, TrangThaiBaoGiaText.Ten(b.TrangThai), b.NgayBaoGia)).ToList(),
         };

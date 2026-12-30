@@ -31,6 +31,15 @@ public interface IBackupService
     string ThuMucTuDong { get; }
 }
 
+/// <summary>Linh kiện mẫu mà các bản 2.x tự nạp vào CSDL. Từ V3, CSDL mới không còn dữ liệu này.</summary>
+public interface IDuLieuMauService
+{
+    /// <summary>Số linh kiện mẫu còn nguyên như lúc nạp: chưa sửa và chưa có trong báo giá nào.</summary>
+    Task<int> DemAsync(CancellationToken ct = default);
+    /// <summary>Tự sao lưu, rồi xóa linh kiện mẫu còn nguyên và nhà phân phối mẫu chưa dùng. Thứ cửa hàng đã dùng thì giữ lại.</summary>
+    Task<KetQuaXoaMau> XoaAsync(CancellationToken ct = default);
+}
+
 public interface IAuthService
 {
     /// <summary>Đúng thì đặt phiên đăng nhập và trả về true. Sai tên / mật khẩu / tài khoản bị khóa → false.</summary>
@@ -46,6 +55,8 @@ public interface IAuthService
 
     // Quản lý và Chủ cửa hàng
     Task<IReadOnlyList<NguoiDungDto>> LayDanhSachAsync(CancellationToken ct = default);
+    /// <summary>Quản lý chỉ thêm được Nhân viên; Chủ cửa hàng thêm được cả Quản lý.</summary>
+    Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, VaiTro vaiTro, CancellationToken ct = default);
     /// <summary>Quản lý chỉ cấp lại được cho Nhân viên; Chủ cửa hàng cấp lại được cho mọi người.</summary>
     Task DatLaiMatKhauAsync(string maND, string matKhauMoi, CancellationToken ct = default);
     Task<bool> CoChuCuaHangAsync(CancellationToken ct = default);
@@ -55,7 +66,6 @@ public interface IAuthService
     Task YeuCauDuocKhoiPhucAsync(CancellationToken ct = default);
 
     // Chỉ Chủ cửa hàng
-    Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, VaiTro vaiTro, CancellationToken ct = default);
     Task SuaNguoiDungAsync(string maND, string hoTen, VaiTro vaiTro, CancellationToken ct = default);
     /// <summary>Khóa thì người đang dùng tài khoản đó bị đăng xuất, xem <see cref="KiemTraPhienAsync"/>.</summary>
     Task DatTrangThaiAsync(string maND, bool dangHoatDong, CancellationToken ct = default);

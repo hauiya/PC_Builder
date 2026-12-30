@@ -30,7 +30,7 @@
             <Border Style="{StaticResource The}" Margin="0,0,0,12" Visibility="{Binding CanTaoChuCuaHang, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
                     <TextBlock Text="Tạo tài khoản Chủ cửa hàng" Style="{StaticResource TieuDeMuc}"/>
-                    <TextBlock Text="Cửa hàng chưa có Chủ cửa hàng. Đây là quyền cao nhất, chỉ dành cho một người, và là người duy nhất được thêm, sửa hoặc khóa tài khoản."
+                    <TextBlock Text="Cửa hàng chưa có Chủ cửa hàng. Đây là quyền cao nhất, chỉ dành cho một người, và là người duy nhất được thêm Quản lý, sửa hoặc khóa tài khoản."
                                Style="{StaticResource ChuPhu}"/>
                     <UniformGrid Columns="3" Margin="0,4,-16,0">
                         <StackPanel Margin="0,0,16,0">
@@ -76,7 +76,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Danh sách tài khoản (Quản lý xem và cấp mật khẩu, Chủ cửa hàng làm được tất cả) -->
+            <!-- Danh sách tài khoản (Quản lý xem, thêm nhân viên và cấp mật khẩu cho họ; Chủ cửa hàng làm được tất cả) -->
             <Border Style="{StaticResource The}" Visibility="{Binding LaQuanLy, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
                     <TextBlock Text="Tài khoản" Style="{StaticResource TieuDeMuc}"/>
@@ -143,8 +143,8 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Thêm / sửa (Chủ cửa hàng) -->
-                    <StackPanel Visibility="{Binding LaChuCuaHang, Converter={StaticResource BoolToVisibility}}">
+                    <!-- Thêm (Quản lý, Chủ cửa hàng) / sửa (Chủ cửa hàng) -->
+                    <StackPanel>
                         <TextBlock Text="{Binding TieuDeForm}" FontWeight="SemiBold" Margin="0,18,0,0"/>
                         <UniformGrid Columns="4" Margin="0,0,-16,0">
                             <StackPanel Margin="0,0,16,0">

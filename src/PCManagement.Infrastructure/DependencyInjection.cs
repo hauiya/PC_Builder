@@ -11,6 +11,7 @@ using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.Export;
 using PCManagement.Infrastructure.Import;
 using PCManagement.Infrastructure.Persistence;
+using PCManagement.Infrastructure.Persistence.Seed;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Infrastructure.Repositories.Import;
@@ -56,6 +57,7 @@ public static class DependencyInjection
         services.AddSingleton<IBaoCaoDoanhSoExporter, BaoCaoDoanhSoExporter>();
         services.AddTransient<IBackupService>(sp => new SaoLuuService(
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>()));
+        services.AddTransient<IDuLieuMauService, DuLieuMauService>();
         return services;
     }
 }

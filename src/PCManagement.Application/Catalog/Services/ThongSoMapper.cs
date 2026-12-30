@@ -16,12 +16,14 @@ public static class ThongSoMapper
     private static readonly string[] LoaiRam = [nameof(LoaiRAM.DDR4), nameof(LoaiRAM.DDR5)];
     private static readonly string[] FormFactors = Enum.GetNames<FormFactor>();
 
-    public static IReadOnlyList<TruongThongSo> DinhNghia(string maNhom, IReadOnlyList<string> sockets) => maNhom switch
+    /// <param name="chipsets">Bảng chipset ↔ đời CPU, lấy làm gợi ý vì quy tắc R2 so đúng chữ với bảng này.</param>
+    public static IReadOnlyList<TruongThongSo> DinhNghia(string maNhom, IReadOnlyList<string> sockets,
+        IReadOnlyList<ChipsetDoiCPU>? chipsets = null) => maNhom switch
     {
         MaNhomLinhKien.CPU =>
         [
             new("MaSocket", "Socket", KieuTruong.LuaChon, sockets),
-            new("DoiCPU", "Đời CPU", KieuTruong.Chu),
+            new("DoiCPU", "Đời CPU", KieuTruong.GoiY, GoiY(chipsets, c => c.DoiCPU)),
             new("SoNhan", "Số nhân", KieuTruong.So),
             new("SoLuongXuLy", "Số luồng", KieuTruong.So),
             new("TDP", "TDP", KieuTruong.So, DonVi: "W"),
@@ -33,7 +35,7 @@ public static class ThongSoMapper
         MaNhomLinhKien.Mainboard =>
         [
             new("MaSocket", "Socket", KieuTruong.LuaChon, sockets),
-            new("Chipset", "Chipset", KieuTruong.Chu),
+            new("Chipset", "Chipset", KieuTruong.GoiY, GoiY(chipsets, c => c.Chipset)),
             new("FormFactor", "Kích thước", KieuTruong.LuaChon, FormFactors),
             new("LoaiRAM", "Loại RAM", KieuTruong.LuaChon, LoaiRam),
             new("SoKheRAM", "Số khe RAM", KieuTruong.So),
@@ -83,6 +85,9 @@ public static class ThongSoMapper
         ],
         _ => [],
     };
+
+    private static List<string> GoiY(IReadOnlyList<ChipsetDoiCPU>? chipsets, Func<ChipsetDoiCPU, string> cot)
+        => (chipsets ?? []).Select(cot).Distinct().Order().ToList();
 
     /// <summary>Tạo entity đúng lớp con theo MaNhom từ dữ liệu form. Ném ValidationException nếu thông số sai.</summary>
     public static LinhKien TaoEntity(LinhKienChiTietDto dto)

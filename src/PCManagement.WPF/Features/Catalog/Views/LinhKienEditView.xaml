@@ -16,6 +16,14 @@
                 <TextBox Text="{Binding GiaTri, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
         </DataTemplate>
+        <DataTemplate x:Key="OGoiY" DataType="{x:Type vm:TruongThongSoViewModel}">
+            <StackPanel>
+                <TextBlock Text="{Binding NhanDayDu}" Style="{StaticResource NhanO}"/>
+                <ComboBox ItemsSource="{Binding Truong.LuaChon}" Text="{Binding GiaTri, UpdateSourceTrigger=PropertyChanged}" IsEditable="True"
+                          AutomationProperties.Name="{Binding NhanDayDu}"
+                          ToolTip="Nên chọn trong danh sách. Phần mềm so đúng chữ này để biết mainboard chạy được CPU nào."/>
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate x:Key="OLuaChon" DataType="{x:Type vm:TruongThongSoViewModel}">
             <StackPanel>
                 <TextBlock Text="{Binding NhanDayDu}" Style="{StaticResource NhanO}"/>
@@ -41,7 +49,7 @@
             </StackPanel>
         </DataTemplate>
         <v:TruongThongSoTemplateSelector x:Key="ChonOThongSo"
-            So="{StaticResource OChu}" Chu="{StaticResource OChu}" LuaChon="{StaticResource OLuaChon}"
+            So="{StaticResource OChu}" Chu="{StaticResource OChu}" GoiY="{StaticResource OGoiY}" LuaChon="{StaticResource OLuaChon}"
             CoKhong="{StaticResource OCoKhong}" NhieuLuaChon="{StaticResource ONhieuLuaChon}"/>
     </UserControl.Resources>
 
@@ -89,8 +97,9 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Hãng *" Style="{StaticResource NhanO}"/>
-                                    <ComboBox ItemsSource="{Binding Hangs}" SelectedItem="{Binding HangDangChon}"
-                                              DisplayMemberPath="TenHang" IsEditable="False"/>
+                                    <ComboBox ItemsSource="{Binding Hangs}" Text="{Binding TenHang, UpdateSourceTrigger=PropertyChanged}"
+                                              DisplayMemberPath="TenHang" IsEditable="True" AutomationProperties.Name="Hãng"
+                                              ToolTip="Chọn trong danh sách, hoặc gõ tên hãng mới"/>
                                     <TextBlock Text="PartNumber (mã của hãng)" Style="{StaticResource NhanO}"/>
                                     <TextBox Text="{Binding PartNumber, UpdateSourceTrigger=PropertyChanged}"/>
                                     <TextBlock Text="Giá nhập (₫) *" Style="{StaticResource NhanO}"/>

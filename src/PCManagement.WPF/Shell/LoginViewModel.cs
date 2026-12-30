@@ -15,6 +15,9 @@ public partial class LoginViewModel(IAuthService auth, KetNoiDuLieu ketNoi) : Ba
 
     public bool CoKetNoi => ketNoi.CoHoTro;
     public string MoTaKetNoi => ketNoi.MoTa;
+    public string GoiYTaiKhoan => ketNoi.LaMayNhanVien
+        ? "Dùng tài khoản được cấp cho bạn. Chưa có thì nhờ người dùng máy chủ thêm ở màn Tài khoản."
+        : "Lần đầu dùng: tài khoản admin, mật khẩu admin123. Hãy đổi mật khẩu ngay sau khi đăng nhập.";
 
     [RelayCommand]
     private void MoKetNoi() => ketNoi.MoManHinh();

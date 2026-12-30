@@ -56,7 +56,7 @@ public partial class GhepThuCongViewModel(
 
     public async Task OnNavigatedToAsync(object? thamSo)
     {
-        if (!_daNap) await NapAsync();
+        await NapAsync();
         // Mở từ màn Tư vấn: đổ sẵn cấu hình của cột được chọn
         if (thamSo is CauHinh ch && _daNap) NapCauHinh(ch);
     }
@@ -81,14 +81,20 @@ public partial class GhepThuCongViewModel(
         KiemTraLai();
     }
 
+    /// <summary>
+    /// Nạp lại mỗi lần mở màn, vì linh kiện có thể vừa được thêm, sửa giá hay hết hàng. Cấu hình đang ghép dở được giữ nguyên.
+    /// </summary>
     private async Task NapAsync()
     {
         await ChayAsync(async () =>
         {
+            var dangGhep = _cauHinh;
+            var maHoSo = HoSoDangChon?.MaHoSo;
+            _daNap = false;   // chưa kiểm tra lại khi các danh sách còn nạp dở
             HoSos.Clear();
             HoSos.Add(new HoSoNhuCau { MaHoSo = "", TenHoSo = "(không chọn)" });
             foreach (var h in await hoSoService.LayTatCaAsync()) HoSos.Add(h);
-            HoSoDangChon = HoSos[0];   // _daNap còn false nên chưa kiểm tra lại
+            HoSoDangChon = HoSos.FirstOrDefault(h => h.MaHoSo == maHoSo) ?? HoSos[0];
 
             ONhoms.Clear();
             foreach (var (ma, ten, batBuoc, choNhieu) in CacNhom)
@@ -96,9 +102,9 @@ public partial class GhepThuCongViewModel(
                 var ungVien = await linhKienService.LayUngVienAsync(ma, decimal.MaxValue);
                 ONhoms.Add(new ONhomViewModel(ma, ten, batBuoc, choNhieu, ungVien, KiemTraLai));
             }
-            _boiCanh = await boiCanhProvider.LayAsync();
+            _boiCanh = await boiCanhProvider.LayAsync(string.IsNullOrEmpty(HoSoDangChon.MaHoSo) ? null : HoSoDangChon.MaHoSo);
             _daNap = true;
-            KiemTraLai();
+            NapCauHinh(dangGhep);
         });
     }
 

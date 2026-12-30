@@ -27,6 +27,8 @@ public class DashboardDto
     /// <summary>Báo giá đã gửi khách, còn ≤ 2 ngày hiệu lực.</summary>
     public int SoBaoGiaSapHetHan { get; init; }
     public DateTime? LanSaoLuuCuoi { get; init; }
+    /// <summary>CSDL mới chưa có tên cửa hàng để in trên báo giá.</summary>
+    public bool ChuaCoTenCuaHang { get; init; }
     public IReadOnlyList<string> LinhKienHetHang { get; init; } = [];
     public IReadOnlyList<BaoGiaGanDayDto> BaoGiaGanDay { get; init; } = [];
 }
@@ -44,6 +46,10 @@ public record NguoiDungDto(string MaND, string TenDangNhap, string HoTen, VaiTro
 /// <param name="LyDoDangXuat">Khác null thì phải đăng xuất ngay: tài khoản bị khóa, bị xóa hoặc bị đổi quyền.</param>
 /// <param name="SoYeuCauMatKhau">Số người đang chờ người này cấp lại mật khẩu.</param>
 public record TinhTrangPhien(string? LyDoDangXuat, int SoYeuCauMatKhau);
+
+/// <param name="GiuLai">Linh kiện mẫu cửa hàng đã sửa hoặc đã đưa vào báo giá nên không xóa.</param>
+/// <param name="FileSaoLuu">Bản sao lưu làm ngay trước khi xóa.</param>
+public record KetQuaXoaMau(int DaXoa, int GiuLai, string FileSaoLuu);
 
 /// <summary>Kết quả sao lưu.</summary>
 public record KetQuaSaoLuu(string DuongDan, long KichThuocByte, int SoBanGhi, int SoAnh);

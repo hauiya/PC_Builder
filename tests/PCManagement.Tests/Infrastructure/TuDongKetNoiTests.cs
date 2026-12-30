@@ -88,7 +88,7 @@ public class TuDongKetNoiTests : IDisposable
 
     private static string Server(string chuoi) => new SqlConnectionStringBuilder(chuoi).DataSource;
 
-    /// <summary>Tên điền sẵn ở màn kết nối khi chọn "Máy này là máy quản lý".</summary>
+    /// <summary>Tên điền sẵn ở màn kết nối khi chọn "Máy chủ, cho máy nhân viên cùng Wi-Fi nối vào".</summary>
     private string GoiY(string chuoi = LocalDb) => new TuDongKetNoi(CauHinh(chuoi, _kho.Doc().Kieu), _kho, _may).TenServerGoiY();
 
     [Fact]
@@ -257,7 +257,7 @@ public class TuDongKetNoiTests : IDisposable
     [Theory]
     [InlineData(KieuKetNoi.MayQuanLy, @".\SQLEXPRESS")]
     [InlineData(KieuKetNoi.MayQuanLy, "localhost,1434")]
-    [InlineData(KieuKetNoi.MotMay, @".\SQL2019")]   // từng là máy quản lý, giờ dùng một mình
+    [InlineData(KieuKetNoi.MotMay, @".\SQL2019")]   // từng là máy chủ, giờ dùng một mình
     public void GoiYMayQuanLy_DaChonTruocDo_GiuNguyen(KieuKetNoi kieu, string daChon)
     {
         _kho.Ghi(new CauHinhKetNoi { Kieu = kieu, TenServer = daChon });

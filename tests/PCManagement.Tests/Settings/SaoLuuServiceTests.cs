@@ -9,7 +9,7 @@ using PCManagement.Domain.Entities.HeThong;
 using PCManagement.Domain.Entities.Quotation;
 using PCManagement.Domain.Enums;
 using PCManagement.Infrastructure.Backup;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCAdvisor.Mau;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Settings;
@@ -35,7 +35,7 @@ public sealed class SaoLuuServiceTests : IDisposable
         var f = new InMemoryDbFactory();
         await using (var db = f.CreateDbContext())
         {
-            await DataSeeder.SeedAsync(db);
+            await DuLieuMau.NapAsync(db);
             db.KhachHangs.Add(new KhachHang { MaKH = "KH0001", HoTen = "Nguyễn Văn An", SoDienThoai = "0901234567" });
             db.BaoGias.Add(new BaoGia
             {

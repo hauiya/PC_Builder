@@ -129,8 +129,10 @@ public partial class AuthService(IRepository<NguoiDung> repo, IPhienDangNhap phi
 
     public async Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, VaiTro vaiTro, CancellationToken ct = default)
     {
-        await YeuCauChuCuaHangAsync(ct).ConfigureAwait(false);
+        var toi = await YeuCauQuanLyAsync(ct).ConfigureAwait(false);
         KhongTraoQuyenChu(vaiTro);
+        if (toi.VaiTro != VaiTro.ChuCuaHang && vaiTro != VaiTro.NhanVien)
+            throw new BusinessException("Quản lý chỉ thêm được tài khoản Nhân viên. Tài khoản Quản lý phải do Chủ cửa hàng thêm.");
         return await TaoTaiKhoanAsync(tenDangNhap, hoTen, matKhau, vaiTro, ct).ConfigureAwait(false);
     }
 
@@ -172,7 +174,7 @@ public partial class AuthService(IRepository<NguoiDung> repo, IPhienDangNhap phi
         => await ToiNeuCoQuyenAsync(v => v.TuQuanLyTroLen(), ct).ConfigureAwait(false) ?? throw new BusinessException("Chỉ Quản lý và Chủ cửa hàng dùng được phần này.");
 
     private async Task<NguoiDung> YeuCauChuCuaHangAsync(CancellationToken ct)
-        => await ToiNeuCoQuyenAsync(v => v == VaiTro.ChuCuaHang, ct).ConfigureAwait(false) ?? throw new BusinessException("Chỉ Chủ cửa hàng được thêm, sửa hoặc khóa tài khoản.");
+        => await ToiNeuCoQuyenAsync(v => v == VaiTro.ChuCuaHang, ct).ConfigureAwait(false) ?? throw new BusinessException("Chỉ Chủ cửa hàng được sửa hoặc khóa tài khoản.");
 
     private async Task<NguoiDung?> ToiNeuCoQuyenAsync(Func<VaiTro, bool> duocPhep, CancellationToken ct)
     {

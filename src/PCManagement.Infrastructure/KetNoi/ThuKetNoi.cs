@@ -21,10 +21,10 @@ public static class ThuKetNoi
             {
                 await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(chuoi).Options);
                 await DatabaseInitializer.KiemTraPhienBanAsync(db, ct).ConfigureAwait(false);
-                return new(true, "Kết nối tới máy quản lý thành công.");
+                return new(true, "Kết nối tới máy chủ thành công.");
             }
 
-            // Máy quản lý: CSDL có thể chưa được tạo, nên thử với CSDL hệ thống master
+            // Máy chủ: CSDL có thể chưa được tạo, nên thử với CSDL hệ thống master
             var b = new SqlConnectionStringBuilder(chuoi) { InitialCatalog = "master" };
             await using var cn = new SqlConnection(b.ConnectionString);
             await cn.OpenAsync(ct).ConfigureAwait(false);

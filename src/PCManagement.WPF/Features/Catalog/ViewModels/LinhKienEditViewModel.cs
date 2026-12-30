@@ -36,7 +36,8 @@ public partial class LinhKienEditViewModel(
 
     [ObservableProperty] private string _maLK = "";
     [ObservableProperty] private NhomLinhKien? _nhomDangChon;
-    [ObservableProperty] private Hang? _hangDangChon;
+    /// <summary>Chọn trong danh sách hoặc gõ tên hãng mới, hãng mới được thêm khi lưu.</summary>
+    [ObservableProperty] private string _tenHang = "";
     [ObservableProperty] private string _tenLK = "";
     [ObservableProperty] private string? _partNumber;
     [ObservableProperty] private string _giaBan = "";
@@ -77,7 +78,7 @@ public partial class LinhKienEditViewModel(
                 _phienBan = lk.PhienBan;
                 Anh = lk.Anh;
                 AnhHienThi = lk.AnhHienThi;
-                HangDangChon = Hangs.FirstOrDefault(h => h.MaHang == lk.MaHang);
+                TenHang = lk.TenHang ?? lk.MaHang;
                 _thongSoHienTai = lk.ThongSo;
                 NhomDangChon = Nhoms.FirstOrDefault(n => n.MaNhom == lk.MaNhom);
             }
@@ -138,14 +139,13 @@ public partial class LinhKienEditViewModel(
     {
         // Kiểm tra theo thứ tự ô trên form để báo lỗi dễ hiểu; service sẽ kiểm tra lại đầy đủ.
         if (NhomDangChon is null) throw new ValidationException("Chưa chọn nhóm linh kiện.");
-        if (HangDangChon is null) throw new ValidationException("Chưa chọn hãng sản xuất.");
+        if (string.IsNullOrWhiteSpace(TenHang)) throw new ValidationException("Chưa nhập hãng sản xuất.");
         if (string.IsNullOrWhiteSpace(TenLK)) throw new ValidationException("Chưa nhập tên linh kiện.");
 
         var dto = new LinhKienChiTietDto
         {
             MaLK = MaLK,
             MaNhom = NhomDangChon.MaNhom,
-            MaHang = HangDangChon?.MaHang ?? "",
             TenLK = TenLK,
             PartNumber = PartNumber,
             GiaBan = NhapLieu.DocTien(GiaBan, "giá bán"),
@@ -158,6 +158,8 @@ public partial class LinhKienEditViewModel(
             Anh = Anh,
             ThongSo = Truongs.ToDictionary(t => t.Truong.Khoa, t => t.LayGiaTri()),
         };
+
+        dto.MaHang = (await danhMucService.LayHoacThemHangAsync(TenHang)).MaHang;
 
         string maLK;
         if (LaThemMoi)

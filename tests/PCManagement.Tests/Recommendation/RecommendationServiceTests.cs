@@ -14,7 +14,7 @@ using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.HeThong;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Domain.Enums;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCAdvisor.Mau;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Infrastructure.Repositories.Recommendation;
@@ -48,7 +48,7 @@ public class RecommendationServiceTests(ITestOutputHelper output)
     private static async Task<(RecommendationService Rec, HoSoNhuCauService HoSo)> TaoAsync()
     {
         var f = new InMemoryDbFactory();
-        await using (var db = f.CreateDbContext()) await DataSeeder.SeedAsync(db);
+        await using (var db = f.CreateDbContext()) await DuLieuMau.NapAsync(db);
         var linhKien = new LinhKienService(new LinhKienRepository(f), new Repository<NhomLinhKien>(f), new Repository<Hang>(f),
             new AnhGia(), new NguoiDungGia());
         var hoSo = new HoSoNhuCauService(new HoSoNhuCauRepository(f), new Repository<PhanMem>(f));

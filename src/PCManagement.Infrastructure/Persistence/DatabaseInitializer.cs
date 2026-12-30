@@ -23,15 +23,13 @@ public class DatabaseInitializer(IDbContextFactory<AppDbContext> factory, IImage
         await using var db = await factory.CreateDbContextAsync(ct);
         if (config[KhoCauHinhKetNoi.KhoaKieu] == nameof(KieuKetNoi.MayNhanVien))
         {
-            // Máy nhân viên chỉ dùng CSDL có sẵn trên máy quản lý, không tự tạo hay nâng cấp bảng.
+            // Máy nhân viên chỉ dùng CSDL có sẵn trên máy chủ, không tự tạo hay nâng cấp bảng.
             await KiemTraPhienBanAsync(db, ct);
-            await AnhMauSeeder.ChepFileAsync(db, anh.ThuMucAnh, ct);
             return;
         }
 
         await db.Database.MigrateAsync(ct);
         await DataSeeder.SeedAsync(db, ct);
-        await AnhMauSeeder.GanAnhAsync(db, anh.ThuMucAnh, ct);
         if (anh.LuuTrongCSDL) await DuaAnhLenCSDLAsync(db, anh.ThuMucAnh, ct);
     }
 
@@ -41,15 +39,15 @@ public class DatabaseInitializer(IDbContextFactory<AppDbContext> factory, IImage
         var daCo = (await db.Database.GetAppliedMigrationsAsync(ct)).ToHashSet();
         var canCo = db.Database.GetMigrations().ToHashSet();
         if (canCo.Except(daCo).Any())
-            throw new BusinessException("Cơ sở dữ liệu trên máy quản lý chưa được tạo hoặc đang ở phiên bản cũ. Hãy mở phần mềm bản mới trên máy quản lý một lần trước.");
+            throw new BusinessException("Cơ sở dữ liệu trên máy chủ chưa được tạo hoặc đang ở phiên bản cũ. Hãy mở phần mềm bản mới trên máy chủ một lần trước.");
         if (daCo.Except(canCo).Any())
-            throw new BusinessException("Phần mềm trên máy này cũ hơn máy quản lý. Hãy cài cùng phiên bản với máy quản lý.");
+            throw new BusinessException("Phần mềm trên máy này cũ hơn máy chủ. Hãy cài cùng phiên bản với máy chủ.");
     }
 
     /// <summary>Ảnh thêm từ trước khi có bảng AnhLuuTru chỉ nằm trên máy này → đưa lên CSDL cho máy khác thấy.</summary>
     internal static async Task DuaAnhLenCSDLAsync(AppDbContext db, string thuMucAnh, CancellationToken ct)
     {
-        var dangDung = await db.LinhKiens.Where(l => l.Anh != null && l.Anh != "" && !l.Anh.StartsWith(AnhMauSeeder.TienToFile))
+        var dangDung = await db.LinhKiens.Where(l => l.Anh != null && l.Anh != "")
             .Select(l => l.Anh!).Distinct().ToListAsync(ct);
         var logo = await db.CaiDats.Where(c => c.Khoa == KhoaCaiDat.Logo).Select(c => c.GiaTri).FirstOrDefaultAsync(ct);
         if (!string.IsNullOrWhiteSpace(logo)) dangDung.Add(logo);

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCAdvisor.Mau;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Infrastructure;
@@ -13,7 +13,7 @@ public class DuLieuMauTests
     {
         var factory = new InMemoryDbFactory();
         await using var db = factory.CreateDbContext();
-        await DataSeeder.SeedAsync(db);
+        await DuLieuMau.NapAsync(db);
         return factory;
     }
 

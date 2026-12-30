@@ -3,7 +3,7 @@ using PCManagement.Application.Catalog.Services;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCAdvisor.Mau;
 
 namespace PCManagement.Tests.Catalog;
 

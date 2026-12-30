@@ -190,7 +190,7 @@
                 </ContentControl.Style>
             </ContentControl>
 
-            <TextBlock Text="Không có linh kiện nào khớp bộ lọc."
+            <TextBlock Text="{Binding ThongBaoTrong}" TextAlignment="Center" MaxWidth="460"
                        HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource ChuPhu}">

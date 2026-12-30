@@ -9,11 +9,12 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using PCAdvisor.Mau;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Settings.Abstractions;
+using PCManagement.Application.Settings.Dtos;
 using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.Persistence;
-using PCManagement.Infrastructure.Persistence.Seed;
 
 namespace PCAdvisor.Demo;
 
@@ -51,6 +52,8 @@ public static class LuuTruXmlExtensions
         services.AddTransient<IBackupService>(sp => new SaoLuuService(
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>(),
             Path.Combine(thuMucDuLieu, "SaoLuuTuDong")));
+        services.RemoveAll<IDuLieuMauService>();
+        services.AddSingleton<IDuLieuMauService, GiuDuLieuMau>();
         return services;
     }
 }
@@ -60,7 +63,14 @@ internal sealed class DemoDbFactory(DbContextOptions<AppDbContext> options) : ID
     public AppDbContext CreateDbContext() => new(options);
 }
 
-/// <summary>Mở app: nạp file XML (nếu có) vào bộ nhớ, rồi seed dữ liệu nền còn thiếu.</summary>
+/// <summary>Bản chạy thử cần dữ liệu mẫu để xem thử nên không mời xóa.</summary>
+internal sealed class GiuDuLieuMau : IDuLieuMauService
+{
+    public Task<int> DemAsync(CancellationToken ct = default) => Task.FromResult(0);
+    public Task<KetQuaXoaMau> XoaAsync(CancellationToken ct = default) => throw new NotSupportedException();
+}
+
+/// <summary>Mở app: nạp file XML (nếu có) vào bộ nhớ, rồi nạp dữ liệu mẫu nếu chưa có.</summary>
 internal sealed class KhoiTaoTuFileXml(KhoFileXml kho, IDbContextFactory<AppDbContext> factory, IImageStorage anh) : IDatabaseInitializer
 {
     public async Task KhoiTaoAsync(CancellationToken ct = default)
@@ -68,7 +78,7 @@ internal sealed class KhoiTaoTuFileXml(KhoFileXml kho, IDbContextFactory<AppDbCo
         await using var db = await factory.CreateDbContextAsync(ct);
         await db.Database.EnsureCreatedAsync(ct);
         kho.Nap(db);
-        await DataSeeder.SeedAsync(db, ct);   // lần đầu: tạo 95 linh kiện mẫu + admin/admin123; các lần sau: không đổi gì
+        await DuLieuMau.NapAsync(db, ct);   // lần đầu: tạo 95 linh kiện mẫu + admin/admin123; các lần sau: không đổi gì
         await AnhMauSeeder.GanAnhAsync(db, anh.ThuMucAnh, ct);
         kho.Ghi();
     }

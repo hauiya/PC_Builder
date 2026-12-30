@@ -4,6 +4,7 @@ using PCManagement.Application.Compatibility.Abstractions;
 using PCManagement.Application.Compatibility.Models;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
+using PCAdvisor.Mau;
 using PCManagement.Infrastructure.Persistence.Seed;
 using PCManagement.Tests.TestData;
 
@@ -18,7 +19,7 @@ public class CauHinhThatTests
     private static ICompatibilityEngine TaoEngine()
         => new ServiceCollection().AddCompatibilityModule().BuildServiceProvider().GetRequiredService<ICompatibilityEngine>();
 
-    private static BoiCanhKiemTra BoiCanh() => new() { ChipsetDoiCPUs = DuLieuMauLinhKien.TaoChipsetDoiCPU() };
+    private static BoiCanhKiemTra BoiCanh() => new() { ChipsetDoiCPUs = BangChipset.Tao() };
 
     [Fact]
     public void DangKyDu9QuyTac()

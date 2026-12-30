@@ -4,20 +4,22 @@ using System.IO;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Threading;
+using PCManagement.Infrastructure.KetNoi;
 using PCManagement.WPF.Common;
 
 namespace PCManagement.WPF.Shell;
 
 /// <summary>
-/// Cửa sổ chờ lúc mở phần mềm: cho biết đang bật SQL Server hay đang tạo CSDL và đã chờ bao lâu,
-/// hỏi có cài LocalDB không khi máy chưa có SQL Server.
+/// Cửa sổ chờ lúc mở phần mềm: lần đầu thì hỏi máy này là máy chủ hay máy nhân viên, sau đó cho biết đang bật SQL Server
+/// hay đang tạo CSDL và đã chờ bao lâu, hỏi có cài LocalDB không khi máy chủ chưa có SQL Server. <see cref="MoDuLieu"/> gọi từ luồng nền.
 /// </summary>
-public partial class KhoiDongWindow : Window, IProgress<string>
+public partial class KhoiDongWindow : Window, ICuaSoCho
 {
     private readonly CancellationTokenSource _huy = new();
     private readonly Stopwatch _daCho = Stopwatch.StartNew();
     private readonly DispatcherTimer _dongHo = new() { Interval = TimeSpan.FromSeconds(1) };
     private TaskCompletionSource<bool>? _traLoi;
+    private TaskCompletionSource<bool?>? _vaiTro;
     private bool _duocDong;
 
     public KhoiDongWindow()
@@ -27,40 +29,52 @@ public partial class KhoiDongWindow : Window, IProgress<string>
         _dongHo.Start();
     }
 
-    /// <summary>Bị hủy khi người dùng bấm Thoát trong lúc chờ SQL Server.</summary>
     public CancellationToken Huy => _huy.Token;
 
     public void Report(string value) => Dispatcher.BeginInvoke(() => txtTrangThai.Text = value);
 
-    /// <summary>Hiện câu hỏi cài LocalDB và chờ trả lời. Gọi được từ luồng nền.</summary>
+    public Task<bool?> HoiLaMayChuAsync() => Dispatcher.InvokeAsync(() =>
+    {
+        _vaiTro = new TaskCompletionSource<bool?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Hien(khungVaiTro);
+        Activate();
+        return _vaiTro.Task;
+    }).Task.Unwrap();
+
     public Task<bool> HoiCaiLocalDbAsync(string lyDo) => Dispatcher.InvokeAsync(() =>
     {
         _traLoi = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         txtLyDo.Text = lyDo;
-        HienCauHoi(true);
+        Hien(khungHoi);
         Activate();
         return _traLoi.Task;
     }).Task.Unwrap();
 
+    private void ChonVaiTro(bool? laMayChu)
+    {
+        Hien(khungCho);
+        _daCho.Restart();
+        _vaiTro?.TrySetResult(laMayChu);
+    }
+
     private void TraLoi(bool dongY)
     {
-        HienCauHoi(false);
+        Hien(khungCho);
         _daCho.Restart();
         _traLoi?.TrySetResult(dongY);
     }
 
-    private void HienCauHoi(bool hien)
+    private void Hien(UIElement khung)
     {
-        khungHoi.Visibility = hien ? Visibility.Visible : Visibility.Collapsed;
-        khungCho.Visibility = hien ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var k in new UIElement[] { khungCho, khungVaiTro, khungHoi })
+            k.Visibility = k == khung ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Từ bước này không cho thoát giữa chừng, vì CSDL đang được tạo hoặc nâng cấp.</summary>
-    public void KhongChoThoat(string trangThai)
+    public void KhongChoThoat(string trangThai) => Dispatcher.Invoke(() =>
     {
-        Report(trangThai);
+        txtTrangThai.Text = trangThai;
         nutThoat.Visibility = Visibility.Hidden;
-    }
+    });
 
     public void Dong()
     {
@@ -74,11 +88,15 @@ public partial class KhoiDongWindow : Window, IProgress<string>
         base.OnClosing(e);
         if (_duocDong) return;
         e.Cancel = true;   // Alt+F4: xử lý như nút Thoát / Không cài, App đóng cửa sổ sau khi việc đang chạy đã dừng
-        if (khungHoi.IsVisible) TraLoi(false);
+        if (khungVaiTro.IsVisible) ChonVaiTro(null);
+        else if (khungHoi.IsVisible) TraLoi(false);
         else if (nutThoat.IsVisible) _huy.Cancel();
     }
 
     private void Thoat_Click(object sender, RoutedEventArgs e) => _huy.Cancel();
+    private void MayChu_Click(object sender, RoutedEventArgs e) => ChonVaiTro(true);
+    private void MayNhanVien_Click(object sender, RoutedEventArgs e) => ChonVaiTro(false);
+    private void ThoatVaiTro_Click(object sender, RoutedEventArgs e) => ChonVaiTro(null);
     private void Cai_Click(object sender, RoutedEventArgs e) => TraLoi(true);
     private void KhongCai_Click(object sender, RoutedEventArgs e) => TraLoi(false);
 

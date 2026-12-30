@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCAdvisor.Mau;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Infrastructure;
@@ -27,7 +27,7 @@ public class AnhMauSeederTests : IDisposable
         var factory = new InMemoryDbFactory();
         await using (var db = factory.CreateDbContext())
         {
-            await DataSeeder.SeedAsync(db);
+            await DuLieuMau.NapAsync(db);
             (await db.LinhKiens.FirstAsync(l => l.MaLK == "CPU002")).Anh = "anh-rieng.png";
             (await db.LinhKiens.FirstAsync(l => l.MaLK == "CPU003")).TenLK = "Tên đã sửa";
             await db.SaveChangesAsync();
