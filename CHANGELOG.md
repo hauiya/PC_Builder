@@ -2,6 +2,31 @@
 
 Theo cách trình bày của [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Số phiên bản: chính.phụ.sửa-lỗi.
 
+## [3.0.0] – 2026-12-30
+
+### Thêm
+- Lần đầu mở phần mềm **hỏi máy này là máy chủ hay máy nhân viên**. Trước khi chọn, phần mềm không bật SQL Server, không cài LocalDB, không tạo cơ sở dữ liệu.
+- **Nạp nhanh** 95 linh kiện kèm ảnh, giá và lịch sử giá từ file `PCManagement.DuLieu.dll` khi danh mục còn trống. Xóa đi được ở Cài đặt.
+- **Gỡ cài đặt**: xóa phần mềm, dữ liệu riêng trên máy và (trên máy chủ) cơ sở dữ liệu; mời sao lưu trước, chỉ xóa đúng file của phần mềm.
+- Quản lý (`admin`) thêm được tài khoản **Nhân viên**.
+- Ô Hãng gõ được tên mới; ô Đời CPU và Chipset có danh sách gợi ý.
+- Màn Tư vấn nói rõ kho còn thiếu nhóm nào và cần đạt mức nào. Tổng quan nhắc nhập thông tin cửa hàng và linh kiện đầu tiên.
+
+### Thay đổi
+- **Cơ sở dữ liệu mới trống**, chỉ còn danh mục nền. Cơ sở dữ liệu đang dùng không bị đổi gì.
+- **Thuật toán đề xuất** tìm đúng bộ rẻ nhất và mạnh nhất, nhanh hơn 5–11 lần, không bỏ bớt ứng viên khi kho lớn.
+- Xem trước bảng giá nhanh hơn 4–10 lần. Danh mục và Tư vấn đọc ít bảng hơn.
+- Tài khoản SQL cho máy nhân viên có sẵn mật khẩu `123456`, phần mềm điền giúp.
+- Gọi thống nhất là "máy chủ" và "máy nhân viên" thay cho "máy quản lý".
+- Mã nguồn khóa ở C# 12, để build bằng .NET SDK 8 hay bản mới hơn đều ra kết quả như nhau.
+
+### Sửa lỗi
+- Tư vấn báo kho không đủ linh kiện dù vẫn ghép được, khi mainboard rẻ nhất không hợp với RAM đang có.
+- Tư vấn có thể chọn CPU không có iGPU cho máy không có VGA, hoặc VGA thiếu VRAM so với phần mềm khách dùng.
+- Linh kiện nhập bảo hành 0 tháng bị lưu thành 36 tháng.
+- Màn Ghép thủ công không thấy linh kiện vừa thêm hoặc vừa sửa giá cho tới khi mở lại phần mềm.
+- Bộ lọc Hãng ở màn Danh mục không có hãng vừa thêm.
+
 ## [2.7.0] – 2026-12-23
 
 ### Thêm
@@ -80,6 +105,7 @@ Theo cách trình bày của [Keep a Changelog](https://keepachangelog.com/vi/1.
 ### Thêm
 - Bản đầu tiên: danh mục linh kiện, nhập báo giá nhà phân phối, 9 quy tắc tương thích, tư vấn 2 phương án, báo giá PDF / Excel, tài khoản, sao lưu.
 
+[3.0.0]: https://github.com/hauiya/PC_Builder/releases/tag/v3.0.0
 [2.0.0]: https://github.com/hauiya/PC_Builder/releases/tag/V2
 [1.1.0]: https://github.com/hauiya/PC_Builder/releases/tag/v1.1
 [1.0.0]: https://github.com/hauiya/PC_Builder/releases/tag/v1.0.0

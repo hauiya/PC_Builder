@@ -18,10 +18,12 @@
 | G5 | Tên lớp | **Giữ đúng tên tiếng Việt không dấu trong Class Diagram** cho Entity/bảng (`LinhKien`, `HoSoNhuCau`, `BaoGia`…); phần kỹ thuật dùng hậu tố tiếng Anh (`LinhKienRepository`, `ILinhKienService`, `LinhKienListViewModel`). | Báo cáo, sơ đồ và code khớp nhau 1-1, giảng viên dễ đối chiếu. |
 | G6 | `CauHinh` | Không lưu bảng riêng (theo ghi chú Class Diagram) – là đối tượng trong bộ nhớ. Khi lập báo giá, các dòng linh kiện được "chụp" vào `ChiTietBaoGia`. | Đúng thiết kế nhóm đã làm. |
 | G7 | "Chuyển thành đơn đặt hàng" | Dùng `BaoGia.TrangThai` (`Nhap` → `DaGui` → `DaChot`/`Huy`). Không làm module đơn hàng riêng (thuộc phần "phát triển thêm"). | Giữ phạm vi đồ án. |
-| G8 | Đăng nhập | Bảng `NguoiDung` có trong Class Diagram → làm **đăng nhập đơn giản** ở giai đoạn 7 (3 vai trò từ V2.4: `ChuCuaHang` chỉ một người, `QuanLy`, `NhanVien`). Quản lý trở lên mới vào được Cài đặt, chỉ Chủ cửa hàng thêm / sửa / khóa tài khoản. | Khớp Use Case (Chủ cửa hàng kế thừa Nhân viên). |
+| G8 | Đăng nhập | Bảng `NguoiDung` có trong Class Diagram → làm **đăng nhập đơn giản** ở giai đoạn 7 (3 vai trò từ V2.4: `ChuCuaHang` chỉ một người, `QuanLy`, `NhanVien`). Quản lý trở lên mới vào được Cài đặt. Từ V3 Quản lý thêm được Nhân viên; thêm Quản lý, sửa và khóa tài khoản chỉ Chủ cửa hàng làm được. | Khớp Use Case (Chủ cửa hàng kế thừa Nhân viên). |
 | G9 | Chọn "phần mềm cụ thể" (Photoshop, Blender…) | Thêm bảng `PhanMem` chứa yêu cầu tối thiểu; thuật toán lấy **max(yêu cầu hồ sơ, yêu cầu phần mềm đã chọn)**. | Có trong mục 2.2 nhưng chưa có trong Class Diagram. |
 | G10 | Số thành viên | Nhóm hiện có **4 người**. Thiết kế 6 vai trò, kèm cách gộp cho 4/5/6 người. | Đáp ứng yêu cầu 4–6 người. |
 | G11 | Phiên bản .NET | **.NET 8** (yêu cầu bắt buộc). Bài demo dùng .NET 10 nhưng mọi người phải chọn .NET 8 khi tạo project. | Tránh lệch `TargetFramework` giữa các máy. |
+| G12 | Máy nào được tạo CSDL | Từ V3, lần đầu mở phần mềm phải chọn **máy chủ** hoặc **máy nhân viên**. Chỉ máy chủ bật SQL Server, cài LocalDB, tạo và nâng cấp CSDL. | Trước đó mở ở máy nào thì máy đó bị tạo một CSDL riêng, dù nhân viên chỉ cần nối tới máy chủ. |
+| G13 | Dữ liệu mẫu | Từ V3, CSDL mới chỉ có danh mục nền. 95 linh kiện nằm riêng trong `PCManagement.DuLieu.dll`, nạp khi người dùng bấm nút. | Cửa hàng tự nhập dữ liệu của mình; đồ án vẫn có dữ liệu để thử và thuyết trình. |
 
 ---
 
@@ -70,6 +72,7 @@ flowchart TB
     APP["PCManagement.Application<br/>Interfaces · Services · Rules · DTO"]
     DOM["PCManagement.Domain<br/>Entities · Enums"]
     INF["PCManagement.Infrastructure<br/>EF Core · Repositories · Excel/CSV/PDF · Backup"]
+    DL["PCManagement.DuLieu<br/>95 linh kiện và ảnh (nạp nhanh)"]
     TST["PCManagement.Tests<br/>xUnit"]
 
     WPF --> APP
@@ -77,6 +80,8 @@ flowchart TB
     APP --> DOM
     INF --> APP
     INF --> DOM
+    DL --> APP
+    INF -. "mở file .dll lúc chạy" .-> DL
     TST --> APP
     TST --> DOM
     TST --> INF
@@ -88,9 +93,10 @@ flowchart TB
 |---|---|---|
 | Domain | (không gì cả) | mọi project khác, EF Core, WPF |
 | Application | Domain | Infrastructure, WPF, EF Core |
-| Infrastructure | Application, Domain | WPF |
+| Infrastructure | Application, Domain | WPF, DuLieu |
+| DuLieu | Application, Domain | Infrastructure, WPF |
 | WPF | Application, Infrastructure, Domain | – |
-| Tests | Domain, Application, Infrastructure | WPF |
+| Tests | Domain, Application, Infrastructure, DuLieu | WPF |
 
 ⇒ Không có phụ thuộc vòng. Nếu Visual Studio báo "circular dependency" tức là ai đó đã thêm sai reference.
 
@@ -118,6 +124,7 @@ PCManagement/                                  ← thư mục gốc repo GitHub
 ├── docs/
 │   ├── huong-dan/                             ← cài đặt, dùng nhiều máy
 │   ├── thiet-ke/ThietKeKienTruc.md            ← file này, kèm so-do/ (Class, Use Case, Activity)
+│   ├── thiet-ke/ThuatToanDeXuat.md            ← thuật toán đề xuất cấu hình từ V3
 │   ├── kiem-thu/                              ← kịch bản, du-lieu-mau/ (báo giá NPP mẫu để test nhập)
 │   └── phien-ban/                             ← so sánh từng phiên bản với V1
 ├── database/
@@ -196,7 +203,7 @@ PCManagement/                                  ← thư mục gốc repo GitHub
 │   │   │   ├── Dtos/ YeuCauDeXuat.cs, KetQuaDeXuat.cs, SoSanhCauHinhDto.cs
 │   │   │   ├── Services/
 │   │   │   │   ├── RecommendationService.cs   ← điều phối 3 mức
-│   │   │   │   ├── BoChonLinhKien.cs          ← chọn chủ đạo → phụ → hạ/nâng
+│   │   │   │   ├── BoChonLinhKien.cs          ← tìm bộ rẻ nhất, bộ mạnh nhất, rồi nâng cấp
 │   │   │   │   ├── BoTinhYeuCau.cs            ← gộp yêu cầu hồ sơ + phần mềm
 │   │   │   │   └── HoSoNhuCauService.cs
 │   │   │   └── RecommendationModule.cs
@@ -228,8 +235,13 @@ PCManagement/                                  ← thư mục gốc repo GitHub
 │   │   │   │   ├── Import/ …
 │   │   │   │   └── HeThong/ …
 │   │   │   ├── Migrations/                    ← sinh tự động, KHÔNG sửa tay
-│   │   │   ├── Seed/ DataSeeder.cs, seed-linhkien.json
-│   │   │   └── DatabaseInitializer.cs          ← migrate + seed khi khởi động
+│   │   │   ├── Seed/ DataSeeder.cs, BangChipset.cs   ← danh mục nền của CSDL trống
+│   │   │   │         TimGoiDuLieu.cs, DuLieuCoSanService.cs   ← nạp nhanh từ PCManagement.DuLieu.dll
+│   │   │   └── DatabaseInitializer.cs          ← migrate + seed, chỉ chạy trên máy chủ
+│   │   ├── KetNoi/                            ← vai trò của máy, tìm và bật SQL Server
+│   │   │   ├── MoDuLieu.cs                    ← các bước khi mở phần mềm: hỏi vai trò rồi mới tạo
+│   │   │   ├── CauHinhKetNoi.cs, TuDongKetNoi.cs, LoiKetNoi.cs
+│   │   ├── GoCaiDat/ GoCaiDatService.cs, DonMay.cs
 │   │   ├── Repositories/
 │   │   │   ├── Repository.cs                  ← generic (Database Lead)
 │   │   │   ├── Catalog/ LinhKienRepository.cs
@@ -240,6 +252,10 @@ PCManagement/                                  ← thư mục gốc repo GitHub
 │   │   ├── Backup/ SqlServerBackupService.cs
 │   │   ├── Storage/ ImageStorageService.cs    ← lưu ảnh vào %AppData%\PCManagement\Images
 │   │   └── DependencyInjection.cs             ← AddInfrastructure(config)
+│   │
+│   ├── PCManagement.DuLieu/                   ← ra PCManagement.DuLieu.dll, nằm cạnh file exe
+│   │   ├── DanhSachLinhKien.cs, GoiDuLieu.cs
+│   │   └── Anh/                               ← ảnh linh kiện, nhúng vào .dll
 │   │
 │   └── PCManagement.WPF/
 │       ├── App.xaml / App.xaml.cs             ← ★ Integrator: Host, DI, khởi động
@@ -258,6 +274,8 @@ PCManagement/                                  ← thư mục gốc repo GitHub
 │       │   ├── MainWindow.xaml(.cs)           ← sidebar + vùng nội dung
 │       │   ├── MainViewModel.cs
 │       │   ├── LoginWindow.xaml(.cs), LoginViewModel.cs
+│       │   ├── KhoiDongWindow.xaml            ← hỏi máy chủ hay máy nhân viên
+│       │   ├── KetNoiWindow.xaml, GoCaiDatWindow.xaml
 │       ├── Features/
 │       │   ├── Dashboard/ DashboardView.xaml, DashboardViewModel.cs
 │       │   ├── Catalog/
@@ -802,7 +820,7 @@ Trong Properties của 2 file: **Copy to Output Directory = Copy if newer**. `Ap
    Update-Database -Project PCManagement.Infrastructure -StartupProject PCManagement.WPF
    ```
 5. Khi đổi schema: sửa Entity/Configuration → `Add-Migration <TenThayDoi>` (ví dụ `ThemBangPhanMem`) → `Update-Database` → commit cả thư mục `Migrations`.
-6. Thành viên khác sau khi `git pull` chỉ chạy **`Update-Database`** (hoặc để ứng dụng tự gọi `Database.MigrateAsync()` khi khởi động – bật sẵn trong `App.xaml.cs`).
+6. Thành viên khác sau khi `git pull` chỉ chạy **`Update-Database`** (hoặc để ứng dụng tự gọi `Database.MigrateAsync()` khi khởi động, chỉ trên máy chọn vai trò **Máy chủ**).
 7. Sinh script SQL cho báo cáo: `Script-Migration -Project PCManagement.Infrastructure -StartupProject PCManagement.WPF -Output database/01_CreateDatabase.sql`.
 
 > **Luật vàng:** chỉ 1 người tạo migration. Nếu hai người cùng `Add-Migration` trên 2 nhánh, file `AppDbContextModelSnapshot.cs` sẽ conflict rất khó gỡ.
@@ -1134,6 +1152,9 @@ public interface IImportService {
 > Đề tài ghi R1–R3 có cột "Cảnh báo: Không" – hiểu là **không phải cảnh báo mà là lỗi (đỏ)**. Đây là giả định, nhóm xác nhận lại.
 
 ### Giai đoạn 5 – Thuật toán đề xuất (tuần 5–7)
+
+> Bảng dưới là thiết kế ban đầu (chọn tham, thử top-K). Thuật toán đang dùng từ V3 tìm đúng bộ rẻ nhất và mạnh nhất, xem [ThuatToanDeXuat.md](ThuatToanDeXuat.md).
+
 | | |
 |---|---|
 | Công việc | Màn Cài đặt → Hồ sơ nhu cầu & Phần mềm (UI làm, để REC có dữ liệu chỉnh); `BoTinhYeuCau`; thuật toán: (1) chia ngân sách theo `PhanBoNganSach`; (2) chọn CPU, VGA điểm cao nhất trong hạn mức; (3) chọn Main/RAM/PSU/Case/Tản/Ổ tương thích, rẻ nhất đạt yêu cầu; (4) vượt ngân sách → hạ nhóm có `MucDoUuTien` thấp; dư → nâng nhóm ưu tiên cao; (5) thử top-K CPU × top-K VGA (K=3–5), giữ tổ hợp điểm cao nhất, không lỗi đỏ, ≤ ngân sách mức đó; 3 mức: Tối thiểu (rẻ nhất đạt yêu cầu tối thiểu), Khuyến nghị (≤ ngân sách), Cao cấp (ngân sách × (1 + `TyLeCaoCap`)); ngân sách thấp → `SoTienThieu = GiaToiThieu − NganSach`. Màn Tư vấn: 3 cột, tổng tiền, chênh lệch, đổi linh kiện, icon tương thích |
@@ -1205,7 +1226,7 @@ GĐ1 ─► GĐ2 (DB+CAT) ─┬─► GĐ3 (IMP)
     <PropertyGroup>
       <Nullable>enable</Nullable>
       <ImplicitUsings>enable</ImplicitUsings>
-      <LangVersion>latest</LangVersion>
+      <LangVersion>12.0</LangVersion>
       <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     </PropertyGroup>
   </Project>
