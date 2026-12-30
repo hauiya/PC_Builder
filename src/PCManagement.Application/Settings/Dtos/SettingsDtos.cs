@@ -56,5 +56,12 @@ public record LinhKienCoSan(int SoLuong, bool TuBanCu);
 /// <param name="FileSaoLuu">Bản sao lưu làm ngay trước khi xóa.</param>
 public record KetQuaXoaCoSan(int DaXoa, int GiuLai, string FileSaoLuu);
 
+/// <param name="TenCSDL">CSDL sẽ bị xóa. null trên máy nhân viên, hoặc khi CSDL nằm ở máy khác.</param>
+/// <param name="BietFilePhanMem">false khi chạy từ mã nguồn: thư mục phần mềm được giữ lại.</param>
+public record PhamViGoCaiDat(string ThuMucPhanMem, bool BietFilePhanMem, string ThuMucRieng, string? TenCSDL, int SoLinhKien, int SoBaoGia, int SoKhachHang);
+
+/// <param name="ChuaXoaDuoc">Thứ còn sót và phải tự xóa tay, ví dụ file đang mở ở chương trình khác.</param>
+public record KetQuaGoCaiDat(string? FileSaoLuu, IReadOnlyList<string> ChuaXoaDuoc);
+
 /// <summary>Kết quả sao lưu.</summary>
 public record KetQuaSaoLuu(string DuongDan, long KichThuocByte, int SoBanGhi, int SoAnh);

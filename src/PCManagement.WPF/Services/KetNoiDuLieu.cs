@@ -34,7 +34,7 @@ public class KetNoiDuLieu(IServiceProvider services)
     public bool MoManHinh(string? loi = null, bool laMayNhanVien = false)
     {
         if (_kho is null) return false;
-        var vm = new KetNoiViewModel(_kho, TenServerGoiY(), loi);
+        var vm = new KetNoiViewModel(_kho, TenServerGoiY(), loi, services.GetRequiredService<CuaSoGoCaiDat>().Mo);
         if (laMayNhanVien) vm.LaMayNhanVien = true;
         var w = new KetNoiWindow(vm);
         var chu = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive && x != w);

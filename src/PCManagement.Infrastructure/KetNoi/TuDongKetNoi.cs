@@ -219,12 +219,14 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
         }
     }
 
+    internal static bool LaMayNay(string tenMay)
+        => new[] { ".", "(local)", "localhost", "127.0.0.1", Environment.MachineName }.Contains(tenMay, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Instance trên máy này mà DataSource trỏ tới. null nếu là máy khác, có ghi cổng, hoặc chưa cài.</summary>
     private static string? TimInstance(string? dataSource, IReadOnlyList<string> daCai)
     {
         var phan = (dataSource ?? "").Split('\\', 2, StringSplitOptions.TrimEntries);
-        string[] mayNay = [".", "(local)", "localhost", "127.0.0.1", Environment.MachineName];
-        if (!mayNay.Contains(phan[0], StringComparer.OrdinalIgnoreCase)) return null;
+        if (!LaMayNay(phan[0])) return null;
         var ten = phan.Length == 2 ? phan[1] : InstanceMacDinh;
         return daCai.FirstOrDefault(i => i.Equals(ten, StringComparison.OrdinalIgnoreCase));
     }

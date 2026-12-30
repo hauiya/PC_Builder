@@ -244,6 +244,20 @@ public class AuthServiceTests
         await auth.YeuCauDuocKhoiPhucAsync();
     }
 
+    /// <summary>Gỡ cài đặt trên máy chủ xóa luôn dữ liệu cả cửa hàng, nên phải là quyền cao nhất đang có.</summary>
+    [Fact]
+    public async Task XoaCaCuaHang_ChiChuCuaHang_HoacQuanLyKhiChuaCoChu()
+    {
+        var (auth, _, _) = await TaoAsync();
+        await Assert.ThrowsAsync<BusinessException>(() => auth.YeuCauDuocXoaCuaHangAsync());   // chưa đăng nhập
+        await auth.DangNhapAsync("admin", "admin123");
+        await auth.YeuCauDuocXoaCuaHangAsync();
+        await auth.TaoChuCuaHangAsync("chu", "Chủ", "chu12345");
+        Assert.Contains("gỡ cài đặt", (await Assert.ThrowsAsync<BusinessException>(() => auth.YeuCauDuocXoaCuaHangAsync())).Message);
+        await auth.DangNhapAsync("chu", "chu12345");
+        await auth.YeuCauDuocXoaCuaHangAsync();
+    }
+
     [Fact]
     public async Task QuenMatKhau_BaoChoQuanLy_CapMatKhauMoi_ThiHetCho()
     {

@@ -55,6 +55,8 @@ public interface IAuthService
     Task<string> TaoChuCuaHangAsync(string tenDangNhap, string hoTen, string matKhau, CancellationToken ct = default);
     /// <summary>Ném BusinessException nếu người đang đăng nhập không được khôi phục dữ liệu.</summary>
     Task YeuCauDuocKhoiPhucAsync(CancellationToken ct = default);
+    /// <summary>Ném BusinessException nếu người đang đăng nhập không được xóa toàn bộ dữ liệu cửa hàng (gỡ cài đặt trên máy chủ).</summary>
+    Task YeuCauDuocXoaCuaHangAsync(CancellationToken ct = default);
 
     // Chỉ Chủ cửa hàng
     Task SuaNguoiDungAsync(string maND, string hoTen, VaiTro vaiTro, CancellationToken ct = default);

@@ -9,6 +9,7 @@ using PCManagement.Application.Recommendation.Abstractions;
 using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.Export;
+using PCManagement.Infrastructure.GoCaiDat;
 using PCManagement.Infrastructure.Import;
 using PCManagement.Infrastructure.Persistence;
 using PCManagement.Infrastructure.Persistence.Seed;
@@ -60,6 +61,8 @@ public static class DependencyInjection
         services.AddTransient<IDuLieuCoSanService>(sp => new DuLieuCoSanService(
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>(), sp.GetRequiredService<IBackupService>(),
             sp.GetRequiredService<INguoiDungHienTai>(), () => TimGoiDuLieu.Tim(AppContext.BaseDirectory)));
+        services.AddTransient<IGoCaiDatService>(sp => new GoCaiDatService(config, sp.GetRequiredService<IDbContextFactory<AppDbContext>>(),
+            sp.GetRequiredService<IBackupService>(), AppContext.BaseDirectory, ThuMucMayNay.Goc));
         return services;
     }
 }

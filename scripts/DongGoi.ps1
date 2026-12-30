@@ -1,7 +1,8 @@
 ﻿<#
 .SYNOPSIS
   Đóng gói bản phát hành PC Advisor: một file PCManagement.exe, máy cửa hàng KHÔNG cần cài .NET.
-  Mở exe là phần mềm tự tìm và bật SQL Server trên máy, tạo CSDL rồi kết nối.
+  Lần đầu mở exe, phần mềm hỏi máy này là máy chủ hay máy nhân viên; chỉ máy chủ mới tìm SQL Server và tạo CSDL trống.
+  Cạnh exe có PCManagement.DuLieu.dll (nạp nhanh 95 linh kiện) và go-cai-dat.txt (danh sách file để gỡ cài đặt).
 .DESCRIPTION
   Muốn gói chạy được trên máy chưa có SQL Server thì đặt 3 file vào publish\bo-cai trước khi đóng gói
   (nặng 80 MB nên không đưa lên Git). Thiếu file nào thì gói vẫn tạo được nhưng không kèm LocalDB.
@@ -59,6 +60,13 @@ if (Test-Path $readme) {
     if (Select-String $readme -Pattern 'anh-so-sanh/' -Quiet) { Copy-Item (Join-Path $goc 'docs\phien-ban\anh-so-sanh') $ra -Recurse }
 }
 if (-not $thieu) { Copy-Item $boCai (Join-Path $ra 'CaiDat') -Recurse }
+
+# File nạp nhanh dữ liệu phải nằm cạnh exe, không bị gộp vào trong
+if (-not (Test-Path (Join-Path $ra 'PCManagement.DuLieu.dll'))) { throw 'Gói thiếu PCManagement.DuLieu.dll.' }
+
+# Chức năng gỡ cài đặt chỉ xóa đúng các file có trong danh sách này
+$danhSach = Get-ChildItem $ra -Recurse -File | ForEach-Object { $_.FullName.Substring($ra.Length + 1) } | Sort-Object
+Set-Content (Join-Path $ra 'go-cai-dat.txt') $danhSach -Encoding UTF8
 
 if (-not $KhongNen) {
     $zip = "$ra.zip"

@@ -56,11 +56,16 @@
             <TextBlock Text="Đang thử kết nối…" Style="{StaticResource ChuPhu}" Margin="0,14,0,0"
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-                <Button Content="Thử kết nối" Style="{StaticResource NutPhu}" Click="Thu_Click" Margin="0,0,8,0"/>
-                <Button Content="Đóng" Style="{StaticResource NutPhu}" IsCancel="True" Margin="0,0,8,0"/>
-                <Button Content="Lưu và mở lại" Style="{StaticResource NutChinh}" IsDefault="True" Click="Luu_Click"/>
-            </StackPanel>
+            <DockPanel Margin="0,18,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Thử kết nối" Style="{StaticResource NutPhu}" Click="Thu_Click" Margin="0,0,8,0"/>
+                    <Button Content="Đóng" Style="{StaticResource NutPhu}" IsCancel="True" Margin="0,0,8,0"/>
+                    <Button Content="Lưu và mở lại" Style="{StaticResource NutChinh}" IsDefault="True" Click="Luu_Click"/>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center" Visibility="{Binding CoTheGoCaiDat, Converter={StaticResource BoolToVisibility}}">
+                    <Hyperlink Command="{Binding GoCaiDatCommand}" Foreground="{StaticResource BrushChuPhu}">Gỡ cài đặt…</Hyperlink>
+                </TextBlock>
+            </DockPanel>
         </StackPanel>
     </Border>
 </Window>

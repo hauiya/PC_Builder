@@ -110,11 +110,17 @@ public partial class AuthService(IRepository<NguoiDung> repo, IPhienDangNhap phi
         return await TaoTaiKhoanAsync(tenDangNhap, hoTen, matKhau, VaiTro.ChuCuaHang, ct).ConfigureAwait(false);
     }
 
-    public async Task YeuCauDuocKhoiPhucAsync(CancellationToken ct = default)
+    public Task YeuCauDuocKhoiPhucAsync(CancellationToken ct = default)
+        => YeuCauChuNeuDaCoAsync("Chỉ Chủ cửa hàng được khôi phục dữ liệu, vì khôi phục thay luôn cả danh sách tài khoản.", ct);
+
+    public Task YeuCauDuocXoaCuaHangAsync(CancellationToken ct = default)
+        => YeuCauChuNeuDaCoAsync("Chỉ Chủ cửa hàng được gỡ cài đặt trên máy chủ, vì việc này xóa toàn bộ dữ liệu của cửa hàng.", ct);
+
+    /// <summary>Việc của Chủ cửa hàng; cửa hàng chưa có chủ thì Quản lý được làm thay.</summary>
+    private async Task YeuCauChuNeuDaCoAsync(string loi, CancellationToken ct)
     {
         var toi = await YeuCauQuanLyAsync(ct).ConfigureAwait(false);
-        if (toi.VaiTro != VaiTro.ChuCuaHang && await CoChuCuaHangAsync(ct).ConfigureAwait(false))
-            throw new BusinessException("Chỉ Chủ cửa hàng được khôi phục dữ liệu, vì khôi phục thay luôn cả danh sách tài khoản.");
+        if (toi.VaiTro != VaiTro.ChuCuaHang && await CoChuCuaHangAsync(ct).ConfigureAwait(false)) throw new BusinessException(loi);
     }
 
     // ================= Quản lý tài khoản =================

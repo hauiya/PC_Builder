@@ -21,7 +21,8 @@ public partial class CaiDatViewModel(
     IDialogService dialog,
     INavigationService navigation,
     IAuthService auth,
-    KetNoiDuLieu ketNoi) : BaseViewModel, INavigationAware
+    KetNoiDuLieu ketNoi,
+    CuaSoGoCaiDat goCaiDat) : BaseViewModel, INavigationAware
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -95,6 +96,9 @@ public partial class CaiDatViewModel(
 
     [RelayCommand]
     private void MoKetNoi() => ketNoi.MoManHinh();
+
+    [RelayCommand]
+    private void GoCaiDat() => goCaiDat.Mo();
 
     // ================= Linh kiện có sẵn (bản 2.x tự nạp, hoặc nạp nhanh ở màn Danh mục) =================
     [ObservableProperty]

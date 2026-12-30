@@ -125,6 +125,17 @@
                     </TextBlock>
                 </StackPanel>
             </Border>
+
+            <Border Style="{StaticResource The}" Visibility="{Binding CoKetNoi, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Gỡ cài đặt…" Command="{Binding GoCaiDatCommand}"
+                            VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <StackPanel>
+                        <TextBlock Text="Gỡ phần mềm khỏi máy này" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBlock Text="Xóa phần mềm, kết nối, ảnh, nhật ký; trên máy chủ thì xóa cả cơ sở dữ liệu. Có mời sao lưu và hỏi lại trước khi xóa." Style="{StaticResource ChuPhu}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

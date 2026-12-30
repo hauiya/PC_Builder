@@ -14,11 +14,14 @@ public partial class KetNoiViewModel : BaseViewModel
     /// <summary>Địa chỉ cố định của máy khi bật Mobile hotspot trên Windows.</summary>
     private const string IpDiemPhatSong = "192.168.137.1";
     private readonly KhoCauHinhKetNoi _kho;
+    private readonly Action _goCaiDat;
 
     /// <param name="tenServerGoiY">Rỗng khi máy này không có SQL Server nào cho máy khác nối vào.</param>
-    public KetNoiViewModel(KhoCauHinhKetNoi kho, string tenServerGoiY, string? loi)
+    public KetNoiViewModel(KhoCauHinhKetNoi kho, string tenServerGoiY, string? loi, Action goCaiDat)
     {
         _kho = kho;
+        _goCaiDat = goCaiDat;
+        CoTheGoCaiDat = kho.Doc() is { DaChonVaiTro: false } or { Kieu: KieuKetNoi.MayNhanVien };
         var c = kho.Doc().DienTaiKhoanMacDinh();
         _kieu = c.Kieu;
         _tenServer = tenServerGoiY;
@@ -39,6 +42,12 @@ public partial class KetNoiViewModel : BaseViewModel
             : $"Địa chỉ máy này để nhập ở máy nhân viên: {chinh[0]}"
               + (ip.Contains(IpDiemPhatSong) ? $"\nNếu máy nhân viên bắt Wi-Fi do chính máy này phát ra thì nhập {IpDiemPhatSong}." : "");
     }
+
+    /// <summary>Máy nhân viên gỡ được ngay ở đây. Máy chủ phải đăng nhập rồi vào Cài đặt, vì gỡ là mất dữ liệu cửa hàng.</summary>
+    public bool CoTheGoCaiDat { get; }
+
+    [RelayCommand]
+    private void GoCaiDat() => _goCaiDat();
 
     public string MatKhauDaLuu { get; }
     public string DiaChiMayNay { get; }

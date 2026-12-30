@@ -25,6 +25,9 @@ public static class WpfServiceRegistration
         services.AddSingleton<KetNoiDuLieu>();
         services.AddTransient<LoginViewModel>();
         services.AddTransient<LoginWindow>();
+        services.AddSingleton<CuaSoGoCaiDat>();
+        services.AddTransient<GoCaiDatViewModel>();
+        services.AddTransient<GoCaiDatWindow>();
 
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
