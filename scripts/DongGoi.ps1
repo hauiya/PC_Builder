@@ -41,7 +41,11 @@ dotnet test (Join-Path $goc 'PCManagement.sln') -c $CauHinh --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Test thất bại – dừng đóng gói.' }
 
 Write-Host "==> Publish $ten" -ForegroundColor Cyan
-if (Test-Path $ra) { Remove-Item $ra -Recurse -Force }
+# Xóa gói cùng phiên bản đã đóng trước đó. Làm trước khi build để khỏi mất vài phút rồi mới hỏng ở bước nén
+foreach ($cu in @($ra) + $(if (-not $KhongNen) { "$ra.zip" }) | Where-Object { Test-Path $_ }) {
+    try { Remove-Item $cu -Recurse -Force }
+    catch { throw "Không xóa được gói cũ $cu. Phần mềm diệt virus có thể đang chặn script xóa file, hãy xóa tay rồi chạy lại. ($($_.Exception.Message))" }
+}
 dotnet publish $csproj -c $CauHinh -r win-x64 --self-contained true -o $ra --nologo -v q `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:PublishReadyToRun=true -p:DebugType=none -p:SatelliteResourceLanguages=vi
@@ -70,7 +74,6 @@ Set-Content (Join-Path $ra 'go-cai-dat.txt') $danhSach -Encoding UTF8
 
 if (-not $KhongNen) {
     $zip = "$ra.zip"
-    if (Test-Path $zip) { Remove-Item $zip -Force }
     Compress-Archive -Path "$ra\*" -DestinationPath $zip -CompressionLevel Optimal
     Write-Host ("==> Xong: {0} ({1:N1} MB)" -f $zip, ((Get-Item $zip).Length / 1MB)) -ForegroundColor Green
 } else {
