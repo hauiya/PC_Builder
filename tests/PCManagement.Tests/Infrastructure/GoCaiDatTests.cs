@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -5,6 +6,7 @@ using PCManagement.Application.Common.Exceptions;
 using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.GoCaiDat;
 using PCManagement.Infrastructure.KetNoi;
+using PCManagement.Infrastructure.Persistence;
 using PCManagement.Infrastructure.Storage;
 using PCManagement.Tests.TestData;
 
@@ -146,7 +148,7 @@ public class GoCaiDatTests : IDisposable
     // ================= Dịch vụ =================
     private readonly InMemoryDbFactory _db = new();
 
-    private GoCaiDatService Service(KieuKetNoi kieu, string server = "localhost")
+    private GoCaiDatService Service(KieuKetNoi kieu, string server = "localhost", bool daChonVaiTro = true, IDbContextFactory<AppDbContext>? csdl = null)
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -154,7 +156,62 @@ public class GoCaiDatTests : IDisposable
             ["ConnectionStrings:Default"] = $"Server={server};Database=PCComponentDB;Trusted_Connection=True",
         }).Build();
         var anh = new ImageStorageService(config, _db);
-        return new GoCaiDatService(config, _db, new SaoLuuService(_db, anh, Path.Combine(Rieng, "SaoLuuTuDong")), PhanMem, Rieng);
+        return new GoCaiDatService(config, csdl ?? _db, new SaoLuuService(_db, anh, Path.Combine(Rieng, "SaoLuuTuDong")), PhanMem, Rieng, () => daChonVaiTro);
+    }
+
+    /// <summary>SQL Server không có hoặc đang tắt. Cổng 1 không có gì nghe nên bị từ chối ngay.</summary>
+    private sealed class KhongMoDuocCSDL : IDbContextFactory<AppDbContext>
+    {
+        public AppDbContext CreateDbContext() => new(new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlServer("Server=tcp:127.0.0.1,1;Database=PCComponentDB;Connect Timeout=1;TrustServerCertificate=True").Options);
+    }
+
+    /// <summary>Máy mới tinh, vừa chọn "Máy nhân viên", chưa nhập địa chỉ đã muốn gỡ: chưa có CSDL nào thì không được đòi mở CSDL.</summary>
+    [Fact]
+    public async Task ChuaChonVaiTro_ChuaCoCSDL_VanGoDuoc()
+    {
+        Tao(Rieng, @"logs\loi.txt");
+        var sv = Service(KieuKetNoi.MotMay, daChonVaiTro: false, csdl: new KhongMoDuocCSDL());
+        Assert.Null((await sv.XemTruocAsync()).TenCSDL);
+
+        Assert.Empty((await sv.XoaDuLieuAsync(null)).ChuaXoaDuoc);
+        Assert.False(Directory.Exists(Rieng));
+    }
+
+    /// <summary>Máy từng dùng bản 2.x chưa được hỏi vai trò nhưng đã có dữ liệu.</summary>
+    [Fact]
+    public async Task ChuaChonVaiTro_DaCoCSDLCuaBanCu_VanThayCSDL()
+        => Assert.Equal("PCComponentDB", (await Service(KieuKetNoi.MotMay, daChonVaiTro: false).XemTruocAsync()).TenCSDL);
+
+    /// <summary>Máy chủ mà SQL Server đang tắt: phải báo lỗi, không được coi như không có CSDL rồi xóa phần mềm.</summary>
+    [Fact]
+    public async Task MayChu_KhongMoDuocCSDL_BaoLoi_KhongXoaGi()
+    {
+        Tao(Rieng, "ketnoi.json");
+        var sv = Service(KieuKetNoi.MotMay, csdl: new KhongMoDuocCSDL());
+
+        await Assert.ThrowsAnyAsync<DbException>(() => sv.XemTruocAsync());
+        await Assert.ThrowsAsync<BusinessException>(() => sv.XoaDuLieuAsync(null));
+        Assert.Equal(["ketnoi.json"], ConLai(Rieng));
+    }
+
+    /// <summary>
+    /// Phần mềm diệt virus có thể không cho xóa .txt, .zip, .jpg: phải kể ra file còn sót, không được báo đã gỡ sạch.
+    /// File .dll dữ liệu thì bị chính phần mềm giữ, đóng lại là xóa được nên không kể.
+    /// </summary>
+    [Fact]
+    public void FileBiChan_PhaiKeRa_FileDangDungThiKhong()
+    {
+        string[] files = ["PCManagement.DuLieu.dll", "DieuKhoan.txt", "appsettings.json"];
+        Tao(PhanMem, files);
+        File.WriteAllLines(Path.Combine(PhanMem, DonMay.TenDanhSach), files);
+        using var giuDll = File.Open(Path.Combine(PhanMem, "PCManagement.DuLieu.dll"), FileMode.Open, FileAccess.Read, FileShare.None);
+        using var giuTxt = File.Open(Path.Combine(PhanMem, "DieuKhoan.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        var conSot = Service(KieuKetNoi.MayNhanVien).XoaPhanMem();
+
+        Assert.Equal([Path.Combine(PhanMem, "DieuKhoan.txt")], conSot);
+        Assert.Equal(["DieuKhoan.txt", "PCManagement.DuLieu.dll"], ConLai(PhanMem));
     }
 
     /// <summary>Máy nhân viên: chỉ dọn máy này, không được đụng tới dữ liệu trên máy chủ.</summary>

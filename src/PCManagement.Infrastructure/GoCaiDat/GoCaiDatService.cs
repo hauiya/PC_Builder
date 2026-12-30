@@ -8,16 +8,21 @@ using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Application.Settings.Dtos;
 using PCManagement.Infrastructure.KetNoi;
 using PCManagement.Infrastructure.Persistence;
+using PCManagement.Infrastructure.Persistence.Seed;
 
 namespace PCManagement.Infrastructure.GoCaiDat;
 
+/// <param name="daChonVaiTro">Người dùng đã chọn máy này là máy chủ hay máy nhân viên chưa.</param>
 public class GoCaiDatService(IConfiguration config, IDbContextFactory<AppDbContext> factory, IBackupService saoLuu,
-    string thuMucPhanMem, string thuMucRieng) : IGoCaiDatService
+    string thuMucPhanMem, string thuMucRieng, Func<bool> daChonVaiTro) : IGoCaiDatService
 {
+    /// <summary>File chưa xóa được ở <see cref="XoaPhanMem"/>. Danh sách file của gói lúc đó đã bị xóa nên phải nhớ lại.</summary>
+    private IReadOnlyList<string> _conLai = [];
+
     public async Task<PhamViGoCaiDat> XemTruocAsync(CancellationToken ct = default)
     {
         var phamVi = new PhamViGoCaiDat(thuMucPhanMem, DonMay.FileCuaPhanMem(thuMucPhanMem).Count > 0, thuMucRieng, null, 0, 0, 0);
-        if (CSDLTrenMayNay() is not { } csdl) return phamVi;
+        if (await CSDLTrenMayNayAsync(ct) is not { } csdl) return phamVi;
         await using var db = await factory.CreateDbContextAsync(ct);
         return phamVi with
         {
@@ -30,7 +35,7 @@ public class GoCaiDatService(IConfiguration config, IDbContextFactory<AppDbConte
     {
         var chuaXoa = new List<string>();
         string? fileSaoLuu = null;
-        if (CSDLTrenMayNay() is { } csdl)
+        if (await CSDLTrenMayNayAsync(ct) is { } csdl)
         {
             if (thuMucSaoLuu is not null)
             {
@@ -44,22 +49,37 @@ public class GoCaiDatService(IConfiguration config, IDbContextFactory<AppDbConte
         return new KetQuaGoCaiDat(fileSaoLuu, chuaXoa);
     }
 
-    public bool XoaPhanMem()
+    public IReadOnlyList<string> XoaPhanMem()
     {
-        var files = DonMay.FileCuaPhanMem(thuMucPhanMem);
-        if (files.Count == 0) return false;
-        var exe = Environment.ProcessPath ?? "";
         // exe đứng đầu: đó là file được nhả ra sau cùng
-        var conLai = DonMay.XoaFile(thuMucPhanMem, files).OrderByDescending(f => f.Equals(exe, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (conLai.Count == 0) return true;
-        // .NET bung các thư viện trong file exe ra %Temp%\.net\<tên exe>
-        var bungExe = Path.Combine(Path.GetTempPath(), ".net", Path.GetFileNameWithoutExtension(exe));
-        using var _ = Process.Start(DonMay.LenhDonNot(conLai, thuMucPhanMem, bungExe));
-        return true;
+        _conLai = DonMay.XoaFile(thuMucPhanMem, DonMay.FileCuaPhanMem(thuMucPhanMem)).OrderByDescending(LaExe).ToList();
+        // Phần mềm đang chạy nên luôn giữ exe và file dữ liệu; còn lại là bị chặn, ví dụ bởi phần mềm diệt virus
+        return _conLai.Where(f => !LaExe(f) && Path.GetFileName(f) != TimGoiDuLieu.TenFile).ToList();
     }
 
-    /// <summary>null trên máy nhân viên, hoặc khi chuỗi kết nối trỏ sang máy khác: không bao giờ xóa CSDL của máy khác.</summary>
-    private SqlConnectionStringBuilder? CSDLTrenMayNay()
+    public void DonNotSauKhiDong()
+    {
+        if (_conLai.Count == 0) return;
+        // .NET bung các thư viện trong file exe ra %Temp%\.net\<tên exe>
+        var bungExe = Path.Combine(Path.GetTempPath(), ".net", Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? ""));
+        using var _ = Process.Start(DonMay.LenhDonNot(_conLai, thuMucPhanMem, bungExe));
+    }
+
+    private static bool LaExe(string file) => file.Equals(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// null trên máy nhân viên, hoặc khi chuỗi kết nối trỏ sang máy khác: không bao giờ xóa CSDL của máy khác.
+    /// Chưa chọn vai trò thì phần mềm chưa tạo CSDL nào, trừ khi bản 2.x từng chạy ở đây: mở được mới tính là có.
+    /// </summary>
+    private async Task<SqlConnectionStringBuilder?> CSDLTrenMayNayAsync(CancellationToken ct)
+    {
+        var csdl = ChuoiKetNoiMayNay();
+        if (csdl is null || daChonVaiTro()) return csdl;
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.Database.CanConnectAsync(ct) ? csdl : null;
+    }
+
+    private SqlConnectionStringBuilder? ChuoiKetNoiMayNay()
     {
         if (config[KhoCauHinhKetNoi.KhoaKieu] == nameof(KieuKetNoi.MayNhanVien)) return null;
         var b = new SqlConnectionStringBuilder(config.GetConnectionString("Default") ?? DependencyInjection.ConnectionStringMacDinh);

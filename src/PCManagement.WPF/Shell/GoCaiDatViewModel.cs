@@ -51,11 +51,12 @@ public partial class GoCaiDatViewModel(IGoCaiDatService goCaiDat, IAuthService a
         if (Environment.ProcessPath is { } exe) DauVetWindows.XoaLoiTat(exe);
         if (await Task.Run(DauVetWindows.CoLuatTuongLua) && !await DauVetWindows.XoaLuatTuongLuaAsync())
             conSot.Add("luật tường lửa \"PCManagement SQL 1433\" (Windows Defender Firewall → Inbound Rules)");
+        conSot.AddRange(goCaiDat.XoaPhanMem());
 
         dialog.ThongBao("Đã gỡ PC Advisor. Phần mềm sẽ đóng và tự xóa nốt trong vài giây."
             + (kq.FileSaoLuu is null ? "" : $"\n\nBản sao lưu: {kq.FileSaoLuu}")
             + (conSot.Count == 0 ? "" : "\n\nChưa xóa được, bạn tự xóa giúp:\n• " + string.Join("\n• ", conSot)), "Gỡ cài đặt");
-        goCaiDat.XoaPhanMem();
+        goCaiDat.DonNotSauKhiDong();
         System.Windows.Application.Current.Shutdown();
     });
 }

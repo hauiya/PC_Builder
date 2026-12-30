@@ -97,7 +97,7 @@ Giải nén bản mới ra thư mục khác rồi mở. Dữ liệu nằm trong 
 | Luật tường lửa `PCManagement SQL 1433` (Windows hỏi quyền) | File zip đã tải về |
 | Máy chủ: cơ sở dữ liệu `PCComponentDB` và tài khoản SQL `nhanvien_app` | |
 
-Phần nào không xóa được thì phần mềm ghi rõ tên để bạn tự xóa. Không dùng tới SQL Server hay LocalDB nữa thì gỡ ở **Settings → Apps** của Windows.
+Phần nào không xóa được, ví dụ bị phần mềm diệt virus chặn, thì phần mềm ghi rõ tên để bạn tự xóa. Không dùng tới SQL Server hay LocalDB nữa thì gỡ ở **Settings → Apps** của Windows.
 
 Phần mềm không mở lên được nữa: xóa thư mục phần mềm và `%AppData%\PCManagement`; trên máy chủ, mở SSMS và xóa database `PCComponentDB`.
 

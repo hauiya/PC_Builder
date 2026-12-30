@@ -186,7 +186,7 @@ dotnet run --project src\PCManagement.WPF
 
 | Việc | Lệnh |
 |---|---|
-| Chạy test (353 test, không cần SQL Server) | `dotnet test PCManagement.sln` |
+| Chạy test (357 test, không cần SQL Server) | `dotnet test PCManagement.sln` |
 | Đóng gói `publish\PCAdvisor_<phiên bản>_win-x64.zip` | `.\scripts\DongGoi.ps1` |
 | Bản chạy thử lưu XML, không cần SQL Server | `dotnet run --project demo\PCAdvisor.Demo` |
 

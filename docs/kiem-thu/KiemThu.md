@@ -4,11 +4,11 @@ Phiên bản: **3.0.0** (30/12/2026).
 
 | Loại | Kết quả |
 |---|---|
-| Test tự động | 353/353 đạt |
+| Test tự động | 357/357 đạt |
 | Kịch bản giao diện của các bản trước (UI-01 – UI-15) | Đã chạy trên SQL Server thật ở các bản tới 2.7, chưa chạy lại với V3 |
 | Kịch bản mới của V3 (V3-01 – V3-12) | **Chưa chạy trên máy thật**, mới có test tự động cho từng phần |
 
-## 1. Test tự động (xUnit) – 353 test, chạy bằng `dotnet test`
+## 1. Test tự động (xUnit) – 357 test, chạy bằng `dotnet test`
 
 Test chạy trên EF Core InMemory (`TestData/InMemoryDb.cs`), **không cần SQL Server**. Mọi file và thư mục tạm đều nằm trong `%TEMP%`, không ghi vào `%AppData%` thật.
 
@@ -30,7 +30,7 @@ Test chạy trên EF Core InMemory (`TestData/InMemoryDb.cs`), **không cần SQ
 | Settings | `BaoCaoDoanhSoTests` | 5 | Đơn đã chốt trong tháng, gộp theo ngày và nhân viên |
 | Infrastructure | `MoDuLieuTests` | 10 | Chưa chọn vai trò thì chưa bật, chưa cài, chưa tạo gì; chỉ máy chủ tạo cơ sở dữ liệu; máy nhân viên không tạo |
 | Infrastructure | `TuDongKetNoiTests`, `KetNoiTests` | 53 | Tìm, bật và chờ SQL Server; chuỗi kết nối; mật khẩu được mã hóa; tài khoản `nhanvien_app` trong phần mềm khớp với script SQL |
-| Infrastructure | `GoCaiDatTests` | 18 | Chỉ xóa file trong danh sách; giữ file lạ; không xóa cơ sở dữ liệu của máy khác; không cho sao lưu vào thư mục sắp xóa |
+| Infrastructure | `GoCaiDatTests` | 22 | Chỉ xóa file trong danh sách; giữ file lạ; kể tên file bị chặn không xóa được; không xóa cơ sở dữ liệu của máy khác; không cho sao lưu vào thư mục sắp xóa |
 | Infrastructure | `DataSeederTests`, `DuLieuMauTests`, `MoHinhCSDLTests` | 21 | Cơ sở dữ liệu mới chỉ có danh mục nền; chạy lại không nhân đôi; thông số của 95 linh kiện có sẵn hợp lệ; bảo hành 0 tháng lưu đúng là 0 |
 | Infrastructure | `DungChungNhieuMayTests` | 9 | Hai máy cùng sửa → báo xung đột; ảnh dùng chung |
 
@@ -83,7 +83,7 @@ Cách đo và số liệu đầy đủ: [ThuatToanDeXuat.md](../thiet-ke/ThuatTo
 
 ## 5. Kiểm tra trước khi phát hành 3.0.0
 - [x] `dotnet build`: 0 lỗi, 0 cảnh báo
-- [x] `dotnet test`: 353/353 đạt (30/12/2026)
+- [x] `dotnet test`: 357/357 đạt (30/12/2026)
 - [x] Bản chạy thử `demo/PCAdvisor.Demo` build được
 - [x] `scripts\DongGoi.ps1` tạo `publish\PCAdvisor_3.0.0_win-x64.zip`; trong gói có `PCManagement.DuLieu.dll`, `go-cai-dat.txt` và bộ cài LocalDB
 - [ ] Chạy `PCManagement.exe` trong gói và làm các kịch bản ở mục 2 trên máy thật
