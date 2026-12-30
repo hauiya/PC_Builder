@@ -1,5 +1,6 @@
 using PCManagement.Application.Compatibility.Models;
 using PCManagement.Domain.Common;
+using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
 
 namespace PCManagement.Application.Compatibility.Rules;
@@ -16,8 +17,10 @@ public class R5_CongSuatNguonRule : QuyTacCoSo
     public override string MaQuyTac => "R5";
     public override string TenQuyTac => "Công suất và đầu cấp nguồn";
 
-    public static int CongSuatCan(CauHinh ch, decimal heSo)
-        => (int)Math.Ceiling(((ch.CPU?.TDP ?? 0) + (ch.VGA?.TDP ?? 0) + CongSuatKhac) * heSo);
+    public static int CongSuatCan(CauHinh ch, decimal heSo) => CongSuatCan(ch.CPU, ch.VGA, heSo);
+
+    public static int CongSuatCan(CPU? cpu, VGA? vga, decimal heSo)
+        => (int)Math.Ceiling(((cpu?.TDP ?? 0) + (vga?.TDP ?? 0) + CongSuatKhac) * heSo);
 
     public override IEnumerable<KetQuaKiemTra> KiemTra(CauHinh ch, BoiCanhKiemTra bc)
     {

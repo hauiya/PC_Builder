@@ -143,7 +143,9 @@ public class ImportService(
         // Hãng sắp theo độ dài tên giảm dần để "Cooler Master" thắng "Cooler"
         var hangTheoTen = hangs.Select(h => (Khoa: ChuanHoa.Chu(h.TenHang), Hang: h))
             .Concat(hangs.Select(h => (Khoa: ChuanHoa.Chu(h.MaHang), Hang: h)))
-            .Where(x => x.Khoa.Length > 0).OrderByDescending(x => x.Khoa.Length).ToList();
+            .Where(x => x.Khoa.Length > 0).OrderByDescending(x => x.Khoa.Length)
+            .Select(x => (x.Khoa, Cum: $" {x.Khoa} ", x.Hang)).ToList();
+        var nhomTheoChu = new Dictionary<string, string?>();   // cột Danh mục chỉ có vài giá trị lặp lại ở mọi dòng
 
         int Cot(string truong) => anhXa.LayCot(truong) is { } c ? IndexOf(bang.TieuDeCot, c) : -1;
         var cTen = Cot(AnhXaCot.TenLK);
@@ -195,12 +197,14 @@ public class ImportService(
             // ---- Ghép trùng: PartNumber → Mã → Tên ----
             LinhKienDeGhep? khop = null;
             string? cachKhop = null;
-            if (!string.IsNullOrWhiteSpace(part) && theoPart.TryGetValue(ChuanHoa.Chu(part), out var k1)) { khop = k1; cachKhop = "PartNumber"; }
+            var tenChuan = ChuanHoa.Chu(ten);
+            var partChuan = ChuanHoa.Chu(part);
+            if (!string.IsNullOrWhiteSpace(part) && theoPart.TryGetValue(partChuan, out var k1)) { khop = k1; cachKhop = "PartNumber"; }
             else if (O(cMa) is { Length: > 0 } ma && theoMa.TryGetValue(ma.ToUpperInvariant(), out var k2)) { khop = k2; cachKhop = "Mã"; }
-            else if (theoTen.TryGetValue(ChuanHoa.Chu(ten), out var k3)) { khop = k3; cachKhop = "Tên"; }
+            else if (theoTen.TryGetValue(tenChuan, out var k3)) { khop = k3; cachKhop = "Tên"; }
 
             // Trùng trong chính file: dòng sau bị báo lỗi
-            var khoa = khop?.MaLK ?? (string.IsNullOrWhiteSpace(part) ? "TEN:" + ChuanHoa.Chu(ten) : "PN:" + ChuanHoa.Chu(part));
+            var khoa = khop?.MaLK ?? (string.IsNullOrWhiteSpace(part) ? "TEN:" + tenChuan : "PN:" + partChuan);
             if (khoaDaGap.TryGetValue(khoa, out var dongTruoc)) { ketQua.Add(Loi($"Trùng với dòng {dongTruoc} trong file.")); continue; }
             khoaDaGap[khoa] = soDong;
 
@@ -220,7 +224,9 @@ public class ImportService(
             }
 
             // ---- Linh kiện mới: cần nhóm và hãng ----
-            var maNhom = NhanDangNhom(O(cNhom), nhoms) ?? anhXa.MaNhomMacDinh;
+            var chuNhom = O(cNhom) ?? "";
+            if (!nhomTheoChu.TryGetValue(chuNhom, out var maNhom)) nhomTheoChu[chuNhom] = maNhom = NhanDangNhom(chuNhom, nhoms);
+            maNhom ??= anhXa.MaNhomMacDinh;
             if (maNhom is null) { ketQua.Add(Loi("Không xác định được nhóm (chọn \"Nhóm mặc định\" ở bước 2).")); continue; }
 
             string? maHang = null, tenHang = null;
@@ -228,15 +234,16 @@ public class ImportService(
             var hangText = O(cHang);
             if (!string.IsNullOrWhiteSpace(hangText))
             {
-                var h = hangTheoTen.FirstOrDefault(x => x.Khoa == ChuanHoa.Chu(hangText)).Hang;
+                var hangChuan = ChuanHoa.Chu(hangText);
+                var h = hangTheoTen.Find(x => x.Khoa == hangChuan).Hang;
                 if (h is not null) { maHang = h.MaHang; tenHang = h.TenHang; }
                 else if (ChuanHoa.MaHang(hangText).Length > 0) { maHang = ChuanHoa.MaHang(hangText); tenHang = hangText; hangMoi = true; }
             }
             else
             {
                 // Không có cột hãng: tìm tên hãng nằm trong tên sản phẩm
-                var tenChuan = " " + ChuanHoa.Chu(ten) + " ";
-                var h = hangTheoTen.FirstOrDefault(x => tenChuan.Contains(" " + x.Khoa + " ")).Hang;
+                var cumTen = $" {tenChuan} ";
+                var h = hangTheoTen.Find(x => cumTen.Contains(x.Cum)).Hang;
                 if (h is not null) { maHang = h.MaHang; tenHang = h.TenHang; }
             }
             if (maHang is null) { ketQua.Add(Loi("Không xác định được hãng (thêm cột Hãng hoặc ghi hãng trong tên).")); continue; }
