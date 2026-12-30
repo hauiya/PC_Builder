@@ -2,14 +2,14 @@ using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
 
-namespace PCAdvisor.Mau;
+namespace PCManagement.DuLieu;
 
 /// <summary>
-/// Linh kiện mẫu cho bản chạy thử và test (giá tham khảo, không phải báo giá thật).
+/// Linh kiện của gói nạp nhanh, cũng dùng cho bản chạy thử và test (giá tham khảo, không phải báo giá thật).
 /// Mỗi nhóm có ≥ 10 linh kiện với đủ thông số cho kiểm tra tương thích và đề xuất.
 /// Mã hãng = tên hãng viết hoa bỏ ký tự đặc biệt (giống DataSeeder): "G.Skill" → "GSKILL".
 /// </summary>
-internal static class DuLieuMauLinhKien
+internal static class DanhSachLinhKien
 {
     private static readonly string[] TatCaSocket = ["LGA1700", "LGA1851", "AM4", "AM5"];
 

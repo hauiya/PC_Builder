@@ -7,7 +7,7 @@ using PCManagement.Application.Import.Services;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
 using PCManagement.Infrastructure.Import;
-using PCAdvisor.Mau;
+using PCManagement.DuLieu;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Import;
 using PCManagement.Tests.TestData;
@@ -99,7 +99,7 @@ public class ImportServiceTests
         await sv.XemTruocAsync(bang, await sv.GoiYAnhXaAsync(bang, "NPP001"));
 
         await using var ctx = db.CreateDbContext();
-        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await ctx.LinhKiens.CountAsync());
+        Assert.Equal(DanhSachLinhKien.TaoDanhSach().Count, await ctx.LinhKiens.CountAsync());
         Assert.Equal(6, await ctx.LichSuGias.CountAsync());
         Assert.Equal(0, await ctx.LanNhapFiles.CountAsync());
     }

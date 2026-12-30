@@ -57,7 +57,9 @@ public static class DependencyInjection
         services.AddSingleton<IBaoCaoDoanhSoExporter, BaoCaoDoanhSoExporter>();
         services.AddTransient<IBackupService>(sp => new SaoLuuService(
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>()));
-        services.AddTransient<IDuLieuMauService, DuLieuMauService>();
+        services.AddTransient<IDuLieuCoSanService>(sp => new DuLieuCoSanService(
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>(), sp.GetRequiredService<IBackupService>(),
+            sp.GetRequiredService<INguoiDungHienTai>(), () => TimGoiDuLieu.Tim(AppContext.BaseDirectory)));
         return services;
     }
 }

@@ -27,7 +27,7 @@ public partial class DashboardViewModel(
     IPhienDangNhap phien,
     INavigationService navigation,
     IBaoCaoDoanhSoService baoCaoDoanhSo,
-    IDuLieuMauService duLieuMau,
+    IDuLieuCoSanService duLieuCoSan,
     IFilePickerService filePicker,
     IDialogService dialog) : BaseViewModel, INavigationAware
 {
@@ -57,8 +57,8 @@ public partial class DashboardViewModel(
                 ViecCanChuYs.Add(new($"{soNguoi} người quên mật khẩu, đang chờ cấp lại.", "CanhBao", typeof(TaiKhoanViewModel)));
             if (tq.ChuaCoTenCuaHang)
                 ViecCanChuYs.Add(new("Chưa nhập tên, địa chỉ, số điện thoại cửa hàng để in trên báo giá.", "CanhBao", typeof(CaiDatViewModel)));
-            if (await duLieuMau.DemAsync() is > 0 and var soMau)
-                ViecCanChuYs.Add(new($"Danh mục còn {soMau} linh kiện mẫu của bản cũ – xóa ở Cài đặt để chỉ còn dữ liệu của cửa hàng.", "ThongTin", typeof(CaiDatViewModel)));
+            if (await duLieuCoSan.DemAsync() is { TuBanCu: true, SoLuong: > 0 and var soMau })
+                ViecCanChuYs.Add(new($"Danh mục còn {soMau} linh kiện mẫu do bản cũ tự nạp – xóa ở Cài đặt để chỉ còn dữ liệu của cửa hàng.", "ThongTin", typeof(CaiDatViewModel)));
             if (tq.LanSaoLuuCuoi is null)
                 ViecCanChuYs.Add(new("Chưa sao lưu dữ liệu lần nào.", "CanhBao", typeof(CaiDatViewModel)));
             else if ((DateTime.Now - tq.LanSaoLuuCuoi.Value).TotalDays > 7)

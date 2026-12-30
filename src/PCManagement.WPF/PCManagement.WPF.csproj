@@ -25,6 +25,12 @@
     <ProjectReference Include="..\PCManagement.Domain\PCManagement.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- File nạp nhanh dữ liệu nằm cạnh file chạy, không gộp vào exe: phần mềm chỉ mở khi người dùng bấm nạp -->
+    <ProjectReference Include="..\PCManagement.DuLieu\PCManagement.DuLieu.csproj" ReferenceOutputAssembly="false" />
+    <None Include="..\PCManagement.DuLieu\bin\$(Configuration)\net8.0\PCManagement.DuLieu.dll" Link="PCManagement.DuLieu.dll" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />
   </ItemGroup>

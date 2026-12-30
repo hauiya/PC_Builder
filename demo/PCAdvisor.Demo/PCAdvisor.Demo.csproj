@@ -18,11 +18,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Dữ liệu mẫu chỉ có ở bản chạy thử và project test; ảnh có tên file = mã linh kiện -->
-    <Compile Include="..\DuLieuMau\*.cs" LinkBase="DuLieuMau" />
-    <EmbeddedResource Include="..\DuLieuMau\AnhMau\*.jpg" LogicalName="AnhMau.%(Filename)%(Extension)" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\..\src\PCManagement.WPF\PCManagement.WPF.csproj" />
+    <ProjectReference Include="..\..\src\PCManagement.DuLieu\PCManagement.DuLieu.csproj" />
   </ItemGroup>
 </Project>

@@ -15,7 +15,7 @@ namespace PCManagement.WPF.Features.Settings.ViewModels;
 public partial class CaiDatViewModel(
     ICaiDatService caiDatService,
     IBackupService backupService,
-    IDuLieuMauService duLieuMau,
+    IDuLieuCoSanService duLieuCoSan,
     IImageStorage imageStorage,
     IFilePickerService filePicker,
     IDialogService dialog,
@@ -48,7 +48,7 @@ public partial class CaiDatViewModel(
         HieuLucNgay = cd.HieuLucBaoGiaNgay.ToString(Inv);
         TyLeCaoCap = cd.TyLeCaoCap.ToString("0.##", Inv);
         HeSoDuPhongNguon = cd.HeSoDuPhongNguon.ToString("0.##", Inv);
-        SoLinhKienMau = await duLieuMau.DemAsync();
+        SoLinhKienCoSan = (await duLieuCoSan.DemAsync()).SoLuong;
         ThongBaoThanhCong = null;
     });
 
@@ -96,23 +96,23 @@ public partial class CaiDatViewModel(
     [RelayCommand]
     private void MoKetNoi() => ketNoi.MoManHinh();
 
-    // ================= Dữ liệu mẫu của bản 2.x =================
+    // ================= Linh kiện có sẵn (bản 2.x tự nạp, hoặc nạp nhanh ở màn Danh mục) =================
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CoLinhKienMau))]
-    private int _soLinhKienMau;
-    public bool CoLinhKienMau => SoLinhKienMau > 0;
+    [NotifyPropertyChangedFor(nameof(CoLinhKienCoSan))]
+    private int _soLinhKienCoSan;
+    public bool CoLinhKienCoSan => SoLinhKienCoSan > 0;
 
     [RelayCommand]
-    private Task XoaDuLieuMauAsync() => ChayAsync(async () =>
+    private Task XoaLinhKienCoSanAsync() => ChayAsync(async () =>
     {
         ThongBaoThanhCong = null;
         if (!dialog.XacNhan(
-                $"Xóa {SoLinhKienMau} linh kiện mẫu của bản cũ?\n\nLinh kiện bạn đã sửa hoặc đã đưa vào báo giá thì giữ lại.\n" +
-                $"Dữ liệu hiện tại được tự sao lưu trước vào:\n{ThuMucTuDong}", "Xóa dữ liệu mẫu"))
+                $"Xóa {SoLinhKienCoSan} linh kiện có sẵn?\n\nLinh kiện bạn đã sửa hoặc đã đưa vào báo giá thì giữ lại.\n" +
+                $"Dữ liệu hiện tại được tự sao lưu trước vào:\n{ThuMucTuDong}", "Xóa linh kiện có sẵn"))
             return;
-        var kq = await duLieuMau.XoaAsync();
-        SoLinhKienMau = 0;
-        ThongBaoThanhCong = $"Đã xóa {kq.DaXoa} linh kiện mẫu." + (kq.GiuLai > 0 ? $" Giữ lại {kq.GiuLai} linh kiện đã sửa hoặc đã có trong báo giá." : "");
+        var kq = await Task.Run(() => duLieuCoSan.XoaAsync());
+        SoLinhKienCoSan = 0;
+        ThongBaoThanhCong = $"Đã xóa {kq.DaXoa} linh kiện có sẵn." + (kq.GiuLai > 0 ? $" Giữ lại {kq.GiuLai} linh kiện đã sửa hoặc đã có trong báo giá." : "");
     });
 
     // ================= Sao lưu & khôi phục =================

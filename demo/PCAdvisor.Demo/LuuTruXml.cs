@@ -9,12 +9,14 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using PCAdvisor.Mau;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Application.Settings.Dtos;
+using PCManagement.Domain.Common;
+using PCManagement.DuLieu;
 using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.Persistence;
+using PCManagement.Infrastructure.Persistence.Seed;
 
 namespace PCAdvisor.Demo;
 
@@ -52,8 +54,8 @@ public static class LuuTruXmlExtensions
         services.AddTransient<IBackupService>(sp => new SaoLuuService(
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<IImageStorage>(),
             Path.Combine(thuMucDuLieu, "SaoLuuTuDong")));
-        services.RemoveAll<IDuLieuMauService>();
-        services.AddSingleton<IDuLieuMauService, GiuDuLieuMau>();
+        services.RemoveAll<IDuLieuCoSanService>();
+        services.AddSingleton<IDuLieuCoSanService, GiuDuLieuCoSan>();
         return services;
     }
 }
@@ -63,11 +65,13 @@ internal sealed class DemoDbFactory(DbContextOptions<AppDbContext> options) : ID
     public AppDbContext CreateDbContext() => new(options);
 }
 
-/// <summary>Bản chạy thử cần dữ liệu mẫu để xem thử nên không mời xóa.</summary>
-internal sealed class GiuDuLieuMau : IDuLieuMauService
+/// <summary>Bản chạy thử luôn tự nạp dữ liệu có sẵn để xem thử, nên không mời nạp hay xóa.</summary>
+internal sealed class GiuDuLieuCoSan : IDuLieuCoSanService
 {
-    public Task<int> DemAsync(CancellationToken ct = default) => Task.FromResult(0);
-    public Task<KetQuaXoaMau> XoaAsync(CancellationToken ct = default) => throw new NotSupportedException();
+    public Task<int> SoNapDuocAsync(CancellationToken ct = default) => Task.FromResult(0);
+    public Task<KetQuaNapNhanh> NapAsync(CancellationToken ct = default) => throw new NotSupportedException();
+    public Task<LinhKienCoSan> DemAsync(CancellationToken ct = default) => Task.FromResult(new LinhKienCoSan(0, false));
+    public Task<KetQuaXoaCoSan> XoaAsync(CancellationToken ct = default) => throw new NotSupportedException();
 }
 
 /// <summary>Mở app: nạp file XML (nếu có) vào bộ nhớ, rồi nạp dữ liệu mẫu nếu chưa có.</summary>
@@ -78,8 +82,14 @@ internal sealed class KhoiTaoTuFileXml(KhoFileXml kho, IDbContextFactory<AppDbCo
         await using var db = await factory.CreateDbContextAsync(ct);
         await db.Database.EnsureCreatedAsync(ct);
         kho.Nap(db);
-        await DuLieuMau.NapAsync(db, ct);   // lần đầu: tạo 95 linh kiện mẫu + admin/admin123; các lần sau: không đổi gì
-        await AnhMauSeeder.GanAnhAsync(db, anh.ThuMucAnh, ct);
+        await DataSeeder.SeedAsync(db, ct);   // danh mục nền + admin/admin123
+        if (!await db.LinhKiens.AnyAsync(ct))   // lần đầu: thêm 95 linh kiện để có cái xem thử
+        {
+            var goi = new GoiDuLieu();
+            (await db.CaiDats.FirstAsync(c => c.Khoa == KhoaCaiDat.TenCuaHang, ct)).GiaTri = "Cửa hàng linh kiện PC";
+            await DuLieuCoSanService.GhiAsync(db, goi, "ND001", anhTrongCSDL: false, ct);
+            DuLieuCoSanService.ChepAnh(goi, anh.ThuMucAnh);
+        }
         kho.Ghi();
     }
 }

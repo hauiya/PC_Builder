@@ -4,7 +4,7 @@ using PCManagement.Application.Compatibility.Abstractions;
 using PCManagement.Application.Compatibility.Models;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
-using PCAdvisor.Mau;
+using PCManagement.DuLieu;
 using PCManagement.Infrastructure.Persistence.Seed;
 using PCManagement.Tests.TestData;
 
@@ -13,7 +13,7 @@ namespace PCManagement.Tests.Compatibility;
 /// <summary>Chạy cả bộ 9 quy tắc (qua DI như ứng dụng thật) trên linh kiện của dữ liệu mẫu.</summary>
 public class CauHinhThatTests
 {
-    private static readonly IReadOnlyList<LinhKien> Mau = DuLieuMauLinhKien.TaoDanhSach();
+    private static readonly IReadOnlyList<LinhKien> Mau = DanhSachLinhKien.TaoDanhSach();
     private static T Lay<T>(string ma) where T : LinhKien => (T)Mau.Single(l => l.MaLK == ma);
 
     private static ICompatibilityEngine TaoEngine()

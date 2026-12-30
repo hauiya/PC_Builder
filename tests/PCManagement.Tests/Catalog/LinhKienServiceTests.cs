@@ -6,7 +6,6 @@ using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCAdvisor.Mau;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Tests.TestData;

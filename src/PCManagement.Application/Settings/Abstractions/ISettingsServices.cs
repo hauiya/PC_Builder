@@ -31,15 +31,6 @@ public interface IBackupService
     string ThuMucTuDong { get; }
 }
 
-/// <summary>Linh kiện mẫu mà các bản 2.x tự nạp vào CSDL. Từ V3, CSDL mới không còn dữ liệu này.</summary>
-public interface IDuLieuMauService
-{
-    /// <summary>Số linh kiện mẫu còn nguyên như lúc nạp: chưa sửa và chưa có trong báo giá nào.</summary>
-    Task<int> DemAsync(CancellationToken ct = default);
-    /// <summary>Tự sao lưu, rồi xóa linh kiện mẫu còn nguyên và nhà phân phối mẫu chưa dùng. Thứ cửa hàng đã dùng thì giữ lại.</summary>
-    Task<KetQuaXoaMau> XoaAsync(CancellationToken ct = default);
-}
-
 public interface IAuthService
 {
     /// <summary>Đúng thì đặt phiên đăng nhập và trả về true. Sai tên / mật khẩu / tài khoản bị khóa → false.</summary>

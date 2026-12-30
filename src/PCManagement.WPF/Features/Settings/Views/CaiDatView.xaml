@@ -94,16 +94,16 @@
                 </DockPanel>
             </Border>
 
-            <!-- Chỉ hiện khi CSDL từ bản 2.x còn linh kiện mẫu -->
+            <!-- Chỉ hiện khi danh mục còn linh kiện có sẵn chưa ai dùng -->
             <Border Style="{StaticResource The}" Margin="0,0,0,12"
-                    Visibility="{Binding CoLinhKienMau, Converter={StaticResource BoolToVisibility}}">
+                    Visibility="{Binding CoLinhKienCoSan, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Xóa dữ liệu mẫu…" Command="{Binding XoaDuLieuMauCommand}"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource NutPhu}" Content="Xóa linh kiện có sẵn…" Command="{Binding XoaLinhKienCoSanCommand}"
                             VerticalAlignment="Center" Margin="16,0,0,0"/>
                     <StackPanel>
-                        <TextBlock Text="Dữ liệu mẫu của bản cũ" Style="{StaticResource TieuDeMuc}"/>
+                        <TextBlock Text="Linh kiện có sẵn" Style="{StaticResource TieuDeMuc}"/>
                         <TextBlock Style="{StaticResource ChuPhu}">
-                            <Run Text="Danh mục còn"/> <Run Text="{Binding SoLinhKienMau, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="linh kiện mẫu chưa ai dùng tới. Xóa đi để danh mục chỉ còn linh kiện của cửa hàng."/>
+                            <Run Text="Danh mục còn"/> <Run Text="{Binding SoLinhKienCoSan, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="linh kiện có sẵn chưa ai dùng tới (nạp nhanh, hoặc do bản cũ tự nạp). Xóa đi để danh mục chỉ còn linh kiện của cửa hàng."/>
                         </TextBlock>
                     </StackPanel>
                 </DockPanel>

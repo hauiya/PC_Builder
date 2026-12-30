@@ -9,7 +9,7 @@ using PCManagement.Domain.Entities.HeThong;
 using PCManagement.Domain.Entities.Quotation;
 using PCManagement.Domain.Enums;
 using PCManagement.Infrastructure.Backup;
-using PCAdvisor.Mau;
+using PCManagement.DuLieu;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Settings;
@@ -125,7 +125,7 @@ public sealed class SaoLuuServiceTests : IDisposable
         await Assert.ThrowsAsync<ValidationException>(() => sv.KhoiPhucAsync(file));
 
         await using var kt = db.CreateDbContext();
-        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
+        Assert.Equal(DanhSachLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class SaoLuuServiceTests : IDisposable
         await Assert.ThrowsAsync<ValidationException>(() => sv.KhoiPhucAsync(file));
 
         await using var kt = db.CreateDbContext();
-        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
+        Assert.Equal(DanhSachLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
         Assert.False(Directory.Exists(Path.Combine(_goc, "TuDong")));
     }
 
@@ -195,7 +195,7 @@ public sealed class SaoLuuServiceTests : IDisposable
         await Assert.ThrowsAsync<ValidationException>(() => sv.KhoiPhucAsync(file));
 
         await using var kt = db.CreateDbContext();
-        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
+        Assert.Equal(DanhSachLinhKien.TaoDanhSach().Count, await kt.LinhKiens.CountAsync());
         Assert.NotEqual(0, await kt.NguoiDungs.CountAsync());
     }
 }

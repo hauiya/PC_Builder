@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCAdvisor.Mau;
+using PCManagement.DuLieu;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Infrastructure;
@@ -84,7 +84,7 @@ public class DuLieuMauTests
     [Fact]
     public void MaLinhKien_KhongTrung()
     {
-        var ds = DuLieuMauLinhKien.TaoDanhSach();
+        var ds = DanhSachLinhKien.TaoDanhSach();
         Assert.Equal(ds.Count, ds.Select(l => l.MaLK).Distinct().Count());
     }
 

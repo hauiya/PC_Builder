@@ -47,9 +47,14 @@ public record NguoiDungDto(string MaND, string TenDangNhap, string HoTen, VaiTro
 /// <param name="SoYeuCauMatKhau">Số người đang chờ người này cấp lại mật khẩu.</param>
 public record TinhTrangPhien(string? LyDoDangXuat, int SoYeuCauMatKhau);
 
-/// <param name="GiuLai">Linh kiện mẫu cửa hàng đã sửa hoặc đã đưa vào báo giá nên không xóa.</param>
+public record KetQuaNapNhanh(int SoLinhKien, int SoAnh, int SoNhaPhanPhoi);
+
+/// <param name="TuBanCu">Do bản 2.x tự nạp chứ không phải người dùng bấm nạp nhanh.</param>
+public record LinhKienCoSan(int SoLuong, bool TuBanCu);
+
+/// <param name="GiuLai">Linh kiện có sẵn mà cửa hàng đã sửa hoặc đã đưa vào báo giá nên không xóa.</param>
 /// <param name="FileSaoLuu">Bản sao lưu làm ngay trước khi xóa.</param>
-public record KetQuaXoaMau(int DaXoa, int GiuLai, string FileSaoLuu);
+public record KetQuaXoaCoSan(int DaXoa, int GiuLai, string FileSaoLuu);
 
 /// <summary>Kết quả sao lưu.</summary>
 public record KetQuaSaoLuu(string DuongDan, long KichThuocByte, int SoBanGhi, int SoAnh);

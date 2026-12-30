@@ -22,7 +22,7 @@ public class LinhKienConfiguration : IEntityTypeConfiguration<LinhKien>
         b.Property(x => x.PartNumber).HasMaxLength(50);
         b.Property(x => x.TenLK).HasMaxLength(200).IsRequired();
         b.Property(x => x.Anh).HasMaxLength(260);
-        b.Property(x => x.BaoHanhThang).HasDefaultValue(36);
+        b.Property(x => x.BaoHanhThang).HasDefaultValue(36).HasSentinel(36);   // không có HasSentinel thì EF lưu bảo hành 0 tháng thành 36
         b.Property(x => x.NgayCapNhatGia).HasDefaultValueSql("SYSDATETIME()");
         b.Property(x => x.NgayTao).HasDefaultValueSql("SYSDATETIME()");
         b.Property(x => x.PhienBan).IsConcurrencyToken();
