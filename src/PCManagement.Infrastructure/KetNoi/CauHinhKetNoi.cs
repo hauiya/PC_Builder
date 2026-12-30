@@ -20,6 +20,9 @@ public record CauHinhKetNoi
 {
     public const int CongMacDinh = 1433;
     public const string TenCSDLMacDinh = "PCComponentDB";
+    /// <summary>Tài khoản SQL mà database/02_TaoTaiKhoanNhanVien.sql tạo trên máy chủ. Hai bên phải khớp nhau, có test canh việc này.</summary>
+    public const string TaiKhoanMacDinh = "nhanvien_app";
+    public const string MatKhauMacDinh = "123456";
 
     public KieuKetNoi Kieu { get; init; } = KieuKetNoi.MotMay;
     /// <summary>Người dùng đã tự chọn <see cref="Kieu"/>. Bản 2.x không ghi mục này: máy nào mở phần mềm cũng bị coi là máy chủ.</summary>
@@ -37,6 +40,13 @@ public record CauHinhKetNoi
     public string TenCSDL { get; init; } = TenCSDLMacDinh;
     public string TaiKhoan { get; init; } = "";
     public string MatKhau { get; init; } = "";
+
+    /// <summary>Chưa nhập tài khoản SQL thì điền sẵn tài khoản mặc định, máy nhân viên chỉ còn phải gõ địa chỉ máy chủ.</summary>
+    public CauHinhKetNoi DienTaiKhoanMacDinh() => this with
+    {
+        TaiKhoan = TaiKhoan.Length > 0 ? TaiKhoan : TaiKhoanMacDinh,
+        MatKhau = MatKhau.Length > 0 || TaiKhoan is not ("" or TaiKhoanMacDinh) ? MatKhau : MatKhauMacDinh,
+    };
 
     /// <summary>null khi dùng chuỗi kết nối trong appsettings.</summary>
     public string? TaoChuoiKetNoi()

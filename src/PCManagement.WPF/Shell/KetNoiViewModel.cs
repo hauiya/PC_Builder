@@ -19,7 +19,7 @@ public partial class KetNoiViewModel : BaseViewModel
     public KetNoiViewModel(KhoCauHinhKetNoi kho, string tenServerGoiY, string? loi)
     {
         _kho = kho;
-        var c = kho.Doc();
+        var c = kho.Doc().DienTaiKhoanMacDinh();
         _kieu = c.Kieu;
         _tenServer = tenServerGoiY;
         HuongDanMayQuanLy = tenServerGoiY.Length > 0

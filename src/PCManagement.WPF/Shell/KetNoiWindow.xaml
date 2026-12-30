@@ -48,7 +48,7 @@
                 <TextBlock Text="Mật khẩu SQL" Style="{StaticResource NhanO}"/>
                 <PasswordBox x:Name="oMatKhau" AutomationProperties.Name="Mật khẩu SQL"/>
                 <TextBlock Style="{StaticResource ChuPhu}" Margin="0,6,0,0"
-                           Text="Đây là tài khoản của SQL Server, khác với tài khoản đăng nhập phần mềm. Mật khẩu được mã hóa và chỉ lưu trên máy này."/>
+                           Text="Đã điền sẵn tài khoản mặc định, chỉ sửa khi máy chủ đặt mật khẩu khác. Đây là tài khoản của SQL Server, khác với tài khoản đăng nhập phần mềm."/>
             </StackPanel>
 
             <c:HopThongBao NoiDung="{Binding ThongBaoLoi}" Margin="0,14,0,0"/>

@@ -24,7 +24,7 @@ public static class LoiKetNoi
         if (TimLoiSql(ex) is not { } s) return null;
         return s.Number switch
         {
-            18456 => "Sai tài khoản hoặc mật khẩu SQL. Nếu chắc chắn đúng, kiểm tra SQL Server trên máy chủ đã bật \"SQL Server and Windows Authentication mode\" và đã khởi động lại.",
+            18456 => "Máy chủ không nhận tài khoản hoặc mật khẩu SQL. Trên máy chủ, kiểm tra đã chạy file 02_TaoTaiKhoanNhanVien.sql, đã bật \"SQL Server and Windows Authentication mode\" và đã khởi động lại SQL Server.",
             4060 => "Đã nối tới SQL Server nhưng chưa mở được cơ sở dữ liệu. Hãy mở phần mềm trên máy chủ một lần, và cấp quyền cho tài khoản này trên cơ sở dữ liệu đó.",
             229 or 230 or 262 => "Tài khoản SQL không đủ quyền cho thao tác này. Hãy chạy lại file database/02_TaoTaiKhoanNhanVien.sql trên máy chủ.",
             // Lỗi tầng mạng: Class 20 trở lên là mất kết nối, -2 là hết thời gian chờ

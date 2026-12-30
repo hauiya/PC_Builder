@@ -75,4 +75,34 @@ public class KetNoiTests : IDisposable
         kho.Ghi(NhanVien);
         Assert.Contains("chua-cau-hinh", kho.TaoGhiDe()["ConnectionStrings:Default"]);
     }
+
+    // ================= Tài khoản SQL mặc định =================
+    [Fact]
+    public void MayNhanVienChuaNhapGi_DienSanTaiKhoan_ChiConPhaiGoDiaChi()
+    {
+        var c = new CauHinhKetNoi { Kieu = KieuKetNoi.MayNhanVien }.DienTaiKhoanMacDinh() with { DiaChi = "192.168.1.10" };
+        var b = new SqlConnectionStringBuilder(c.TaoChuoiKetNoi());
+        Assert.Equal(("nhanvien_app", "123456"), (b.UserID, b.Password));
+    }
+
+    [Fact]
+    public void DaNhapTaiKhoanKhac_KhongBiGhiDe()
+    {
+        var c = new CauHinhKetNoi { TaiKhoan = "rieng", MatKhau = "bi-mat" };
+        Assert.Equal(c, c.DienTaiKhoanMacDinh());
+        Assert.Equal("", (c with { MatKhau = "" }).DienTaiKhoanMacDinh().MatKhau);   // tài khoản riêng mà mất mật khẩu thì phải tự nhập lại
+    }
+
+    /// <summary>Phần mềm điền sẵn thứ mà script tạo ra: đổi một bên mà quên bên kia thì máy nhân viên không nối được.</summary>
+    [Fact]
+    public void ScriptTaoTaiKhoanTrenMayChu_KhopVoiGiaTriDienSan()
+    {
+        var goc = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(goc.FullName, "PCManagement.sln"))) goc = goc.Parent!;
+        var sql = File.ReadAllText(Path.Combine(goc.FullName, "database", "02_TaoTaiKhoanNhanVien.sql"));
+
+        Assert.Contains($"CREATE LOGIN [{CauHinhKetNoi.TaiKhoanMacDinh}] WITH PASSWORD = N'{CauHinhKetNoi.MatKhauMacDinh}'", sql);
+        Assert.Contains($"ALTER LOGIN [{CauHinhKetNoi.TaiKhoanMacDinh}] WITH PASSWORD = N'{CauHinhKetNoi.MatKhauMacDinh}'", sql);
+        Assert.Equal(2, sql.Split("CHECK_POLICY = OFF").Length - 1);   // không tắt thì máy bật chính sách mật khẩu mạnh sẽ từ chối 123456
+    }
 }
