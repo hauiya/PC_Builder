@@ -14,7 +14,7 @@ using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Entities.HeThong;
 using PCManagement.Domain.Entities.Recommendation;
 using PCManagement.Domain.Enums;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCManagement.Infrastructure.Persistence;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Infrastructure.Repositories.Recommendation;
@@ -45,10 +45,14 @@ public class RecommendationServiceTests(ITestOutputHelper output)
     private static readonly ICompatibilityEngine Engine =
         new ServiceCollection().AddCompatibilityModule().BuildServiceProvider().GetRequiredService<ICompatibilityEngine>();
 
-    private static async Task<(RecommendationService Rec, HoSoNhuCauService HoSo)> TaoAsync()
+    private static async Task<(RecommendationService Rec, HoSoNhuCauService HoSo)> TaoAsync(Func<AppDbContext, Task>? suaKho = null)
     {
         var f = new InMemoryDbFactory();
-        await using (var db = f.CreateDbContext()) await DataSeeder.SeedAsync(db);
+        await using (var db = f.CreateDbContext())
+        {
+            await DuLieuMau.NapAsync(db);
+            if (suaKho is not null) await suaKho(db);
+        }
         var linhKien = new LinhKienService(new LinhKienRepository(f), new Repository<NhomLinhKien>(f), new Repository<Hang>(f),
             new AnhGia(), new NguoiDungGia());
         var hoSo = new HoSoNhuCauService(new HoSoNhuCauRepository(f), new Repository<PhanMem>(f));
@@ -152,6 +156,19 @@ public class RecommendationServiceTests(ITestOutputHelper output)
         Assert.Equal(kq.NangCap!.TongTien - 10_000_000, kq.SoTienThieu);
         Assert.Equal(kq.SoTienThieu, kq.SoTienCanThemNangCap);
         Assert.True(kq.SoTienThieu > 0);
+    }
+
+    /// <summary>Cửa hàng mới chưa nhập gì: phải nói rõ cần nhập những nhóm nào thay vì chỉ báo không đủ.</summary>
+    [Fact]
+    public async Task KhoTrong_NoiRoCanNhapGi()
+    {
+        var (rec, _) = await TaoAsync(db => { db.LinhKiens.RemoveRange(db.LinhKiens); return db.SaveChangesAsync(); });
+
+        var kq = await rec.DeXuatAsync(YeuCau("GAMEAAA", 25_000_000));
+
+        Assert.False(kq.DuNganSach);
+        Assert.Null(kq.NangCap);
+        Assert.Contains("CPU từ 2.500 điểm, mainboard, RAM từ 16 GB, VGA từ 4.000 điểm, ổ SSD từ 512 GB, nguồn, case", kq.ThongBao);
     }
 
     [Fact]

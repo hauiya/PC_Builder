@@ -20,18 +20,23 @@ public class KetNoiDuLieu(IServiceProvider services)
     /// <summary>Cấu hình lúc mở ứng dụng; đổi cấu hình thì ứng dụng khởi động lại.</summary>
     private CauHinhKetNoi DangDung => _dangDung ??= _kho?.Doc() ?? new CauHinhKetNoi();
 
+    public bool LaMayNhanVien => DangDung.Kieu == KieuKetNoi.MayNhanVien;
+
     public string MoTa => DangDung.Kieu switch
     {
-        KieuKetNoi.MayNhanVien => $"Dữ liệu: máy quản lý {DangDung.DiaChi}",
-        KieuKetNoi.MayQuanLy => "Dữ liệu: máy này, máy khác cùng mạng nối vào được",
-        _ => "Dữ liệu: chỉ trên máy này",
+        KieuKetNoi.MayNhanVien => $"Máy nhân viên, dữ liệu nằm ở máy chủ {DangDung.DiaChi}",
+        KieuKetNoi.MayQuanLy => "Máy chủ, máy nhân viên cùng mạng nối vào được",
+        _ => "Máy chủ, chỉ dùng trên máy này",
     };
 
     /// <summary>Hiện màn kết nối. Lưu xong thì khởi động lại ứng dụng để mọi màn dùng CSDL mới. Trả về true nếu đang khởi động lại.</summary>
-    public bool MoManHinh(string? loi = null)
+    /// <param name="laMayNhanVien">Chọn sẵn "Máy nhân viên" vì người dùng vừa chọn như vậy ở cửa sổ mở phần mềm.</param>
+    public bool MoManHinh(string? loi = null, bool laMayNhanVien = false)
     {
         if (_kho is null) return false;
-        var w = new KetNoiWindow(new KetNoiViewModel(_kho, TenServerGoiY(), loi));
+        var vm = new KetNoiViewModel(_kho, TenServerGoiY(), loi, services.GetRequiredService<CuaSoGoCaiDat>().Mo);
+        if (laMayNhanVien) vm.LaMayNhanVien = true;
+        var w = new KetNoiWindow(vm);
         var chu = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive && x != w);
         if (chu is not null)
         {

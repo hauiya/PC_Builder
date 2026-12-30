@@ -24,13 +24,40 @@
                 </DockPanel>
             </StackPanel>
 
-            <!-- Máy chưa có SQL Server: hỏi có cài LocalDB kèm trong gói không -->
+            <!-- Máy mới: hỏi vai trò trước, chưa bật, chưa cài, chưa tạo gì -->
+            <StackPanel x:Name="khungVaiTro" Margin="32,24" Visibility="Collapsed">
+                <TextBlock Text="Máy này là máy nào?" Style="{StaticResource TieuDeMuc}"/>
+                <TextBlock Style="{StaticResource ChuPhu}" Margin="0,6,0,14"
+                           Text="Phần mềm chỉ hỏi một lần. Muốn đổi thì bấm Kết nối… ở màn Đăng nhập."/>
+                <Button Style="{StaticResource NutLoiTat}" Click="MayChu_Click" AutomationProperties.Name="Máy chủ">
+                    <DockPanel>
+                        <TextBlock Text="&#xE977;" Style="{StaticResource IconLoiTat}"/>
+                        <StackPanel>
+                            <TextBlock Text="Máy chủ" FontWeight="SemiBold"/>
+                            <TextBlock Text="Giữ dữ liệu của cửa hàng. Phần mềm tạo một cơ sở dữ liệu trống trên máy này để bạn tự nhập." Style="{StaticResource ChuNho}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource NutLoiTat}" Click="MayNhanVien_Click" AutomationProperties.Name="Máy nhân viên">
+                    <DockPanel>
+                        <TextBlock Text="&#xE77B;" Style="{StaticResource IconLoiTat}"/>
+                        <StackPanel>
+                            <TextBlock Text="Máy nhân viên" FontWeight="SemiBold"/>
+                            <TextBlock Text="Dùng dữ liệu của máy chủ qua mạng. Không cài và không tạo gì trên máy này." Style="{StaticResource ChuNho}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Content="Thoát" IsCancel="True" Style="{StaticResource NutPhu}" HorizontalAlignment="Right" Margin="0,6,0,0"
+                        Click="ThoatVaiTro_Click"/>
+            </StackPanel>
+
+            <!-- Máy chủ chưa có SQL Server: hỏi có cài LocalDB kèm trong gói không -->
             <StackPanel x:Name="khungHoi" Margin="32,24" Visibility="Collapsed">
                 <TextBlock x:Name="txtLyDo" Style="{StaticResource TieuDeMuc}" TextWrapping="Wrap"/>
                 <TextBlock TextWrapping="Wrap" Margin="0,10,0,0"
                            Text="Phần mềm cần SQL Server để lưu dữ liệu. Gói này có kèm SQL Server LocalDB của Microsoft: miễn phí, chỉ cài một lần, chiếm khoảng 300 MB."/>
                 <TextBlock Style="{StaticResource ChuPhu}" Margin="0,10,0,0"
-                           Text="Nếu dữ liệu nằm ở máy khác thì bấm Không cài, rồi chọn &quot;Máy này là máy nhân viên&quot;."/>
+                           Text="Nếu dữ liệu nằm ở máy khác thì bấm Không cài, rồi chọn &quot;Máy nhân viên&quot;."/>
                 <TextBlock Style="{StaticResource ChuNho}" Margin="0,14,0,0">
                     <Run Text="Bấm Cài đặt là đồng ý với điều khoản của Microsoft cho"/>
                     <Hyperlink Tag="DieuKhoan_LocalDB.txt" Click="DieuKhoan_Click" Foreground="{StaticResource BrushChinh}">SQL Server LocalDB</Hyperlink>

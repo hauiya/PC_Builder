@@ -2,14 +2,14 @@ using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
 
-namespace PCManagement.Infrastructure.Persistence.Seed;
+namespace PCManagement.DuLieu;
 
 /// <summary>
-/// Dữ liệu linh kiện mẫu để phát triển và demo (giá tham khảo, không phải báo giá thật).
+/// Linh kiện của gói nạp nhanh, cũng dùng cho bản chạy thử và test (giá tham khảo, không phải báo giá thật).
 /// Mỗi nhóm có ≥ 10 linh kiện với đủ thông số cho kiểm tra tương thích và đề xuất.
-/// Mã hãng = tên hãng viết hoa bỏ ký tự đặc biệt (xem DataSeeder.TaoMa): "G.Skill" → "GSKILL".
+/// Mã hãng = tên hãng viết hoa bỏ ký tự đặc biệt (giống DataSeeder): "G.Skill" → "GSKILL".
 /// </summary>
-internal static class DuLieuMauLinhKien
+internal static class DanhSachLinhKien
 {
     private static readonly string[] TatCaSocket = ["LGA1700", "LGA1851", "AM4", "AM5"];
 
@@ -191,51 +191,6 @@ internal static class DuLieuMauLinhKien
         PhuKien("Cooler Master MasterGel Pro", "COOLERMASTER", "Keo tản nhiệt 1.5ml", 190_000, 30, 0);
         PhuKien("ASUS PCE-AX3000", "ASUS", "Card WiFi 6 PCIe + Bluetooth 5.0", 990_000, 6, 36);
 
-        return ds;
-    }
-
-    /// <summary>Bảng chipset mainboard ↔ đời CPU (quy tắc R2). CanCapNhatBIOS = true → cảnh báo vàng.</summary>
-    public static IReadOnlyList<ChipsetDoiCPU> TaoChipsetDoiCPU()
-    {
-        var ds = new List<ChipsetDoiCPU>();
-        void Them(string chipset, string doi, bool bios = false) =>
-            ds.Add(new ChipsetDoiCPU { Chipset = chipset, DoiCPU = doi, CanCapNhatBIOS = bios });
-
-        // Intel LGA1700: dòng 600 cần BIOS mới cho Core 13th/14th
-        foreach (var c in new[] { "H610", "B660", "H670", "Z690" })
-        {
-            Them(c, "Core 12th");
-            Them(c, "Core 13th", true);
-            Them(c, "Core 14th", true);
-        }
-        foreach (var c in new[] { "B760", "H770", "Z790" })
-        {
-            Them(c, "Core 12th");
-            Them(c, "Core 13th");
-            Them(c, "Core 14th");
-        }
-        // Intel LGA1851
-        foreach (var c in new[] { "H810", "B860", "Z890" }) Them(c, "Core Ultra 200S");
-
-        // AMD AM4
-        Them("A520", "Ryzen 3000"); Them("A520", "Ryzen 5000");
-        Them("B450", "Ryzen 3000"); Them("B450", "Ryzen 5000", true);
-        Them("B550", "Ryzen 3000"); Them("B550", "Ryzen 5000");
-        Them("X570", "Ryzen 3000"); Them("X570", "Ryzen 5000");
-
-        // AMD AM5: dòng 600 cần BIOS mới cho Ryzen 9000
-        foreach (var c in new[] { "A620", "B650", "B650E", "X670", "X670E" })
-        {
-            Them(c, "Ryzen 7000");
-            Them(c, "Ryzen 8000");
-            Them(c, "Ryzen 9000", true);
-        }
-        foreach (var c in new[] { "B840", "B850", "X870", "X870E" })
-        {
-            Them(c, "Ryzen 7000");
-            Them(c, "Ryzen 8000");
-            Them(c, "Ryzen 9000");
-        }
         return ds;
     }
 

@@ -1,5 +1,7 @@
+using System.Globalization;
 using PCManagement.Application.Compatibility.Abstractions;
 using PCManagement.Application.Compatibility.Models;
+using PCManagement.Application.Compatibility.Rules;
 using PCManagement.Application.Recommendation.Dtos;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
@@ -11,150 +13,209 @@ namespace PCManagement.Application.Recommendation.Services;
 /// Thuật toán chọn cấu hình (mục 3.2 tài liệu đề tài). Không truy cập CSDL – nhận sẵn danh sách ứng viên,
 /// nên viết unit test được trực tiếp.
 /// <list type="number">
-/// <item>Thử các cặp linh kiện chủ đạo CPU + VGA đạt điểm tối thiểu.</item>
-/// <item>Với mỗi cặp, chọn phần còn lại RẺ NHẤT mà vẫn tương thích (mainboard → RAM → SSD → tản → case → nguồn).</item>
-/// <item>Chấm điểm = điểm CPU × tỷ trọng CPU + điểm VGA × tỷ trọng VGA (nghẽn cổ chai bị trừ 10%), giữ cặp điểm cao nhất ≤ ngân sách.</item>
+/// <item>Xét mọi cặp linh kiện chủ đạo CPU + VGA đạt điểm tối thiểu.</item>
+/// <item>Với mỗi cặp, tìm phần còn lại RẺ NHẤT mà vẫn tương thích. Phần này tách được thành ba mảnh gần như độc lập:
+/// nền (mainboard + RAM + SSD), vỏ (case + tản) và nguồn. Nền và vỏ chỉ ràng buộc nhau ở kích thước mainboard, nên
+/// giá nhỏ nhất = min theo kích thước (nền + vỏ) + nguồn. Mỗi mảnh tính một lần cho một loại CPU rồi dùng lại cho mọi cặp.</item>
+/// <item>Chấm điểm = điểm CPU × tỷ trọng CPU + điểm VGA × tỷ trọng VGA (nghẽn cổ chai bị trừ 10%), giữ cặp điểm cao nhất
+/// mà cả bộ ≤ ngân sách. Xét từ cặp mạnh nhất xuống, cặp nào chưa trừ điểm đã thua cặp đang giữ thì bỏ qua.</item>
 /// <item>Còn dư tiền thì nâng dần các nhóm còn lại theo mức ưu tiên, trong hạn mức phân bổ của nhóm.</item>
-/// <item>Vẫn còn dư thì "lấp đầy": nâng tiếp mọi nhóm (kể cả CPU/VGA) theo ưu tiên để tổng tiền sát ngân sách nhất
-/// (mỗi lượt một nhóm chỉ được dùng tối đa một nửa tiền dư để không dồn hết vào một linh kiện).</item>
+/// <item>Vẫn còn dư thì "lấp đầy": nâng tiếp mọi nhóm (kể cả CPU/VGA) theo ưu tiên để tổng tiền sát ngân sách nhất.
+/// Mỗi lượt một nhóm chỉ được dùng tối đa nửa số tiền dư để không dồn hết vào một linh kiện; khi không nâng thêm được
+/// theo cách đó nữa mới cho dùng hết phần dư.</item>
 /// </list>
 /// </summary>
 public sealed class BoChonLinhKien
 {
-    /// <summary>Giới hạn số ứng viên CPU / VGA mỗi loại khi ghép cặp (đủ nhanh với kho vài trăm món).</summary>
-    public const int SoUngVienToiDa = 25;
-
+    private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
     private static readonly string[] NhomNangCap =
         [MaNhomLinhKien.RAM, MaNhomLinhKien.OCung, MaNhomLinhKien.Mainboard, MaNhomLinhKien.PSU, MaNhomLinhKien.Case, MaNhomLinhKien.TanNhiet];
+
+    /// <summary>Mainboard + RAM + SSD rẻ nhất của một kích thước mainboard.</summary>
+    private sealed record Nen(Mainboard Main, List<RAM> Rams, OCung OCung, decimal Gia);
+    /// <summary>Một case kèm tản rẻ nhất vừa nó. Tan null khi CPU đã kèm tản.</summary>
+    private sealed record Vo(CaseMayTinh Case, TanNhiet? Tan, decimal Gia);
+    private sealed record Than(Nen Nen, Vo Vo)
+    {
+        public decimal Gia { get; } = Nen.Gia + Vo.Gia;
+    }
+
+    /// <summary>Các mảnh đã tính sẵn cho một loại CPU (các CPU cùng socket, đời, RAM, TDP và cùng kèm tản hay không).</summary>
+    /// <param name="Vos">Từ rẻ tới đắt.</param>
+    /// <param name="TheoDaiVga">Nền + vỏ rẻ nhất theo chiều dài VGA, tính khi cần. null: không có bộ nào vừa.</param>
+    private sealed record PhanConLai(List<Nen> Nens, List<Vo> Vos, Dictionary<int, Than?> TheoDaiVga);
 
     private readonly IReadOnlyDictionary<string, IReadOnlyList<LinhKien>> _ungVien;
     private readonly YeuCauCauHinh _yc;
     private readonly ICompatibilityEngine _engine;
     private readonly BoiCanhKiemTra _bc;
-    private readonly Dictionary<(string, string?), CauHinh?> _cacheNen = new();
+    private readonly decimal _tyTrongCpu;
+    private readonly decimal _tyTrongVga;
+
+    /// <summary>CPU đạt điểm tối thiểu, mạnh nhất đứng trước.</summary>
+    private readonly List<(CPU Cpu, PhanConLai ConLai)> _cpus;
+    /// <summary>VGA đạt yêu cầu, mạnh nhất đứng trước.</summary>
+    private readonly List<VGA?> _vgas;
+    /// <summary>Như <see cref="_vgas"/>, cuối danh sách thêm null: dùng iGPU, không mua VGA.</summary>
+    private readonly List<VGA?> _vgasHoacIGPU;
+    /// <summary>Các cách mua RAM đủ dung lượng (một kit, hoặc hai kit giống nhau), tổng tiền rẻ nhất đứng trước.</summary>
+    private readonly List<List<RAM>> _boRams;
+    private readonly List<OCung> _ssds;
+
+    private readonly Dictionary<(string, LoaiRAM, int, int), List<RAM>?> _ramReNhat = [];
+    private readonly Dictionary<(int, int), OCung?> _ssdReNhat = [];
+    private readonly Dictionary<(int, int), PSU?> _nguonReNhat = [];
+    private readonly Dictionary<string, List<(decimal Gia, IReadOnlyList<LinhKien> Mon)>> _luaChon = [];
 
     public BoChonLinhKien(IReadOnlyDictionary<string, IReadOnlyList<LinhKien>> ungVien, YeuCauCauHinh yeuCau,
         ICompatibilityEngine engine, BoiCanhKiemTra boiCanh)
     {
-        // Ứng viên mỗi nhóm sắp theo giá tăng dần
+        // Ứng viên mỗi nhóm sắp theo giá tăng dần, nên "món đầu tiên hợp" cũng là món rẻ nhất
         _ungVien = ungVien.ToDictionary(x => x.Key, x => (IReadOnlyList<LinhKien>)x.Value.OrderBy(l => l.GiaBan).ToList());
         _yc = yeuCau;
         _engine = engine;
         _bc = boiCanh;
+        _tyTrongCpu = Math.Max(TyLe(MaNhomLinhKien.CPU), 1);
+        _tyTrongVga = TyLe(MaNhomLinhKien.VGA);
+
+        _vgas = [.. Lay<VGA>(MaNhomLinhKien.VGA).Where(DatYeuCau).OrderByDescending(v => v.DiemHieuNang)];
+        _vgasHoacIGPU = [.. _vgas, null];
+        _ssds = Lay<OCung>(MaNhomLinhKien.OCung).Where(o => o.LoaiOCung == LoaiOCung.SSD && o.DungLuongGB >= _yc.SSDToiThieuGB).ToList();
+        _boRams = Lay<RAM>(MaNhomLinhKien.RAM)
+            .SelectMany(r => new[] { 1, 2 }.Where(soKit => r.DungLuongGB * soKit >= _yc.RAMToiThieuGB).Select(soKit => Enumerable.Repeat(r, soKit).ToList()))
+            .OrderBy(kit => kit.Sum(r => r.GiaBan)).ToList();
+
+        var theoLoai = new Dictionary<(string?, string, string, int, bool), PhanConLai>();
+        _cpus = Lay<CPU>(MaNhomLinhKien.CPU).Where(c => c.DiemHieuNang >= _yc.DiemCPUToiThieu).OrderByDescending(c => c.DiemHieuNang)
+            .Select(c =>
+            {
+                // Khóa gồm đủ mọi thông số CPU mà quy tắc R1, R2, R3, R7 dùng tới
+                var loai = (c.MaSocket, c.DoiCPU, c.LoaiRAMHoTro, c.TDP, c.KemTanNhiet);
+                if (!theoLoai.TryGetValue(loai, out var conLai)) theoLoai[loai] = conLai = new(CacNen(c), CacVo(c), []);
+                return (c, conLai);
+            }).ToList();
     }
 
-    private IReadOnlyList<T> Lay<T>(string maNhom) where T : LinhKien
-        => _ungVien.TryGetValue(maNhom, out var ds) ? ds.OfType<T>().ToList() : [];
+    private IEnumerable<T> Lay<T>(string maNhom) where T : LinhKien
+        => _ungVien.TryGetValue(maNhom, out var ds) ? ds.OfType<T>() : [];
 
     private decimal TyLe(string maNhom) => _yc.TyLe.GetValueOrDefault(maNhom);
-
-    // ======================= Cặp CPU + VGA =======================
-
-    private IEnumerable<(CPU Cpu, VGA? Vga)> CacCap()
-    {
-        var cpus = Lay<CPU>(MaNhomLinhKien.CPU)
-            .Where(c => c.DiemHieuNang >= _yc.DiemCPUToiThieu)
-            .OrderByDescending(c => c.DiemHieuNang).Take(SoUngVienToiDa)
-            .Concat(Lay<CPU>(MaNhomLinhKien.CPU).Where(c => c.DiemHieuNang >= _yc.DiemCPUToiThieu).Take(5))   // + vài CPU rẻ nhất
-            .Distinct().ToList();
-
-        var vgaDat = Lay<VGA>(MaNhomLinhKien.VGA)
-            .Where(v => v.DiemHieuNang >= _yc.DiemVGAToiThieu && v.VRAMGB >= _yc.VRAMToiThieuGB).ToList();
-        var vgas = vgaDat.OrderByDescending(v => v.DiemHieuNang).Take(SoUngVienToiDa).Concat(vgaDat.Take(5)).Distinct().ToList();
-
-        foreach (var cpu in cpus)
-        {
-            // Không bắt buộc VGA: CPU có iGPU có thể chạy không VGA
-            if (!_yc.CanVGA && cpu.CoIGPU) yield return (cpu, null);
-            foreach (var vga in _yc.CanVGA ? vgas : vgas.Take(3)) yield return (cpu, vga);
-        }
-    }
-
-    private int Diem(CauHinh ch)
-    {
-        var wCpu = Math.Max(TyLe(MaNhomLinhKien.CPU), 1);
-        var wVga = TyLe(MaNhomLinhKien.VGA);
-        var diem = (ch.CPU?.DiemHieuNang ?? 0) * wCpu + (ch.VGA?.DiemHieuNang ?? 0) * wVga;
-        if (_engine.KiemTra(ch, _bc).Any(k => k.MaQuyTac == "R9")) diem *= 0.9m;   // nghẽn cổ chai
-        return (int)Math.Round(diem / 100m);
-    }
 
     // ======================= Phần còn lại rẻ nhất =======================
 
     /// <summary>Thêm linh kiện của nhóm vào cấu hình có hợp lệ không: không lỗi đỏ, không cảnh báo dính tới nhóm đó (trừ R9).</summary>
     private bool HopLe(CauHinh ch, string nhomVuaThem)
-        => !_engine.KiemTra(ch, _bc).Any(k =>
+        => !_engine.Duyet(ch, _bc).Any(k =>
             k.LaLoi() || (k.LienQuan(nhomVuaThem) && k.MaQuyTac != "R9" && !(k.MaQuyTac == "R7" && ch.TanNhiet is null)));
 
-    private CauHinh? DungNen(CPU cpu, VGA? vga)
+    /// <summary>Mỗi kích thước mainboard chỉ cần giữ bộ mainboard + RAM + SSD rẻ nhất.</summary>
+    private List<Nen> CacNen(CPU cpu)
     {
-        var khoa = (cpu.MaLK, vga?.MaLK);
-        if (_cacheNen.TryGetValue(khoa, out var daCo)) return daCo?.SaoChep();
-
-        var ch = new CauHinh { CPU = cpu, VGA = vga };
-        var ok = ChonDau<Mainboard>(ch, MaNhomLinhKien.Mainboard, (c, m) => c.Mainboard = m)
-                 && ChonRam(ch)
-                 && ChonDau<OCung>(ch, MaNhomLinhKien.OCung, (c, o) => c.OCungs = [o],
-                     o => o.LoaiOCung == LoaiOCung.SSD && o.DungLuongGB >= _yc.SSDToiThieuGB)
-                 && (cpu.KemTanNhiet || ChonDau<TanNhiet>(ch, MaNhomLinhKien.TanNhiet, (c, t) => c.TanNhiet = t))
-                 && ChonDau<CaseMayTinh>(ch, MaNhomLinhKien.Case, (c, k) => c.Case = k)
-                 && ChonDau<PSU>(ch, MaNhomLinhKien.PSU, (c, p) => c.PSU = p);
-
-        var ketQua = ok && !_engine.KiemTra(ch, _bc).Any(k => k.LaLoi()) ? ch : null;
-        _cacheNen[khoa] = ketQua;
-        return ketQua?.SaoChep();
-    }
-
-    /// <summary>Chọn linh kiện rẻ nhất của nhóm thỏa điều kiện và tương thích với phần đã chọn.</summary>
-    private bool ChonDau<T>(CauHinh ch, string maNhom, Action<CauHinh, T> dat, Func<T, bool>? dieuKien = null) where T : LinhKien
-    {
-        foreach (var lk in Lay<T>(maNhom).Where(l => dieuKien?.Invoke(l) ?? true))
+        var reNhat = new Dictionary<FormFactor, Nen>();
+        foreach (var main in Lay<Mainboard>(MaNhomLinhKien.Mainboard))
         {
-            dat(ch, lk);
-            if (HopLe(ch, maNhom)) return true;
+            if (!HopLe(new CauHinh { CPU = cpu, Mainboard = main }, MaNhomLinhKien.Mainboard)) continue;
+            if (RamReNhat(cpu, main) is not { } rams || SsdReNhat(main) is not { } ssd) continue;
+            var gia = main.GiaBan + rams.Sum(r => r.GiaBan) + ssd.GiaBan;
+            if (!reNhat.TryGetValue(main.FormFactor, out var cu) || gia < cu.Gia) reNhat[main.FormFactor] = new Nen(main, rams, ssd, gia);
         }
-        return false;
+        return [.. reNhat.Values];
     }
 
-    private bool ChonRam(CauHinh ch)
+    private List<RAM>? RamReNhat(CPU cpu, Mainboard main)
     {
-        foreach (var ram in Lay<RAM>(MaNhomLinhKien.RAM))
-        {
-            // 1 kit đủ dung lượng, hoặc 2 kit giống nhau
-            foreach (var soKit in new[] { 1, 2 })
-            {
-                if (ram.DungLuongGB * soKit < _yc.RAMToiThieuGB) continue;
-                ch.RAMs = Enumerable.Repeat(ram, soKit).ToList();
-                if (HopLe(ch, MaNhomLinhKien.RAM)) return true;
-            }
-        }
-        ch.RAMs = [];
-        return false;
+        var khoa = (cpu.LoaiRAMHoTro, main.LoaiRAM, main.SoKheRAM, main.RAMToiDaGB);
+        if (!_ramReNhat.TryGetValue(khoa, out var rams))
+            _ramReNhat[khoa] = rams = _boRams.Find(r => HopLe(new CauHinh { CPU = cpu, Mainboard = main, RAMs = r }, MaNhomLinhKien.RAM));
+        return rams;
     }
+
+    private OCung? SsdReNhat(Mainboard main)
+    {
+        var khoa = (main.SoKheM2, main.SoCongSATA);
+        if (!_ssdReNhat.TryGetValue(khoa, out var ssd))
+            _ssdReNhat[khoa] = ssd = _ssds.Find(o => HopLe(new CauHinh { Mainboard = main, OCungs = [o] }, MaNhomLinhKien.OCung));
+        return ssd;
+    }
+
+    private List<Vo> CacVo(CPU cpu)
+    {
+        var tans = cpu.KemTanNhiet ? [] : Lay<TanNhiet>(MaNhomLinhKien.TanNhiet)
+            .Where(t => HopLe(new CauHinh { CPU = cpu, TanNhiet = t }, MaNhomLinhKien.TanNhiet)).ToList();
+        var vos = new List<Vo>();
+        foreach (var cs in Lay<CaseMayTinh>(MaNhomLinhKien.Case))
+        {
+            var tan = tans.Find(t => R6_KichThuocCaseRule.Vua(t, cs));
+            if (tan is not null || cpu.KemTanNhiet) vos.Add(new Vo(cs, tan, cs.GiaBan + (tan?.GiaBan ?? 0)));
+        }
+        return [.. vos.OrderBy(v => v.Gia)];
+    }
+
+    private static Than? ThanReNhat(PhanConLai conLai, VGA? vga)
+    {
+        var dai = vga?.ChieuDaiMM ?? 0;
+        if (conLai.TheoDaiVga.TryGetValue(dai, out var than)) return than;
+        foreach (var nen in conLai.Nens)
+        {
+            var vo = conLai.Vos.Find(v => R6_KichThuocCaseRule.Vua(nen.Main, v.Case) && (vga is null || R6_KichThuocCaseRule.Vua(vga, v.Case)));
+            if (vo is not null && (than is null || nen.Gia + vo.Gia < than.Gia)) than = new Than(nen, vo);
+        }
+        return conLai.TheoDaiVga[dai] = than;
+    }
+
+    private PSU? NguonReNhat(CPU cpu, VGA? vga)
+    {
+        var khoa = (R5_CongSuatNguonRule.CongSuatCan(cpu, vga, _bc.HeSoDuPhongNguon), vga?.SoDauNguonPhu ?? 0);
+        if (!_nguonReNhat.TryGetValue(khoa, out var psu))
+            _nguonReNhat[khoa] = psu = Lay<PSU>(MaNhomLinhKien.PSU).FirstOrDefault(p => HopLe(new CauHinh { CPU = cpu, VGA = vga, PSU = p }, MaNhomLinhKien.PSU));
+        return psu;
+    }
+
+    /// <summary>Giá nhỏ nhất của cả bộ có cặp CPU + VGA này. null nếu kho không ghép được bộ nào.</summary>
+    private decimal? GiaReNhat(CPU cpu, PhanConLai conLai, VGA? vga)
+        => ThanReNhat(conLai, vga) is { } than && NguonReNhat(cpu, vga) is { } psu
+            ? cpu.GiaBan + (vga?.GiaBan ?? 0) + than.Gia + psu.GiaBan
+            : null;
+
+    private CauHinh DungBoReNhat(CPU cpu, PhanConLai conLai, VGA? vga)
+    {
+        var (nen, vo) = ThanReNhat(conLai, vga)!;
+        return new CauHinh
+        {
+            CPU = cpu, VGA = vga, Mainboard = nen.Main, RAMs = [.. nen.Rams], OCungs = [nen.OCung],
+            Case = vo.Case, TanNhiet = vo.Tan, PSU = NguonReNhat(cpu, vga),
+        };
+    }
+
+    // ======================= Chấm điểm và yêu cầu =======================
+
+    /// <summary>Chưa trừ nghẽn cổ chai.</summary>
+    private decimal DiemTho(CPU? cpu, VGA? vga) => (cpu?.DiemHieuNang ?? 0) * _tyTrongCpu + (vga?.DiemHieuNang ?? 0) * _tyTrongVga;
+
+    private int Diem(CPU? cpu, VGA? vga)
+    {
+        var diem = DiemTho(cpu, vga);
+        if (_engine.Duyet(new CauHinh { CPU = cpu, VGA = vga }, _bc).Any(k => k.MaQuyTac == "R9")) diem *= 0.9m;   // nghẽn cổ chai
+        return LamTron(diem);
+    }
+
+    private static int LamTron(decimal diem) => (int)Math.Round(diem / 100m);
+
+    private bool DatYeuCau(VGA vga) => vga.DiemHieuNang >= _yc.DiemVGAToiThieu && vga.VRAMGB >= _yc.VRAMToiThieuGB;
+
+    /// <summary>Đạt mức tối thiểu của nhu cầu, có tản nhiệt và xuất được hình (có VGA, hoặc CPU có iGPU khi nhu cầu không cần VGA rời).</summary>
+    private bool DatYeuCau(CauHinh ch)
+        => ch.CPU is { } cpu && cpu.DiemHieuNang >= _yc.DiemCPUToiThieu && (cpu.KemTanNhiet || ch.TanNhiet is not null)
+           && (ch.VGA is { } vga ? DatYeuCau(vga) : !_yc.CanVGA && cpu.CoIGPU)
+           && ch.RAMs.Sum(r => r.DungLuongGB) >= _yc.RAMToiThieuGB
+           && ch.OCungs.Where(o => o.LoaiOCung == LoaiOCung.SSD).Sum(o => o.DungLuongGB) >= _yc.SSDToiThieuGB;
 
     // ======================= Nâng cấp khi dư tiền =======================
 
     private void NangCap(CauHinh ch, decimal nganSach)
     {
         foreach (var nhom in NhomNangCap.OrderByDescending(n => _yc.UuTien.GetValueOrDefault(n)))
-        {
-            var hanMuc = nganSach * TyLe(nhom) / 100m;
-            var hienTai = GiaNhom(ch, nhom);
-            var ungVien = (_ungVien.TryGetValue(nhom, out var ds) ? ds : [])
-                .Where(l => l.GiaBan > hienTai / Math.Max(1, SoLuongNhom(ch, nhom)) && l.GiaBan * SoLuongNhom(ch, nhom) <= Math.Max(hanMuc, hienTai))
-                .OrderByDescending(l => l.GiaBan);
-
-            foreach (var lk in ungVien)
-            {
-                var thu = ch.SaoChep();
-                DatNhom(thu, nhom, lk);
-                if (thu.TinhTongTien() <= nganSach && HopLe(thu, nhom) && DatYeuCau(thu))
-                {
-                    DatNhom(ch, nhom, lk);
-                    break;
-                }
-            }
-        }
+            Nang(ch, nhom, nganSach * TyLe(nhom) / 100m, nganSach);
     }
 
     /// <summary>
@@ -165,59 +226,69 @@ public sealed class BoChonLinhKien
     private void LapDay(CauHinh ch, decimal nganSach)
     {
         var cacNhom = NhomNangCap.Append(MaNhomLinhKien.CPU).Append(MaNhomLinhKien.VGA)
+            .Where(n => n != MaNhomLinhKien.VGA || ch.VGA is not null)            // máy dùng iGPU: không tự thêm VGA
+            .Where(n => n != MaNhomLinhKien.TanNhiet || ch.TanNhiet is not null)  // CPU kèm tản
             .OrderByDescending(n => _yc.UuTien.GetValueOrDefault(n))
             .ThenBy(n => n is MaNhomLinhKien.CPU or MaNhomLinhKien.VGA ? 0 : 1)
             .ToList();
 
-        const int SoVong = 6;
-        for (var vong = 0; vong < SoVong; vong++)
+        // Chia đôi phần dư cho tới khi không nâng thêm được, rồi mới cho một nhóm dùng hết. Mỗi lần nâng đều đắt lên nên vòng lặp phải dừng.
+        foreach (var chia in new[] { 2, 1 })
         {
-            var coDoi = false;
-            foreach (var nhom in cacNhom)
+            bool coDoi;
+            do
             {
-                var du = nganSach - ch.TinhTongTien();
-                if (du <= 0) return;
-                if (nhom == MaNhomLinhKien.VGA && ch.VGA is null) continue;          // máy dùng iGPU: không tự thêm VGA
-                if (nhom == MaNhomLinhKien.TanNhiet && ch.TanNhiet is null) continue; // CPU kèm tản
-
-                // Các vòng đầu: một nhóm chỉ lấy tối đa nửa số tiền dư; vòng cuối: được dùng hết
-                var duocDung = vong < SoVong - 1 ? du / 2 : du;
-                var soLuong = SoLuongNhom(ch, nhom);
-                var hienTai = GiaNhom(ch, nhom);
-                var diemHienTai = Diem(ch);
-
-                var ungVien = (_ungVien.TryGetValue(nhom, out var ds) ? ds : [])
-                    .Where(l => l.GiaBan * soLuong > hienTai && l.GiaBan * soLuong <= hienTai + duocDung)
-                    .OrderByDescending(l => l.GiaBan);
-
-                foreach (var lk in ungVien)
-                {
-                    var thu = ch.SaoChep();
-                    DatNhom(thu, nhom, lk);
-                    if (thu.CPU is { KemTanNhiet: false } && thu.TanNhiet is null) continue;
-                    if (thu.TinhTongTien() > nganSach || !HopLe(thu, nhom) || !DatYeuCau(thu)) continue;
-                    if (thu.CPU!.DiemHieuNang < _yc.DiemCPUToiThieu) continue;
-                    if (Diem(thu) < diemHienTai) continue;
-                    DatNhom(ch, nhom, lk);
-                    coDoi = true;
-                    break;
-                }
-            }
-            if (!coDoi && vong >= 1) return;
+                coDoi = false;
+                foreach (var nhom in cacNhom)
+                    coDoi |= Nang(ch, nhom, GiaNhom(ch, nhom) + (nganSach - ch.TinhTongTien()) / chia, nganSach);
+            } while (coDoi);
         }
+    }
+
+    /// <summary>
+    /// Thay linh kiện của nhóm bằng món đắt nhất mà cả nhóm ≤ <paramref name="tranNhom"/>, cả bộ ≤ ngân sách,
+    /// vẫn tương thích, đạt yêu cầu và không giảm điểm. Trả về false nếu không có món nào như vậy.
+    /// </summary>
+    private bool Nang(CauHinh ch, string nhom, decimal tranNhom, decimal nganSach)
+    {
+        var hienTai = GiaNhom(ch, nhom);
+        var tran = Math.Min(tranNhom, hienTai + nganSach - ch.TinhTongTien());
+        var diem = Diem(ch.CPU, ch.VGA);
+        var luaChon = LuaChon(nhom);
+        for (var i = luaChon.Count - 1; i >= 0; i--)
+        {
+            var (gia, mon) = luaChon[i];
+            if (gia > tran) continue;
+            if (gia <= hienTai) return false;   // từ đây trở đi chỉ còn món rẻ hơn
+            var thu = ch.SaoChep();
+            Dat(thu, mon);
+            if (!DatYeuCau(thu) || Diem(thu.CPU, thu.VGA) < diem || !HopLe(thu, nhom)) continue;
+            Dat(ch, mon);
+            return true;
+        }
+        return false;
+
+        void Dat(CauHinh c, IReadOnlyList<LinhKien> mon)
+        {
+            if (nhom == MaNhomLinhKien.RAM) c.RAMs = [.. mon.Cast<RAM>()];
+            else DatNhom(c, nhom, mon[0]);
+        }
+    }
+
+    /// <summary>Các lựa chọn của nhóm, rẻ nhất đứng trước. RAM tính theo bộ (một hoặc hai kit), nhóm khác tính theo món.</summary>
+    private List<(decimal Gia, IReadOnlyList<LinhKien> Mon)> LuaChon(string nhom)
+    {
+        if (!_luaChon.TryGetValue(nhom, out var ds))
+            _luaChon[nhom] = ds = nhom == MaNhomLinhKien.RAM
+                ? _boRams.ConvertAll(kit => (kit.Sum(r => r.GiaBan), (IReadOnlyList<LinhKien>)kit))
+                : [.. Lay<LinhKien>(nhom).Select(l => (l.GiaBan, (IReadOnlyList<LinhKien>)[l]))];
+        return ds;
     }
 
     /// <summary>Hai cấu hình có đúng cùng các linh kiện (cùng số lượng) không.</summary>
     public static bool GiongNhau(CauHinh a, CauHinh b)
         => a.TatCaLinhKien().Select(l => l.MaLK).OrderBy(m => m)
             .SequenceEqual(b.TatCaLinhKien().Select(l => l.MaLK).OrderBy(m => m));
-
-    private static int SoLuongNhom(CauHinh ch, string nhom) => nhom switch
-    {
-        MaNhomLinhKien.RAM => Math.Max(1, ch.RAMs.Count),
-        MaNhomLinhKien.OCung => Math.Max(1, ch.OCungs.Count),
-        _ => 1,
-    };
 
     private static decimal GiaNhom(CauHinh ch, string nhom) => nhom switch
     {
@@ -249,10 +320,6 @@ public sealed class BoChonLinhKien
         }
     }
 
-    private bool DatYeuCau(CauHinh ch)
-        => ch.RAMs.Sum(r => r.DungLuongGB) >= _yc.RAMToiThieuGB
-           && ch.OCungs.Where(o => o.LoaiOCung == LoaiOCung.SSD).Sum(o => o.DungLuongGB) >= _yc.SSDToiThieuGB;
-
     // ======================= Kết quả =======================
 
     /// <summary>Đóng gói cấu hình thành phương án: gán mức, ngân sách, kiểm tra tương thích và chấm điểm.</summary>
@@ -260,43 +327,72 @@ public sealed class BoChonLinhKien
     {
         ch.Muc = muc;
         ch.NganSach = nganSach;
-        return new PhuongAn { Muc = muc, CauHinh = ch, KetQuaKiemTra = _engine.KiemTra(ch, _bc), TongDiem = Diem(ch) };
+        return new PhuongAn { Muc = muc, CauHinh = ch, KetQuaKiemTra = _engine.KiemTra(ch, _bc), TongDiem = Diem(ch.CPU, ch.VGA) };
     }
+
+    /// <summary>Không cần VGA rời và CPU có iGPU thì được phép không mua VGA.</summary>
+    private List<VGA?> VgaCho(CPU cpu) => !_yc.CanVGA && cpu.CoIGPU ? _vgasHoacIGPU : _vgas;
 
     /// <summary>Cấu hình RẺ NHẤT đáp ứng đủ yêu cầu tối thiểu (dùng để biết ngân sách có đủ không). null nếu kho không đủ linh kiện.</summary>
     public PhuongAn? TimReNhat()
     {
-        CauHinh? tot = null;
-        foreach (var (cpu, vga) in CacCap())
+        (CPU Cpu, PhanConLai ConLai, VGA? Vga)? tot = null;
+        var giaTot = decimal.MaxValue;
+        foreach (var (cpu, conLai) in _cpus)
+        foreach (var vga in VgaCho(cpu))
         {
-            var ch = DungNen(cpu, vga);
-            if (ch is not null && (tot is null || ch.TinhTongTien() < tot.TinhTongTien())) tot = ch;
+            if (GiaReNhat(cpu, conLai, vga) is not { } gia || gia >= giaTot) continue;
+            tot = (cpu, conLai, vga);
+            giaTot = gia;
         }
-        return tot is null ? null : TaoPhuongAn(tot, MucCauHinh.ToiThieu, tot.TinhTongTien());
+        return tot is not { } t ? null : TaoPhuongAn(DungBoReNhat(t.Cpu, t.ConLai, t.Vga), MucCauHinh.ToiThieu, giaTot);
     }
 
     /// <summary>Cấu hình điểm cao nhất trong ngân sách, rồi nâng cấp phần còn lại bằng tiền dư cho sát ngân sách.</summary>
     public PhuongAn? TimTotNhat(decimal nganSach, MucCauHinh muc)
     {
-        CauHinh? tot = null;
+        (CPU Cpu, PhanConLai ConLai, VGA? Vga)? tot = null;
+        var giaTot = 0m;
         var diemTot = -1;
-        foreach (var (cpu, vga) in CacCap())
+        foreach (var (cpu, conLai) in _cpus)
+        foreach (var vga in VgaCho(cpu))
         {
-            if (cpu.GiaBan + (vga?.GiaBan ?? 0) > nganSach) continue;
-            var ch = DungNen(cpu, vga);
-            if (ch is null || ch.TinhTongTien() > nganSach) continue;
-
-            var diem = Diem(ch);
-            if (diem > diemTot || (diem == diemTot && ch.TinhTongTien() < tot!.TinhTongTien()))
-            {
-                tot = ch;
-                diemTot = diem;
-            }
+            if (LamTron(DiemTho(cpu, vga)) < diemTot) break;   // các VGA sau còn yếu hơn
+            if (GiaReNhat(cpu, conLai, vga) is not { } gia || gia > nganSach) continue;
+            var diem = Diem(cpu, vga);
+            if (diem < diemTot || (diem == diemTot && gia >= giaTot)) continue;
+            tot = (cpu, conLai, vga);
+            (diemTot, giaTot) = (diem, gia);
         }
-        if (tot is null) return null;
+        if (tot is not { } t) return null;
 
-        NangCap(tot, nganSach);
-        LapDay(tot, nganSach);
-        return TaoPhuongAn(tot, muc, nganSach);
+        var ch = DungBoReNhat(t.Cpu, t.ConLai, t.Vga);
+        NangCap(ch, nganSach);
+        LapDay(ch, nganSach);
+        return TaoPhuongAn(ch, muc, nganSach);
+    }
+
+    /// <summary>
+    /// Những nhóm mà kho chưa có món nào đạt yêu cầu, kèm mức cần đạt. Rỗng mà vẫn không ra cấu hình nào thì nhóm nào cũng có hàng,
+    /// chỉ là các món không lắp được với nhau.
+    /// </summary>
+    public IReadOnlyList<string> ConThieu()
+    {
+        var thieu = new List<string>();
+        void Xet(bool co, string ten, int muc = 0, string donVi = "")
+        {
+            if (!co) thieu.Add(muc > 0 ? $"{ten} từ {muc.ToString("N0", Vi)} {donVi}" : ten);
+        }
+        var cpus = _cpus.Select(c => c.Cpu).ToList();
+
+        Xet(cpus.Count > 0, "CPU", _yc.DiemCPUToiThieu, "điểm");
+        Xet(Lay<Mainboard>(MaNhomLinhKien.Mainboard).Any(), "mainboard");
+        Xet(_boRams.Count > 0, "RAM", _yc.RAMToiThieuGB, "GB");
+        Xet(_vgas.Count > 0 || (!_yc.CanVGA && (cpus.Count == 0 || cpus.Any(c => c.CoIGPU))), "VGA", _yc.DiemVGAToiThieu, "điểm");
+        Xet(_ssds.Count > 0, "ổ SSD", _yc.SSDToiThieuGB, "GB");
+        Xet(Lay<PSU>(MaNhomLinhKien.PSU).Any(), "nguồn");
+        Xet(Lay<CaseMayTinh>(MaNhomLinhKien.Case).Any(), "case");
+        Xet(cpus.Count == 0 || cpus.Any(c => c.KemTanNhiet) || Lay<TanNhiet>(MaNhomLinhKien.TanNhiet).Any(), "tản nhiệt");
+        return thieu;
     }
 }

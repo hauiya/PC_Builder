@@ -6,7 +6,6 @@ using PCManagement.Application.Common.Abstractions;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCManagement.Infrastructure.Persistence.Seed;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Tests.TestData;
@@ -32,7 +31,7 @@ public class LinhKienServiceTests
     private static async Task<(LinhKienService Service, InMemoryDbFactory Db)> TaoAsync()
     {
         var f = new InMemoryDbFactory();
-        await using (var db = f.CreateDbContext()) await DataSeeder.SeedAsync(db);
+        await using (var db = f.CreateDbContext()) await DuLieuMau.NapAsync(db);
         var service = new LinhKienService(
             new LinhKienRepository(f), new Repository<NhomLinhKien>(f), new Repository<Hang>(f), new AnhGia(), new NguoiDungGia());
         return (service, f);

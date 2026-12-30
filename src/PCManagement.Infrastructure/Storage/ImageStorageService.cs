@@ -30,7 +30,7 @@ public class ImageStorageService : IImageStorage
         LuuTrongCSDL = !string.Equals(config["App:AnhTrongCSDL"], "false", StringComparison.OrdinalIgnoreCase);
         var cauHinh = config["App:ImageFolder"];
         ThuMucAnh = string.IsNullOrWhiteSpace(cauHinh)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "Images")
+            ? Path.Combine(ThuMucMayNay.Goc, "Images")
             : Environment.ExpandEnvironmentVariables(cauHinh);
     }
 

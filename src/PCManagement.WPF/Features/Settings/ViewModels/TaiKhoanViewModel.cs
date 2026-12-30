@@ -20,7 +20,7 @@ public record LuaChonVaiTro(VaiTro GiaTri)
 }
 
 /// <summary>
-/// Đổi mật khẩu (mọi người), cấp lại mật khẩu cho nhân viên (Quản lý), thêm / sửa / khóa tài khoản (Chủ cửa hàng).
+/// Đổi mật khẩu (mọi người), thêm nhân viên và cấp lại mật khẩu cho họ (Quản lý), thêm / sửa / khóa mọi tài khoản (Chủ cửa hàng).
 /// </summary>
 public partial class TaiKhoanViewModel(IAuthService auth, IPhienDangNhap phien, IDialogService dialog) : BaseViewModel, INavigationAware
 {
@@ -54,11 +54,12 @@ public partial class TaiKhoanViewModel(IAuthService auth, IPhienDangNhap phien, 
     public string HoTen => $"{phien.HoTen} ({phien.VaiTro.Ten()})";
     public string GiaiThichQuyen => LaChuCuaHang
         ? "Khóa hoặc đổi vai trò thì người đang dùng tài khoản đó bị đăng xuất ngay."
-        : "Bạn cấp lại được mật khẩu cho Nhân viên. Thêm, sửa hoặc khóa tài khoản do Chủ cửa hàng làm.";
+        : "Bạn thêm được tài khoản Nhân viên và cấp lại mật khẩu cho họ. Thêm Quản lý, sửa hoặc khóa tài khoản do Chủ cửa hàng làm.";
 
     public bool DangThem => NguoiDangSua is null;
-    public bool DuocDoiVaiTro => NguoiDangSua?.LaToi != true;
-    public string TieuDeForm => NguoiDangSua is { } nd ? $"Sửa tài khoản {nd.TenDangNhap}" : "Thêm tài khoản";
+    /// <summary>Quản lý chỉ thêm được Nhân viên nên không có gì để chọn.</summary>
+    public bool DuocDoiVaiTro => LaChuCuaHang && NguoiDangSua?.LaToi != true;
+    public string TieuDeForm => NguoiDangSua is { } nd ? $"Sửa tài khoản {nd.TenDangNhap}" : LaChuCuaHang ? "Thêm tài khoản" : "Thêm tài khoản nhân viên";
     public string ChuNutLuu => DangThem ? "Thêm tài khoản" : "Lưu thay đổi";
 
     /// <summary>View xóa các ô mật khẩu sau khi đổi / thêm thành công.</summary>
@@ -105,7 +106,7 @@ public partial class TaiKhoanViewModel(IAuthService auth, IPhienDangNhap phien, 
         TenDangNhapChu = HoTenChu = "";
         CanTaoChuCuaHang = false;
         CanXoaMatKhau?.Invoke();
-        return $"Đã tạo Chủ cửa hàng \"{ten}\". Khi cần thêm, sửa hoặc khóa tài khoản, hãy đăng nhập bằng tài khoản này.";
+        return $"Đã tạo Chủ cửa hàng \"{ten}\". Khi cần thêm Quản lý, sửa hoặc khóa tài khoản, hãy đăng nhập bằng tài khoản này.";
     });
 
     [RelayCommand]

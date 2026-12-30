@@ -27,6 +27,7 @@ public partial class DashboardViewModel(
     IPhienDangNhap phien,
     INavigationService navigation,
     IBaoCaoDoanhSoService baoCaoDoanhSo,
+    IDuLieuCoSanService duLieuCoSan,
     IFilePickerService filePicker,
     IDialogService dialog) : BaseViewModel, INavigationAware
 {
@@ -51,14 +52,20 @@ public partial class DashboardViewModel(
         if (phien.VaiTro.TuQuanLyTroLen())
         {
             if (!await authService.CoChuCuaHangAsync())
-                ViecCanChuYs.Add(new("Cửa hàng chưa có tài khoản Chủ cửa hàng – cần tạo thì mới thêm, sửa được tài khoản.", "CanhBao", typeof(TaiKhoanViewModel)));
+                ViecCanChuYs.Add(new("Cửa hàng chưa có tài khoản Chủ cửa hàng – cần tạo thì mới thêm Quản lý, sửa hoặc khóa được tài khoản.", "CanhBao", typeof(TaiKhoanViewModel)));
             if ((await authService.KiemTraPhienAsync()).SoYeuCauMatKhau is > 0 and var soNguoi)
                 ViecCanChuYs.Add(new($"{soNguoi} người quên mật khẩu, đang chờ cấp lại.", "CanhBao", typeof(TaiKhoanViewModel)));
+            if (tq.ChuaCoTenCuaHang)
+                ViecCanChuYs.Add(new("Chưa nhập tên, địa chỉ, số điện thoại cửa hàng để in trên báo giá.", "CanhBao", typeof(CaiDatViewModel)));
+            if (await duLieuCoSan.DemAsync() is { TuBanCu: true, SoLuong: > 0 and var soMau })
+                ViecCanChuYs.Add(new($"Danh mục còn {soMau} linh kiện mẫu do bản cũ tự nạp – xóa ở Cài đặt để chỉ còn dữ liệu của cửa hàng.", "ThongTin", typeof(CaiDatViewModel)));
             if (tq.LanSaoLuuCuoi is null)
                 ViecCanChuYs.Add(new("Chưa sao lưu dữ liệu lần nào.", "CanhBao", typeof(CaiDatViewModel)));
             else if ((DateTime.Now - tq.LanSaoLuuCuoi.Value).TotalDays > 7)
                 ViecCanChuYs.Add(new($"Đã {(int)(DateTime.Now - tq.LanSaoLuuCuoi.Value).TotalDays} ngày chưa sao lưu dữ liệu.", "CanhBao", typeof(CaiDatViewModel)));
         }
+        if (tq is { SoLinhKien: 0, SoLinhKienChoBoSung: 0 })
+            ViecCanChuYs.Add(new("Danh mục đang trống – thêm linh kiện đầu tiên, hoặc đưa cả bảng giá vào ở mục Nhập dữ liệu.", "ThongTin", typeof(LinhKienListViewModel)));
         if (tq.SoLinhKienChoBoSung > 0)
             ViecCanChuYs.Add(new($"{tq.SoLinhKienChoBoSung} linh kiện mới nhập từ file đang ẩn, chờ bổ sung thông số.", "CanhBao", typeof(LinhKienListViewModel)));
         if (tq.SoBaoGiaSapHetHan > 0)

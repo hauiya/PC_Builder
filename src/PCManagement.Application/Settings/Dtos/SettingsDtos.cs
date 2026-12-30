@@ -27,6 +27,8 @@ public class DashboardDto
     /// <summary>Báo giá đã gửi khách, còn ≤ 2 ngày hiệu lực.</summary>
     public int SoBaoGiaSapHetHan { get; init; }
     public DateTime? LanSaoLuuCuoi { get; init; }
+    /// <summary>CSDL mới chưa có tên cửa hàng để in trên báo giá.</summary>
+    public bool ChuaCoTenCuaHang { get; init; }
     public IReadOnlyList<string> LinhKienHetHang { get; init; } = [];
     public IReadOnlyList<BaoGiaGanDayDto> BaoGiaGanDay { get; init; } = [];
 }
@@ -44,6 +46,22 @@ public record NguoiDungDto(string MaND, string TenDangNhap, string HoTen, VaiTro
 /// <param name="LyDoDangXuat">Khác null thì phải đăng xuất ngay: tài khoản bị khóa, bị xóa hoặc bị đổi quyền.</param>
 /// <param name="SoYeuCauMatKhau">Số người đang chờ người này cấp lại mật khẩu.</param>
 public record TinhTrangPhien(string? LyDoDangXuat, int SoYeuCauMatKhau);
+
+public record KetQuaNapNhanh(int SoLinhKien, int SoAnh, int SoNhaPhanPhoi);
+
+/// <param name="TuBanCu">Do bản 2.x tự nạp chứ không phải người dùng bấm nạp nhanh.</param>
+public record LinhKienCoSan(int SoLuong, bool TuBanCu);
+
+/// <param name="GiuLai">Linh kiện có sẵn mà cửa hàng đã sửa hoặc đã đưa vào báo giá nên không xóa.</param>
+/// <param name="FileSaoLuu">Bản sao lưu làm ngay trước khi xóa.</param>
+public record KetQuaXoaCoSan(int DaXoa, int GiuLai, string FileSaoLuu);
+
+/// <param name="TenCSDL">CSDL sẽ bị xóa. null trên máy nhân viên, hoặc khi CSDL nằm ở máy khác.</param>
+/// <param name="BietFilePhanMem">false khi chạy từ mã nguồn: thư mục phần mềm được giữ lại.</param>
+public record PhamViGoCaiDat(string ThuMucPhanMem, bool BietFilePhanMem, string ThuMucRieng, string? TenCSDL, int SoLinhKien, int SoBaoGia, int SoKhachHang);
+
+/// <param name="ChuaXoaDuoc">Thứ còn sót và phải tự xóa tay, ví dụ file đang mở ở chương trình khác.</param>
+public record KetQuaGoCaiDat(string? FileSaoLuu, IReadOnlyList<string> ChuaXoaDuoc);
 
 /// <summary>Kết quả sao lưu.</summary>
 public record KetQuaSaoLuu(string DuongDan, long KichThuocByte, int SoBanGhi, int SoAnh);

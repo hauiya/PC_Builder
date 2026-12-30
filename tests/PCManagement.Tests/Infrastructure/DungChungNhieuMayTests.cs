@@ -5,7 +5,6 @@ using PCManagement.Domain.Entities.Quotation;
 using PCManagement.Domain.Enums;
 using PCManagement.Infrastructure.Backup;
 using PCManagement.Infrastructure.Persistence;
-using PCManagement.Infrastructure.Persistence.Seed;
 using PCManagement.Infrastructure.Repositories.Catalog;
 using PCManagement.Infrastructure.Repositories.Quotation;
 using PCManagement.Infrastructure.Storage;
@@ -70,7 +69,7 @@ public class DungChungNhieuMayTests : IDisposable
         var ten = await May("A").LuuAnhAsync(FileAnh());
         await using (var db = _db.CreateDbContext())
         {
-            await DataSeeder.SeedAsync(db);
+            await DuLieuMau.NapAsync(db);
             (await db.LinhKiens.FirstAsync(l => l.MaLK == "CPU001")).Anh = ten;
             await db.SaveChangesAsync();
         }
@@ -100,7 +99,7 @@ public class DungChungNhieuMayTests : IDisposable
     [Fact]
     public async Task HaiMayCungSuaMotBaoGia_MayLuuSauBiBaoXungDot()
     {
-        await using (var db = _db.CreateDbContext()) await DataSeeder.SeedAsync(db);
+        await using (var db = _db.CreateDbContext()) await DuLieuMau.NapAsync(db);
         var repo = new BaoGiaRepository(_db);
         var kh = new KhachHang { HoTen = "Khách" };
         var ma = await repo.LuuAsync(BaoGia(), kh);
@@ -114,7 +113,7 @@ public class DungChungNhieuMayTests : IDisposable
     [Fact]
     public async Task QuanLyDoiTrangThai_NhanVienDangSuaCungBiBaoXungDot()
     {
-        await using (var db = _db.CreateDbContext()) await DataSeeder.SeedAsync(db);
+        await using (var db = _db.CreateDbContext()) await DuLieuMau.NapAsync(db);
         var repo = new BaoGiaRepository(_db);
         var kh = new KhachHang { HoTen = "Khách" };
         var ma = await repo.LuuAsync(BaoGia(), kh);
@@ -125,7 +124,7 @@ public class DungChungNhieuMayTests : IDisposable
     [Fact]
     public async Task HaiMayCungSuaMotLinhKien_MayLuuSauBiBaoXungDot()
     {
-        await using (var db = _db.CreateDbContext()) await DataSeeder.SeedAsync(db);
+        await using (var db = _db.CreateDbContext()) await DuLieuMau.NapAsync(db);
         var repo = new LinhKienRepository(_db);
         var a = (await repo.LayDayDuAsync("CPU001"))!;
         var b = (await repo.LayDayDuAsync("CPU001"))!;

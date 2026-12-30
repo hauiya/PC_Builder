@@ -17,9 +17,7 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
     public async Task<IReadOnlyList<LinhKien>> TimKiemAsync(BoLocLinhKien boLoc, CancellationToken ct = default)
     {
         await using var db = await Factory.CreateDbContextAsync(ct);
-        IQueryable<LinhKien> q = db.LinhKiens.AsNoTracking()
-            .Include(l => l.Hang)
-            .Include(l => l.NhomLinhKien);
+        IQueryable<LinhKien> q = db.LinhKiens.AsNoTracking();
 
         if (!boLoc.BaoGomDaAn) q = q.Where(l => !l.DaAn);
         if (!string.IsNullOrWhiteSpace(boLoc.MaNhom)) q = q.Where(l => l.MaNhom == boLoc.MaNhom);
@@ -51,7 +49,15 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
                 (l is OCung && ((OCung)l).DungLuongGB == gb));
         }
 
-        return await q.OrderBy(l => l.NhomLinhKien!.ThuTu).ThenBy(l => l.GiaBan).ToListAsync(ct);
+        // Chỉ đọc cột của bảng LinhKien: lấy nguyên entity thì EF phải nối thêm cả 8 bảng thông số
+        return await q.OrderBy(l => l.NhomLinhKien!.ThuTu).ThenBy(l => l.GiaBan).Select(l => new LinhKien
+        {
+            MaLK = l.MaLK, MaNhom = l.MaNhom, MaHang = l.MaHang, PartNumber = l.PartNumber, TenLK = l.TenLK, Anh = l.Anh,
+            GiaBan = l.GiaBan, GiaNhap = l.GiaNhap, BaoHanhThang = l.BaoHanhThang, SoLuongTon = l.SoLuongTon,
+            ThongSoKhac = l.ThongSoKhac, DaAn = l.DaAn, NgayCapNhatGia = l.NgayCapNhatGia, NgayTao = l.NgayTao, PhienBan = l.PhienBan,
+            Hang = new Hang { MaHang = l.MaHang, TenHang = l.Hang!.TenHang },
+            NhomLinhKien = new NhomLinhKien { MaNhom = l.MaNhom, TenNhom = l.NhomLinhKien!.TenNhom, ThuTu = l.NhomLinhKien.ThuTu },
+        }).ToListAsync(ct);
     }
 
     public async Task<LinhKien?> LayDayDuAsync(string maLK, CancellationToken ct = default)
@@ -70,15 +76,27 @@ public class LinhKienRepository(IDbContextFactory<AppDbContext> factory)
     public async Task<IReadOnlyList<LinhKien>> LayUngVienAsync(string maNhom, decimal giaToiDa, CancellationToken ct = default)
     {
         await using var db = await Factory.CreateDbContextAsync(ct);
-        var q = db.LinhKiens.AsNoTracking()
-            .Include(l => ((TanNhiet)l).TanNhietSockets)
-            .Where(l => l.MaNhom == maNhom && !l.DaAn && l.SoLuongTon > 0);
+        var q = CuaNhom(db, maNhom).AsNoTracking().Where(l => l.MaNhom == maNhom && !l.DaAn && l.SoLuongTon > 0);
 
         // decimal.MaxValue không vừa tham số SQL DECIMAL(18,0) → bỏ điều kiện giá thay vì truyền xuống CSDL
         if (giaToiDa < GiaKhongGioiHan) q = q.Where(l => l.GiaBan <= giaToiDa);
 
         return await q.OrderBy(l => l.GiaBan).ToListAsync(ct);
     }
+
+    /// <summary>Hỏi đúng lớp con của nhóm thì EF chỉ nối bảng LinhKien với một bảng thông số, thay vì cả 8 bảng.</summary>
+    private static IQueryable<LinhKien> CuaNhom(AppDbContext db, string maNhom) => maNhom switch
+    {
+        MaNhomLinhKien.CPU => db.CPUs,
+        MaNhomLinhKien.Mainboard => db.Mainboards,
+        MaNhomLinhKien.RAM => db.RAMs,
+        MaNhomLinhKien.VGA => db.VGAs,
+        MaNhomLinhKien.OCung => db.OCungs,
+        MaNhomLinhKien.PSU => db.PSUs,
+        MaNhomLinhKien.Case => db.Cases,
+        MaNhomLinhKien.TanNhiet => db.TanNhiets.Include(t => t.TanNhietSockets),
+        _ => db.LinhKiens,
+    };
 
     public async Task<string> ThemMoiAsync(LinhKien linhKien, CancellationToken ct = default)
     {

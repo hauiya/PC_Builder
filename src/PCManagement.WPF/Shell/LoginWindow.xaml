@@ -55,7 +55,7 @@
                 </Grid>
 
                 <TextBlock Style="{StaticResource ChuNho}" Margin="0,14,0,0"
-                           Text="Lần đầu dùng: tài khoản admin, mật khẩu admin123. Hãy đổi mật khẩu ngay sau khi đăng nhập."/>
+                           Text="{Binding GoiYTaiKhoan}"/>
 
                 <Border BorderBrush="{StaticResource BrushVien}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,14,0,0"
                         Visibility="{Binding CoKetNoi, Converter={StaticResource BoolToVisibility}}">

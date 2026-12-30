@@ -190,10 +190,9 @@
                 </ContentControl.Style>
             </ContentControl>
 
-            <TextBlock Text="Không có linh kiện nào khớp bộ lọc."
-                       HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource ChuPhu}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers>
                             <MultiDataTrigger>
@@ -205,8 +204,12 @@
                             </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
-                </TextBlock.Style>
-            </TextBlock>
+                </StackPanel.Style>
+                <TextBlock Text="{Binding ThongBaoTrong}" Style="{StaticResource ChuPhu}" TextAlignment="Center"/>
+                <Button Style="{StaticResource NutPhu}" c:Nut.BieuTuong="&#xE896;" Content="{Binding ChuNutNapNhanh}" Command="{Binding NapNhanhCommand}"
+                        HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding NapNhanhDuoc, Converter={StaticResource BoolToVisibility}}"
+                        ToolTip="Lấy từ file PCManagement.DuLieu.dll cạnh phần mềm"/>
+            </StackPanel>
         </Grid>
 
         <!-- ===== Bộ lọc ===== -->

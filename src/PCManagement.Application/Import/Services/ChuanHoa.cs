@@ -11,13 +11,23 @@ public static partial class ChuanHoa
     public static string Chu(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return "";
-        var boDau = new StringBuilder(s.Length);
+        // Một lượt duyệt, không dùng biểu thức chính quy: nhập một bảng giá phải gọi hàm này hàng chục nghìn lần
+        var kq = new StringBuilder(s.Length);
+        var canCach = false;
         foreach (var c in s.Normalize(NormalizationForm.FormD))
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
-            boDau.Append(c switch { 'đ' => 'd', 'Đ' => 'd', _ => char.ToLowerInvariant(c) });
+            var chu = c is 'đ' or 'Đ' ? 'd' : char.ToLowerInvariant(c);
+            if (chu is not ((>= 'a' and <= 'z') or (>= '0' and <= '9')))
+            {
+                canCach = kq.Length > 0;
+                continue;
+            }
+            if (canCach) kq.Append(' ');
+            canCach = false;
+            kq.Append(chu);
         }
-        return KhoangTrang().Replace(KhongPhaiChuSo().Replace(boDau.ToString(), " "), " ").Trim();
+        return kq.ToString();
     }
 
     /// <summary>Đọc giá VNĐ: "15.990.000", "15,990,000", "15990000 đ", "1.599E7". Trả null nếu không hợp lệ hoặc ≤ 0.</summary>
@@ -60,12 +70,6 @@ public static partial class ChuanHoa
 
     /// <summary>Làm tròn lên 10.000đ.</summary>
     public static decimal LamTronGia(decimal gia) => Math.Ceiling(gia / 10_000m) * 10_000m;
-
-    [GeneratedRegex(@"[^a-z0-9]+")]
-    private static partial Regex KhongPhaiChuSo();
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex KhoangTrang();
 
     [GeneratedRegex(@"^\d{1,3}([.,]\d{3})+$")]
     private static partial Regex NhomNghin();

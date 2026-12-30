@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using PCManagement.Application.Catalog.Abstractions;
 using PCManagement.Application.Catalog.Dtos;
 using PCManagement.Application.Common.Abstractions;
+using PCManagement.Application.Settings.Abstractions;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.WPF.Common;
@@ -27,6 +28,7 @@ public partial class LinhKienListViewModel(
     INavigationService navigation,
     IDialogService dialog,
     IBaoCaoTonKhoService baoCaoTonKho,
+    IDuLieuCoSanService duLieuCoSan,
     IFilePickerService filePicker) : BaseViewModel, INavigationAware
 {
     private static readonly string[] NhomCoSocket = ["", MaNhomLinhKien.CPU, MaNhomLinhKien.Mainboard, MaNhomLinhKien.TanNhiet];
@@ -53,21 +55,26 @@ public partial class LinhKienListViewModel(
     [ObservableProperty] private bool _chiConHang;
     [ObservableProperty] private bool _hienDaAn;
     [ObservableProperty] private string _thongKe = "";
+    /// <summary>Hiện giữa màn hình khi không có linh kiện nào.</summary>
+    [ObservableProperty] private string _thongBaoTrong = "";
+    /// <summary>Số linh kiện nạp nhanh được từ file PCManagement.DuLieu.dll. Lớn hơn 0 thì màn trống có thêm nút nạp.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NapNhanhDuoc), nameof(ChuNutNapNhanh))]
+    private int _soNapNhanh;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TenCheDoKhac))]
     private bool _cheDoThe = true;
 
+    public bool NapNhanhDuoc => SoNapNhanh > 0;
+    public string ChuNutNapNhanh => $"Nạp nhanh {SoNapNhanh} linh kiện có sẵn";
     public string TenCheDoKhac => CheDoThe ? "Dạng bảng" : "Dạng thẻ";
     public bool HienLocSocket => NhomCoSocket.Contains(NhomDangChon?.MaNhom ?? "");
     public bool HienLocDungLuong => NhomDangChon?.MaNhom is MaNhomLinhKien.RAM or MaNhomLinhKien.OCung;
 
     public async Task OnNavigatedToAsync(object? thamSo)
     {
-        if (!_daNapDanhMuc)
-        {
-            await ChayAsync(NapDanhMucAsync);
-        }
+        await ChayAsync(_daNapDanhMuc ? NapHangMoiAsync : NapDanhMucAsync);
         await TaiLaiAsync();
     }
 
@@ -81,8 +88,7 @@ public partial class LinhKienListViewModel(
             foreach (var n in await danhMucService.LayNhomAsync()) Nhoms.Add(n);
 
             Hangs.Clear();
-            Hangs.Add(new("Tất cả hãng", null));
-            foreach (var h in await danhMucService.LayHangAsync()) Hangs.Add(new(h.TenHang, h.MaHang));
+            foreach (var h in await LayHangDeLocAsync()) Hangs.Add(h);
 
             Sockets.Clear();
             Sockets.Add(new("Tất cả socket", null));
@@ -98,6 +104,22 @@ public partial class LinhKienListViewModel(
         {
             _tamDungTaiLai = false;
         }
+    }
+
+    private async Task<List<LuaChonLoc<string>>> LayHangDeLocAsync()
+        => [new("Tất cả hãng", null), .. (await danhMucService.LayHangAsync()).Select(h => new LuaChonLoc<string>(h.TenHang, h.MaHang))];
+
+    /// <summary>Thêm linh kiện hoặc nhập file có thể thêm hãng mới: nạp lại ô lọc hãng, giữ hãng đang chọn.</summary>
+    private async Task NapHangMoiAsync()
+    {
+        var moi = await LayHangDeLocAsync();
+        if (moi.SequenceEqual(Hangs)) return;
+        var dangChon = HangDangChon;
+        _tamDungTaiLai = true;
+        Hangs.Clear();
+        foreach (var h in moi) Hangs.Add(h);
+        HangDangChon = Hangs.FirstOrDefault(h => h == dangChon) ?? Hangs[0];
+        _tamDungTaiLai = false;
     }
 
     // ===== Thay đổi bộ lọc → tải lại =====
@@ -164,7 +186,30 @@ public partial class LinhKienListViewModel(
         // Quay lại màn này mà dữ liệu không đổi thì giữ nguyên, khỏi vẽ lại
         if (!ketQua.SequenceEqual(LinhKiens)) LinhKiens = ketQua;
         ThongKe = $"{ketQua.Count} linh kiện";
+        SoNapNhanh = ketQua.Count == 0 && !DangLoc ? await duLieuCoSan.SoNapDuocAsync() : 0;
+        if (ketQua.Count == 0) ThongBaoTrong = await LyDoTrongAsync();
     });
+
+    [RelayCommand]
+    private Task NapNhanhAsync() => ChayAsync(async () =>
+    {
+        // Task.Run: ghi vài trăm dòng và gần 100 file ảnh, không để treo cửa sổ
+        var kq = await Task.Run(() => duLieuCoSan.NapAsync());
+        await NapHangMoiAsync();
+        await TaiLaiAsync();
+        dialog.ThongBao($"Đã nạp {kq.SoLinhKien} linh kiện kèm thông số, ảnh, giá và lịch sử giá.\n\nGiá và số lượng tồn là số tham khảo, hãy sửa lại theo cửa hàng. " +
+            "Không cần nữa thì xóa ở Cài đặt.", "Nạp nhanh dữ liệu");
+    });
+
+    private async Task<string> LyDoTrongAsync()
+    {
+        if (DangLoc) return "Không có linh kiện nào khớp bộ lọc.";
+        return !HienDaAn && (await linhKienService.TimKiemAsync(new BoLocLinhKien { BaoGomDaAn = true })).Count is > 0 and var soAn
+            ? $"Chưa có linh kiện nào đang bán. {soAn} linh kiện đang ẩn, thường là vừa nhập từ file và chờ bổ sung thông số.\nTick \"Hiện cả linh kiện đã ẩn\" ở khung Bộ lọc để xem."
+            : "Danh mục đang trống.\nBấm Thêm linh kiện để nhập từng món, hoặc vào Nhập dữ liệu để đưa cả bảng giá của nhà phân phối vào.";
+    }
+
+    private bool DangLoc => TaoBoLoc() is not { TuKhoa: null or "", MaNhom: null, MaHang: null, MaSocket: null, DungLuongGB: null, GiaTu: null, GiaDen: null, ConHang: null };
 
     private BoLocLinhKien TaoBoLoc() => new()
     {

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    File nạp nhanh dữ liệu: 95 linh kiện kèm ảnh, giá, lịch sử giá và nhà phân phối.
+    Bản phát hành đặt PCManagement.DuLieu.dll cạnh PCManagement.exe. Xóa file này đi thì phần mềm vẫn chạy bình thường.
+    Không có khách hàng, báo giá hay tài khoản trong này.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>PCManagement.DuLieu</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Tên file ảnh = mã linh kiện -->
+    <EmbeddedResource Include="Anh\*.jpg" LogicalName="Anh.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PCManagement.Application\PCManagement.Application.csproj" />
+    <ProjectReference Include="..\PCManagement.Domain\PCManagement.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PCManagement.Tests" />
+  </ItemGroup>
+</Project>

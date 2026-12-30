@@ -58,7 +58,8 @@ public record LichSuGiaDto(DateTime NgayThayDoi, string LoaiGia, decimal GiaCu, 
     public decimal ChenhLech => GiaMoi - GiaCu;
 }
 
-public enum KieuTruong { So, Chu, LuaChon, CoKhong, NhieuLuaChon }
+/// <summary>GoiY: gõ tự do nhưng có danh sách gợi ý, dùng cho thông số mà quy tắc tương thích so đúng từng chữ.</summary>
+public enum KieuTruong { So, Chu, GoiY, LuaChon, CoKhong, NhieuLuaChon }
 
 /// <summary>Mô tả 1 ô nhập thông số kỹ thuật của một nhóm (giao diện tự sinh form theo danh sách này).</summary>
 public record TruongThongSo(string Khoa, string Nhan, KieuTruong Kieu,

@@ -6,7 +6,7 @@ namespace PCManagement.Application.Catalog.Abstractions;
 
 public interface ILinhKienRepository : IRepository<LinhKien>
 {
-    /// <summary>Tìm theo bộ lọc, kèm Hang và NhomLinhKien.</summary>
+    /// <summary>Tìm theo bộ lọc, kèm Hang và NhomLinhKien. Chỉ có các cột chung; cần thông số riêng của nhóm thì dùng <see cref="LayDayDuAsync"/>.</summary>
     Task<IReadOnlyList<LinhKien>> TimKiemAsync(BoLocLinhKien boLoc, CancellationToken ct = default);
 
     /// <summary>Đầy đủ thông số (entity con), Hang, NhomLinhKien và socket của tản nhiệt.</summary>

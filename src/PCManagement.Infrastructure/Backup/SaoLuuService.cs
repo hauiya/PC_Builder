@@ -25,8 +25,7 @@ public sealed class SaoLuuService(
     private const string TenThongTin = "thongtin.json";
     private static readonly JsonSerializerOptions JsonOptions = new();
 
-    public string ThuMucTuDong { get; } = thuMucTuDong ??
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "SaoLuuTuDong");
+    public string ThuMucTuDong { get; } = thuMucTuDong ?? Path.Combine(ThuMucMayNay.Goc, "SaoLuuTuDong");
 
     public async Task<KetQuaSaoLuu> SaoLuuAsync(string thuMucDich, CancellationToken ct = default)
     {

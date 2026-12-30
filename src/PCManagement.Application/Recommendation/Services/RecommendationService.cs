@@ -58,8 +58,7 @@ public class RecommendationService(
                 {
                     DuNganSach = false,
                     NganSach = nganSach,
-                    ThongBao = "Kho chưa có đủ linh kiện tương thích đáp ứng yêu cầu của nhu cầu này " +
-                               "(kiểm tra linh kiện đang ẩn / hết hàng, hoặc giảm yêu cầu trong hồ sơ nhu cầu).",
+                    ThongBao = LyDoKhongRaCauHinh(bo.ConThieu()),
                 };
             }
 
@@ -100,6 +99,10 @@ public class RecommendationService(
             };
         }, ct).ConfigureAwait(false);
     }
+
+    private static string LyDoKhongRaCauHinh(IReadOnlyList<string> conThieu) => conThieu.Count > 0
+        ? $"Kho chưa đủ linh kiện cho nhu cầu này. Còn thiếu: {string.Join(", ", conThieu)}. Linh kiện đang ẩn hoặc hết hàng không được tính."
+        : "Nhóm nào cũng có hàng nhưng không lắp được thành một bộ tương thích. Kiểm tra socket, loại RAM, công suất nguồn và kích thước case, hoặc nhập thêm lựa chọn cho các nhóm này.";
 
     public async Task<IReadOnlyList<LuaChonThayThe>> LayDanhSachThayTheAsync(CauHinh cauHinh, string maNhom, string? maHoSo,
         CancellationToken ct = default)

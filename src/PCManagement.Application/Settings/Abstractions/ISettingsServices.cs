@@ -46,6 +46,8 @@ public interface IAuthService
 
     // Quản lý và Chủ cửa hàng
     Task<IReadOnlyList<NguoiDungDto>> LayDanhSachAsync(CancellationToken ct = default);
+    /// <summary>Quản lý chỉ thêm được Nhân viên; Chủ cửa hàng thêm được cả Quản lý.</summary>
+    Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, VaiTro vaiTro, CancellationToken ct = default);
     /// <summary>Quản lý chỉ cấp lại được cho Nhân viên; Chủ cửa hàng cấp lại được cho mọi người.</summary>
     Task DatLaiMatKhauAsync(string maND, string matKhauMoi, CancellationToken ct = default);
     Task<bool> CoChuCuaHangAsync(CancellationToken ct = default);
@@ -53,9 +55,10 @@ public interface IAuthService
     Task<string> TaoChuCuaHangAsync(string tenDangNhap, string hoTen, string matKhau, CancellationToken ct = default);
     /// <summary>Ném BusinessException nếu người đang đăng nhập không được khôi phục dữ liệu.</summary>
     Task YeuCauDuocKhoiPhucAsync(CancellationToken ct = default);
+    /// <summary>Ném BusinessException nếu người đang đăng nhập không được xóa toàn bộ dữ liệu cửa hàng (gỡ cài đặt trên máy chủ).</summary>
+    Task YeuCauDuocXoaCuaHangAsync(CancellationToken ct = default);
 
     // Chỉ Chủ cửa hàng
-    Task<string> ThemNguoiDungAsync(string tenDangNhap, string hoTen, string matKhau, VaiTro vaiTro, CancellationToken ct = default);
     Task SuaNguoiDungAsync(string maND, string hoTen, VaiTro vaiTro, CancellationToken ct = default);
     /// <summary>Khóa thì người đang dùng tài khoản đó bị đăng xuất, xem <see cref="KiemTraPhienAsync"/>.</summary>
     Task DatTrangThaiAsync(string maND, bool dangHoatDong, CancellationToken ct = default);

@@ -8,18 +8,21 @@ using PCManagement.WPF.Services;
 
 namespace PCManagement.WPF.Shell;
 
-/// <summary>Màn "Kết nối dữ liệu": chọn máy này là máy quản lý, máy nhân viên, hay dùng một mình.</summary>
+/// <summary>Màn "Kết nối dữ liệu": chọn máy này là máy chủ dùng một mình, máy chủ cho máy khác nối vào, hay máy nhân viên.</summary>
 public partial class KetNoiViewModel : BaseViewModel
 {
     /// <summary>Địa chỉ cố định của máy khi bật Mobile hotspot trên Windows.</summary>
     private const string IpDiemPhatSong = "192.168.137.1";
     private readonly KhoCauHinhKetNoi _kho;
+    private readonly Action _goCaiDat;
 
     /// <param name="tenServerGoiY">Rỗng khi máy này không có SQL Server nào cho máy khác nối vào.</param>
-    public KetNoiViewModel(KhoCauHinhKetNoi kho, string tenServerGoiY, string? loi)
+    public KetNoiViewModel(KhoCauHinhKetNoi kho, string tenServerGoiY, string? loi, Action goCaiDat)
     {
         _kho = kho;
-        var c = kho.Doc();
+        _goCaiDat = goCaiDat;
+        CoTheGoCaiDat = kho.Doc() is { DaChonVaiTro: false } or { Kieu: KieuKetNoi.MayNhanVien };
+        var c = kho.Doc().DienTaiKhoanMacDinh();
         _kieu = c.Kieu;
         _tenServer = tenServerGoiY;
         HuongDanMayQuanLy = tenServerGoiY.Length > 0
@@ -39,6 +42,12 @@ public partial class KetNoiViewModel : BaseViewModel
             : $"Địa chỉ máy này để nhập ở máy nhân viên: {chinh[0]}"
               + (ip.Contains(IpDiemPhatSong) ? $"\nNếu máy nhân viên bắt Wi-Fi do chính máy này phát ra thì nhập {IpDiemPhatSong}." : "");
     }
+
+    /// <summary>Máy nhân viên gỡ được ngay ở đây. Máy chủ phải đăng nhập rồi vào Cài đặt, vì gỡ là mất dữ liệu cửa hàng.</summary>
+    public bool CoTheGoCaiDat { get; }
+
+    [RelayCommand]
+    private void GoCaiDat() => _goCaiDat();
 
     public string MatKhauDaLuu { get; }
     public string DiaChiMayNay { get; }
@@ -68,8 +77,8 @@ public partial class KetNoiViewModel : BaseViewModel
         if (!int.TryParse(Cong, NumberStyles.None, CultureInfo.InvariantCulture, out var cong))
             throw new ValidationException("Cổng phải là số (mặc định 1433).");
         var cu = _kho.Doc();
-        // Chỉ nhớ tên server khi chọn máy quản lý; ở kiểu khác ô đó mới là gợi ý, người dùng chưa chọn
-        return cu with { Kieu = Kieu, TenServer = LaMayQuanLy ? TenServer : cu.TenServer, DiaChi = DiaChi, Cong = cong, TaiKhoan = TaiKhoan, MatKhau = matKhau ?? "" };
+        // Chỉ nhớ tên server khi chọn máy chủ cho máy khác nối vào; ở kiểu khác ô đó mới là gợi ý, người dùng chưa chọn
+        return cu with { Kieu = Kieu, DaChon = true, TenServer = LaMayQuanLy ? TenServer : cu.TenServer, DiaChi = DiaChi, Cong = cong, TaiKhoan = TaiKhoan, MatKhau = matKhau ?? "" };
     }
 
     private async Task<CauHinhKetNoi> ThuAsync(string? matKhau)

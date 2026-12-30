@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using PCManagement.Application.Import.Services;
 
 namespace PCManagement.Tests.Import;
@@ -42,4 +45,27 @@ public class ChuanHoaTests
 
     [Fact]
     public void MaHang_TuTenHang() => Assert.Equal("GSKILL", ChuanHoa.MaHang("G.Skill"));
+
+    /// <summary>
+    /// Khóa ghép trùng của dữ liệu đã nhập phụ thuộc hàm này, nên đổi cách viết cho nhanh thì kết quả phải y như cũ
+    /// (cách cũ: bỏ dấu, rồi hai lần thay bằng biểu thức chính quy).
+    /// </summary>
+    [Fact]
+    public void Chu_KetQuaNhuCachVietCu_TrenChuoiNgauNhien()
+    {
+        static string CachCu(string s)
+        {
+            var boDau = string.Concat(s.Normalize(NormalizationForm.FormD)
+                .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                .Select(c => c is 'đ' or 'Đ' ? 'd' : char.ToLowerInvariant(c)));
+            return Regex.Replace(Regex.Replace(boDau, "[^a-z0-9]+", " "), @"\s+", " ").Trim();
+        }
+        const string KyTu = "aZ09đĐ  \t\u00A0-_/.,()\"'ăâêôơưĂẾệữỹĩÌßñ中文①Ⅷ€™\u0301";
+        var r = new Random(5);
+        for (var i = 0; i < 3000; i++)
+        {
+            var s = string.Concat(Enumerable.Range(0, r.Next(25)).Select(_ => KyTu[r.Next(KyTu.Length)]));
+            Assert.Equal((s, CachCu(s)), (s, ChuanHoa.Chu(s)));
+        }
+    }
 }

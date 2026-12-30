@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 using PCManagement.Application.Common.Exceptions;
 
@@ -6,11 +7,11 @@ namespace PCManagement.Infrastructure.KetNoi;
 
 public enum KieuKetNoi
 {
-    /// <summary>Theo appsettings(.Local).json, mặc định LocalDB; máy không có LocalDB thì <see cref="TuDongKetNoi"/> tìm SQL Server đã cài. Chỉ máy này dùng được dữ liệu.</summary>
+    /// <summary>Máy chủ dùng một mình. Theo appsettings(.Local).json, mặc định LocalDB; máy không có LocalDB thì <see cref="TuDongKetNoi"/> tìm SQL Server đã cài.</summary>
     MotMay,
-    /// <summary>CSDL nằm trên SQL Server của máy này, máy khác trong mạng nối vào.</summary>
+    /// <summary>Máy chủ cho máy khác nối vào: CSDL nằm trên SQL Server của máy này.</summary>
     MayQuanLy,
-    /// <summary>Dùng CSDL trên máy quản lý qua mạng.</summary>
+    /// <summary>Dùng CSDL trên máy chủ qua mạng, không tạo gì trên máy này.</summary>
     MayNhanVien,
 }
 
@@ -19,18 +20,33 @@ public record CauHinhKetNoi
 {
     public const int CongMacDinh = 1433;
     public const string TenCSDLMacDinh = "PCComponentDB";
+    /// <summary>Tài khoản SQL mà database/02_TaoTaiKhoanNhanVien.sql tạo trên máy chủ. Hai bên phải khớp nhau, có test canh việc này.</summary>
+    public const string TaiKhoanMacDinh = "nhanvien_app";
+    public const string MatKhauMacDinh = "123456";
 
     public KieuKetNoi Kieu { get; init; } = KieuKetNoi.MotMay;
+    /// <summary>Người dùng đã tự chọn <see cref="Kieu"/>. Bản 2.x không ghi mục này: máy nào mở phần mềm cũng bị coi là máy chủ.</summary>
+    public bool DaChon { get; init; }
+    /// <summary>Đã biết máy này là máy chủ hay máy nhân viên. Chưa biết thì phải hỏi trước, chưa được tạo gì.</summary>
+    [JsonIgnore]
+    public bool DaChonVaiTro => DaChon || Kieu != KieuKetNoi.MotMay;
     /// <summary>Một máy: SQL Server mà phần mềm đã tự tìm thấy và đang chứa dữ liệu. null khi dùng LocalDB hoặc server ghi trong appsettings.</summary>
     public string? ServerMotMay { get; init; }
-    /// <summary>Máy quản lý: tên SQL Server trên máy này, ví dụ localhost hoặc .\SQLEXPRESS. Rỗng khi chưa chọn lần nào.</summary>
+    /// <summary>Máy chủ cho máy khác nối vào: tên SQL Server trên máy này, ví dụ localhost hoặc .\SQLEXPRESS. Rỗng khi chưa chọn lần nào.</summary>
     public string TenServer { get; init; } = "";
-    /// <summary>Máy nhân viên: IP hoặc tên máy quản lý.</summary>
+    /// <summary>Máy nhân viên: IP hoặc tên máy chủ.</summary>
     public string DiaChi { get; init; } = "";
     public int Cong { get; init; } = CongMacDinh;
     public string TenCSDL { get; init; } = TenCSDLMacDinh;
     public string TaiKhoan { get; init; } = "";
     public string MatKhau { get; init; } = "";
+
+    /// <summary>Chưa nhập tài khoản SQL thì điền sẵn tài khoản mặc định, máy nhân viên chỉ còn phải gõ địa chỉ máy chủ.</summary>
+    public CauHinhKetNoi DienTaiKhoanMacDinh() => this with
+    {
+        TaiKhoan = TaiKhoan.Length > 0 ? TaiKhoan : TaiKhoanMacDinh,
+        MatKhau = MatKhau.Length > 0 || TaiKhoan is not ("" or TaiKhoanMacDinh) ? MatKhau : MatKhauMacDinh,
+    };
 
     /// <summary>null khi dùng chuỗi kết nối trong appsettings.</summary>
     public string? TaoChuoiKetNoi()
@@ -69,9 +85,9 @@ public record CauHinhKetNoi
                 throw new ValidationException("LocalDB không cho máy khác nối vào. Hãy nhập tên một bản SQL Server khác trên máy này, ví dụ localhost hoặc .\\SQLEXPRESS.");
             return;
         }
-        if (string.IsNullOrWhiteSpace(DiaChi)) throw new ValidationException("Chưa nhập địa chỉ máy quản lý (ví dụ 192.168.1.10).");
+        if (string.IsNullOrWhiteSpace(DiaChi)) throw new ValidationException("Chưa nhập địa chỉ máy chủ (ví dụ 192.168.1.10).");
         if (DiaChi.Trim().IndexOfAny([' ', ',', ';', '\\', '/', ':']) >= 0)
-            throw new ValidationException("Địa chỉ máy quản lý chỉ gồm IP hoặc tên máy, không kèm cổng hay dấu \\.");
+            throw new ValidationException("Địa chỉ máy chủ chỉ gồm IP hoặc tên máy, không kèm cổng hay dấu \\.");
         if (Cong is < 1 or > 65535) throw new ValidationException("Cổng phải từ 1 đến 65535.");
         if (string.IsNullOrWhiteSpace(TaiKhoan)) throw new ValidationException("Chưa nhập tài khoản SQL.");
         if (string.IsNullOrEmpty(MatKhau)) throw new ValidationException("Chưa nhập mật khẩu SQL.");
@@ -96,8 +112,7 @@ public class KhoCauHinhKetNoi(string duongDan, IBaoVeMatKhau baoVe)
     public const string KhoaKieu = "KetNoi:Kieu";
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public static string DuongDanMacDinh => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCManagement", "ketnoi.json");
+    public static string DuongDanMacDinh => Path.Combine(ThuMucMayNay.Goc, "ketnoi.json");
 
     public CauHinhKetNoi Doc()
     {

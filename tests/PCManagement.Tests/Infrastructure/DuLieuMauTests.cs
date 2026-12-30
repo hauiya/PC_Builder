@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCManagement.DuLieu;
 using PCManagement.Tests.TestData;
 
 namespace PCManagement.Tests.Infrastructure;
@@ -13,7 +13,7 @@ public class DuLieuMauTests
     {
         var factory = new InMemoryDbFactory();
         await using var db = factory.CreateDbContext();
-        await DataSeeder.SeedAsync(db);
+        await DuLieuMau.NapAsync(db);
         return factory;
     }
 
@@ -84,7 +84,7 @@ public class DuLieuMauTests
     [Fact]
     public void MaLinhKien_KhongTrung()
     {
-        var ds = DuLieuMauLinhKien.TaoDanhSach();
+        var ds = DanhSachLinhKien.TaoDanhSach();
         Assert.Equal(ds.Count, ds.Select(l => l.MaLK).Distinct().Count());
     }
 

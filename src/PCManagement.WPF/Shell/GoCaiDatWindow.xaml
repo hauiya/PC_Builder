@@ -1,0 +1,45 @@
+<Window x:Class="PCManagement.WPF.Shell.GoCaiDatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:PCManagement.WPF.Shell"
+        xmlns:c="clr-namespace:PCManagement.WPF.Controls"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=shell:GoCaiDatViewModel}"
+        Title="Gỡ cài đặt" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource FontChinh}" FontSize="14"
+        Background="{StaticResource BrushNen}">
+    <Border Style="{StaticResource The}" Margin="24" Padding="24">
+        <StackPanel>
+            <TextBlock Text="Gỡ PC Advisor khỏi máy này" Style="{StaticResource TieuDeCon}"/>
+            <c:HopThongBao NoiDung="{Binding ThongBaoLoi}" Margin="0,14,0,0"/>
+
+            <StackPanel Visibility="{Binding DaXemTruoc, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="Những thứ sẽ bị xóa" FontWeight="SemiBold" Margin="0,14,0,6"/>
+                <TextBlock Text="{Binding MoTaPhanMem}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                <TextBlock Text="{Binding MoTaRieng}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                <TextBlock Text="{Binding MoTaCSDL}" TextWrapping="Wrap" Foreground="{StaticResource BrushChuLoi}"
+                           Visibility="{Binding CoCSDL, Converter={StaticResource BoolToVisibility}}"/>
+                <TextBlock Style="{StaticResource ChuPhu}" Margin="0,10,0,0"
+                           Text="Giữ lại: SQL Server (phần mềm khác có thể đang dùng) và các bản sao lưu bạn tự lưu ở nơi khác. File khác để chung thư mục với phần mềm không bị đụng tới."/>
+
+                <!-- Máy chủ: dữ liệu cửa hàng mất theo nên phải xác nhận kỹ -->
+                <StackPanel Visibility="{Binding CoCSDL, Converter={StaticResource BoolToVisibility}}" Margin="0,14,0,0">
+                    <CheckBox Content="Sao lưu dữ liệu ra nơi khác trước khi xóa" IsChecked="{Binding SaoLuuTruoc}"/>
+                    <TextBlock Text="Không lấy lại được dữ liệu nếu không có bản sao lưu. Gõ XOA để xác nhận" Style="{StaticResource NhanO}"/>
+                    <TextBox Text="{Binding XacNhan, UpdateSourceTrigger=PropertyChanged}" Width="160" HorizontalAlignment="Left"
+                             AutomationProperties.Name="Gõ XOA để xác nhận"/>
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="Đang xử lý…" Style="{StaticResource ChuPhu}" Margin="0,14,0,0"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="Hủy" Style="{StaticResource NutPhu}" IsCancel="True" Margin="0,0,8,0"/>
+                <Button Content="Gỡ cài đặt" Style="{StaticResource NutChinh}" Background="{StaticResource BrushLoi}"
+                        Command="{Binding GoCommand}" IsEnabled="{Binding DaXemTruoc}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -3,8 +3,13 @@
 ## Chuẩn bị
 
 1. Cài .NET SDK 8, Visual Studio 2022 trở lên (workload *.NET desktop development*) và một bản SQL Server từ 2016 (LocalDB, Express hay Developer đều được).
-2. Mở `PCManagement.sln`, đặt `PCManagement.WPF` làm project khởi động rồi bấm **F5**. Phần mềm tự tạo cơ sở dữ liệu.
+2. Mở `PCManagement.sln`, đặt `PCManagement.WPF` làm project khởi động rồi bấm **F5**. Lần đầu, phần mềm hỏi máy này là máy nào: chọn **Máy chủ** để tạo cơ sở dữ liệu trống. Muốn có dữ liệu ngay thì vào **Danh mục → Nạp nhanh 95 linh kiện có sẵn**.
 3. Muốn dùng SQL Server khác: đổi tên `src/PCManagement.WPF/appsettings.Local.example.json` thành `appsettings.Local.json` và sửa `Server=`. File này không đưa lên Git.
+4. Muốn thử máy chủ và máy nhân viên trên cùng một máy tính: đặt biến môi trường `PCADVISOR_THUMUC` trỏ tới một thư mục khác rồi mở phần mềm lần nữa. Lần mở đó có lựa chọn kết nối, nhật ký và bản tự sao lưu riêng.
+
+```powershell
+$env:PCADVISOR_THUMUC = "$env:TEMP\pca-nhanvien"; dotnet run --project src\PCManagement.WPF
+```
 
 ## Nhánh và commit
 
@@ -37,6 +42,19 @@ Không đặt nghiệp vụ trong `*.xaml.cs`. Màu, cỡ chữ lấy từ `Reso
 2. Đăng ký trong `<Module>/<Module>Module.cs`. ViewModel chỉ dùng interface của Application.
 3. Viết test trong `tests/PCManagement.Tests/<Module>`.
 
+## Đổi thuật toán hoặc quy tắc tương thích
+
+Đọc [docs/thiet-ke/ThuatToanDeXuat.md](docs/thiet-ke/ThuatToanDeXuat.md) trước, nhất là mục 7: quy tắc dùng thêm thông số nào thì khóa của bảng nhớ trong `BoChonLinhKien` phải có thông số đó. Test đối chiếu với vét cạn sẽ báo nếu quên.
+
+## Đổi dữ liệu nền hoặc dữ liệu nạp nhanh
+
+| Loại | Nằm ở | Khi nào có trong máy người dùng |
+|---|---|---|
+| Dữ liệu nền: nhóm, hãng, socket, chipset, hồ sơ nhu cầu | `src/PCManagement.Infrastructure/Persistence/Seed` | Luôn có, tạo cùng cơ sở dữ liệu |
+| 95 linh kiện, ảnh, nhà phân phối | `src/PCManagement.DuLieu`, build ra `PCManagement.DuLieu.dll` | Khi người dùng bấm **Nạp nhanh** |
+
+Không đưa linh kiện, giá hay khách hàng vào dữ liệu nền: cơ sở dữ liệu mới phải trống. Repo này công khai nên không đưa dữ liệu thật của cửa hàng vào mã nguồn.
+
 ## Đổi cấu trúc cơ sở dữ liệu
 
 Chỉ người phụ trách cơ sở dữ liệu tạo migration; người khác mở Issue nhãn `database`.
@@ -50,4 +68,4 @@ dotnet ef migrations script --idempotent --project src\PCManagement.Infrastructu
 ## Phát hành
 
 1. Tăng `<Version>` trong `src/PCManagement.WPF/PCManagement.WPF.csproj`, thêm mục mới vào `CHANGELOG.md` và `docs/phien-ban/V<x.y>.md`.
-2. Chạy `.\scripts\DongGoi.ps1`: test, build một file exe rồi nén thành `publish\PCAdvisor_<phiên bản>_win-x64.zip`. Muốn kèm LocalDB thì xem phần đầu script.
+2. Chạy `.\scripts\DongGoi.ps1`: test, build một file exe rồi nén thành `publish\PCAdvisor_<phiên bản>_win-x64.zip`. Muốn kèm LocalDB thì xem phần đầu script. Script cũng ghi `go-cai-dat.txt`, danh sách file mà chức năng gỡ cài đặt được phép xóa.

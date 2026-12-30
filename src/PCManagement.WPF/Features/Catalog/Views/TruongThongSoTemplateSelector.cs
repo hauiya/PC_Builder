@@ -5,11 +5,12 @@ using PCManagement.WPF.Features.Catalog.ViewModels;
 
 namespace PCManagement.WPF.Features.Catalog.Views;
 
-/// <summary>Chọn kiểu ô nhập (số, chữ, combobox, checkbox, nhiều lựa chọn) theo KieuTruong.</summary>
+/// <summary>Chọn kiểu ô nhập (số, chữ, chữ có gợi ý, combobox, checkbox, nhiều lựa chọn) theo KieuTruong.</summary>
 public class TruongThongSoTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? So { get; set; }
     public DataTemplate? Chu { get; set; }
+    public DataTemplate? GoiY { get; set; }
     public DataTemplate? LuaChon { get; set; }
     public DataTemplate? CoKhong { get; set; }
     public DataTemplate? NhieuLuaChon { get; set; }
@@ -19,6 +20,7 @@ public class TruongThongSoTemplateSelector : DataTemplateSelector
         {
             KieuTruong.So => So,
             KieuTruong.Chu => Chu,
+            KieuTruong.GoiY => GoiY,
             KieuTruong.LuaChon => LuaChon,
             KieuTruong.CoKhong => CoKhong,
             KieuTruong.NhieuLuaChon => NhieuLuaChon,

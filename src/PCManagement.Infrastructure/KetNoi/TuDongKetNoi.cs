@@ -114,11 +114,11 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
         }
         throw loi ?? new BusinessException(
             "Máy này chưa có SQL Server. Hãy cài một bản bất kỳ, ví dụ LocalDB hoặc Express (miễn phí, của Microsoft), rồi mở lại phần mềm. "
-            + "Nếu dữ liệu nằm ở máy khác, chọn \"Máy này là máy nhân viên\".");
+            + "Nếu dữ liệu nằm ở máy khác, chọn \"Máy nhân viên\".");
     }
 
     /// <summary>
-    /// Tên điền sẵn khi chọn "Máy này là máy quản lý": server đã chọn lần trước, chưa chọn thì server đang chứa dữ liệu,
+    /// Tên điền sẵn khi chọn "Máy chủ, cho máy nhân viên cùng Wi-Fi nối vào": server đã chọn lần trước, chưa chọn thì server đang chứa dữ liệu,
     /// rồi tới bản đầu tiên tìm thấy. Rỗng khi máy này không có bản nào cho máy khác nối vào (LocalDB không tính).
     /// </summary>
     public string TenServerGoiY()
@@ -219,12 +219,14 @@ public class TuDongKetNoi(IConfiguration config, KhoCauHinhKetNoi kho, ISqlTrenM
         }
     }
 
+    internal static bool LaMayNay(string tenMay)
+        => new[] { ".", "(local)", "localhost", "127.0.0.1", Environment.MachineName }.Contains(tenMay, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Instance trên máy này mà DataSource trỏ tới. null nếu là máy khác, có ghi cổng, hoặc chưa cài.</summary>
     private static string? TimInstance(string? dataSource, IReadOnlyList<string> daCai)
     {
         var phan = (dataSource ?? "").Split('\\', 2, StringSplitOptions.TrimEntries);
-        string[] mayNay = [".", "(local)", "localhost", "127.0.0.1", Environment.MachineName];
-        if (!mayNay.Contains(phan[0], StringComparer.OrdinalIgnoreCase)) return null;
+        if (!LaMayNay(phan[0])) return null;
         var ten = phan.Length == 2 ? phan[1] : InstanceMacDinh;
         return daCai.FirstOrDefault(i => i.Equals(ten, StringComparison.OrdinalIgnoreCase));
     }

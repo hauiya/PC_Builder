@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\PCManagement.Domain\PCManagement.Domain.csproj" />
     <ProjectReference Include="..\..\src\PCManagement.Application\PCManagement.Application.csproj" />
     <ProjectReference Include="..\..\src\PCManagement.Infrastructure\PCManagement.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\PCManagement.DuLieu\PCManagement.DuLieu.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -1,7 +1,8 @@
 ﻿<#
 .SYNOPSIS
   Đóng gói bản phát hành PC Advisor: một file PCManagement.exe, máy cửa hàng KHÔNG cần cài .NET.
-  Mở exe là phần mềm tự tìm và bật SQL Server trên máy, tạo CSDL rồi kết nối.
+  Lần đầu mở exe, phần mềm hỏi máy này là máy chủ hay máy nhân viên; chỉ máy chủ mới tìm SQL Server và tạo CSDL trống.
+  Cạnh exe có PCManagement.DuLieu.dll (nạp nhanh 95 linh kiện) và go-cai-dat.txt (danh sách file để gỡ cài đặt).
 .DESCRIPTION
   Muốn gói chạy được trên máy chưa có SQL Server thì đặt 3 file vào publish\bo-cai trước khi đóng gói
   (nặng 80 MB nên không đưa lên Git). Thiếu file nào thì gói vẫn tạo được nhưng không kèm LocalDB.
@@ -40,7 +41,11 @@ dotnet test (Join-Path $goc 'PCManagement.sln') -c $CauHinh --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Test thất bại – dừng đóng gói.' }
 
 Write-Host "==> Publish $ten" -ForegroundColor Cyan
-if (Test-Path $ra) { Remove-Item $ra -Recurse -Force }
+# Xóa gói cùng phiên bản đã đóng trước đó. Làm trước khi build để khỏi mất vài phút rồi mới hỏng ở bước nén
+foreach ($cu in @($ra) + $(if (-not $KhongNen) { "$ra.zip" }) | Where-Object { Test-Path $_ }) {
+    try { Remove-Item $cu -Recurse -Force }
+    catch { throw "Không xóa được gói cũ $cu. Phần mềm diệt virus có thể đang chặn script xóa file, hãy xóa tay rồi chạy lại. ($($_.Exception.Message))" }
+}
 dotnet publish $csproj -c $CauHinh -r win-x64 --self-contained true -o $ra --nologo -v q `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:PublishReadyToRun=true -p:DebugType=none -p:SatelliteResourceLanguages=vi
@@ -60,9 +65,15 @@ if (Test-Path $readme) {
 }
 if (-not $thieu) { Copy-Item $boCai (Join-Path $ra 'CaiDat') -Recurse }
 
+# File nạp nhanh dữ liệu phải nằm cạnh exe, không bị gộp vào trong
+if (-not (Test-Path (Join-Path $ra 'PCManagement.DuLieu.dll'))) { throw 'Gói thiếu PCManagement.DuLieu.dll.' }
+
+# Chức năng gỡ cài đặt chỉ xóa đúng các file có trong danh sách này
+$danhSach = Get-ChildItem $ra -Recurse -File | ForEach-Object { $_.FullName.Substring($ra.Length + 1) } | Sort-Object
+Set-Content (Join-Path $ra 'go-cai-dat.txt') $danhSach -Encoding UTF8
+
 if (-not $KhongNen) {
     $zip = "$ra.zip"
-    if (Test-Path $zip) { Remove-Item $zip -Force }
     Compress-Archive -Path "$ra\*" -DestinationPath $zip -CompressionLevel Optimal
     Write-Host ("==> Xong: {0} ({1:N1} MB)" -f $zip, ((Get-Item $zip).Length / 1MB)) -ForegroundColor Green
 } else {

@@ -10,9 +10,10 @@ public class CompatibilityEngine(IEnumerable<ICompatibilityRule> rules) : ICompa
     private readonly IReadOnlyList<ICompatibilityRule> _rules = rules.OrderBy(r => r.MaQuyTac).ToList();
 
     public IReadOnlyList<KetQuaKiemTra> KiemTra(CauHinh cauHinh, BoiCanhKiemTra boiCanh)
-        => _rules.SelectMany(r => r.KiemTra(cauHinh, boiCanh))
-                 .OrderByDescending(k => k.MucDo)
-                 .ToList();
+        => Duyet(cauHinh, boiCanh).OrderByDescending(k => k.MucDo).ToList();
+
+    public IEnumerable<KetQuaKiemTra> Duyet(CauHinh cauHinh, BoiCanhKiemTra boiCanh)
+        => _rules.SelectMany(r => r.KiemTra(cauHinh, boiCanh));
 
     public MucDoLoi TrangThaiTongHop(IReadOnlyList<KetQuaKiemTra> ketQua)
         => ketQua.Count == 0 ? MucDoLoi.Hop : ketQua.Max(k => k.MucDo);

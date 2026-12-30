@@ -7,6 +7,8 @@ namespace PCManagement.Application.Compatibility.Abstractions;
 public interface ICompatibilityEngine
 {
     IReadOnlyList<KetQuaKiemTra> KiemTra(CauHinh cauHinh, BoiCanhKiemTra boiCanh);
+    /// <summary>Như <see cref="KiemTra"/> nhưng trả dần, chưa sắp xếp. Dùng khi chỉ cần biết có vướng gì không: gặp cái đầu tiên là dừng.</summary>
+    IEnumerable<KetQuaKiemTra> Duyet(CauHinh cauHinh, BoiCanhKiemTra boiCanh);
     MucDoLoi TrangThaiTongHop(IReadOnlyList<KetQuaKiemTra> ketQua);
 }
 

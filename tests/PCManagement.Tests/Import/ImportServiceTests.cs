@@ -7,7 +7,7 @@ using PCManagement.Application.Import.Services;
 using PCManagement.Domain.Entities.Catalog;
 using PCManagement.Domain.Enums;
 using PCManagement.Infrastructure.Import;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCManagement.DuLieu;
 using PCManagement.Infrastructure.Repositories;
 using PCManagement.Infrastructure.Repositories.Import;
 using PCManagement.Tests.TestData;
@@ -29,8 +29,8 @@ public class ImportServiceTests
     private static async Task<(ImportService Service, InMemoryDbFactory Db)> TaoAsync()
     {
         var f = new InMemoryDbFactory();
-        await using (var db = f.CreateDbContext()) await DataSeeder.SeedAsync(db);
-        var danhMuc = new DanhMucService(new Repository<NhomLinhKien>(f), new Repository<Hang>(f), new Repository<Socket>(f));
+        await using (var db = f.CreateDbContext()) await DuLieuMau.NapAsync(db);
+        var danhMuc = new DanhMucService(new Repository<NhomLinhKien>(f), new Repository<Hang>(f), new Repository<Socket>(f), new Repository<ChipsetDoiCPU>(f));
         var service = new ImportService(
             [new ExcelFileReader(), new XlsFileReader(), new CsvFileReader()], new ImportRepository(f), danhMuc, new NguoiDungGia());
         return (service, f);
@@ -99,7 +99,7 @@ public class ImportServiceTests
         await sv.XemTruocAsync(bang, await sv.GoiYAnhXaAsync(bang, "NPP001"));
 
         await using var ctx = db.CreateDbContext();
-        Assert.Equal(DuLieuMauLinhKien.TaoDanhSach().Count, await ctx.LinhKiens.CountAsync());
+        Assert.Equal(DanhSachLinhKien.TaoDanhSach().Count, await ctx.LinhKiens.CountAsync());
         Assert.Equal(6, await ctx.LichSuGias.CountAsync());
         Assert.Equal(0, await ctx.LanNhapFiles.CountAsync());
     }

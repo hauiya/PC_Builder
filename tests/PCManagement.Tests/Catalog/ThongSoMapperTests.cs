@@ -3,7 +3,7 @@ using PCManagement.Application.Catalog.Services;
 using PCManagement.Application.Common.Exceptions;
 using PCManagement.Domain.Common;
 using PCManagement.Domain.Entities.Catalog;
-using PCManagement.Infrastructure.Persistence.Seed;
+using PCManagement.DuLieu;
 
 namespace PCManagement.Tests.Catalog;
 
@@ -84,7 +84,7 @@ public class ThongSoMapperTests
     [Fact]
     public void DocThongSoRoiTaoLai_ToanBoDuLieuMau_KhongMatThongSo()
     {
-        foreach (var goc in DuLieuMauLinhKien.TaoDanhSach())
+        foreach (var goc in DanhSachLinhKien.TaoDanhSach())
         {
             var thongSo = ThongSoMapper.DocThongSo(goc);
             var dto = new LinhKienChiTietDto
@@ -102,7 +102,7 @@ public class ThongSoMapperTests
     [Fact]
     public void DinhNghia_MoiKhoaDuocDocRa_DeuCoTrongDinhNghia()
     {
-        foreach (var lk in DuLieuMauLinhKien.TaoDanhSach())
+        foreach (var lk in DanhSachLinhKien.TaoDanhSach())
         {
             var khoa = ThongSoMapper.DinhNghia(lk.MaNhom, []).Select(t => t.Khoa).ToHashSet();
             Assert.All(ThongSoMapper.DocThongSo(lk).Keys, k => Assert.Contains(k, khoa));
