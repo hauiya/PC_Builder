@@ -2,7 +2,9 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
+    <!-- C# 12 là bản đi với .NET 8. Từ C# 14, "mảng.Contains(x)" trong truy vấn EF Core 8 biên dịch được nhưng chạy thì lỗi,
+         nên để "latest" thì máy có .NET SDK 10 trở lên build ra bản hỏng. -->
+    <LangVersion>12.0</LangVersion>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
